@@ -13,7 +13,13 @@ const STATUS_CLS: Record<Approval['status'], string> = {
   changes: 'bg-tint-blue text-blue',
 };
 
-/** Course approvals table; rows open a detail drawer (spec §11 additions). */
+const STATUS_KEY: Record<Approval['status'], string> = {
+  pending: 'appr.pending',
+  approved: 'appr.approved',
+  changes: 'appr.changes',
+};
+
+/** Course approvals table — all columns fit, no horizontal scroll. */
 export function ApprovalsTable({ title }: { title: string }) {
   const locale = readLocale();
   const [sel, setSel] = useState<Approval | null>(null);
@@ -25,21 +31,31 @@ export function ApprovalsTable({ title }: { title: string }) {
         { label: tr('appr.course', locale), value: sel.course },
         { label: tr('appr.teacher', locale), value: sel.teacher },
         { label: tr('appr.submitted', locale), value: sel.submitted },
+        { label: tr('appr.lessons', locale), value: String(sel.lessons) },
+        { label: tr('gw.status', locale), value: tr(STATUS_KEY[sel.status], locale) },
         { label: 'ID', value: sel.id },
       ]
     : [];
 
   return (
     <WidgetCard title={title}>
-      <div className="hidden overflow-x-auto min-[768px]:block">
-        <table className="w-full text-left text-sm">
+      {/* Desktop/tablet: compact fixed-layout table */}
+      <div className="hidden flex-1 flex-col overflow-hidden min-[768px]:flex">
+        <table className="w-full table-fixed text-left text-sm">
+          <colgroup>
+            <col className="w-[34%]" />
+            <col className="w-[22%]" />
+            <col className="w-[13%]" />
+            <col className="w-[18%]" />
+            <col className="w-[13%]" />
+          </colgroup>
           <thead>
             <tr className="border-b border-border text-xs text-muted">
-              <th className="pb-2 font-medium">{tr('appr.course', locale)}</th>
-              <th className="pb-2 font-medium">{tr('appr.teacher', locale)}</th>
-              <th className="pb-2 font-medium">{tr('appr.submitted', locale)}</th>
-              <th className="pb-2 font-medium">{tr('gw.status', locale)}</th>
-              <th className="pb-2" />
+              <th className="pb-1.5 pr-2 font-medium">{tr('appr.course', locale)}</th>
+              <th className="pb-1.5 pr-2 font-medium">{tr('appr.teacher', locale)}</th>
+              <th className="pb-1.5 pr-2 font-medium">{tr('appr.submitted', locale)}</th>
+              <th className="pb-1.5 pr-2 font-medium">{tr('gw.status', locale)}</th>
+              <th className="pb-1.5 font-medium" />
             </tr>
           </thead>
           <tbody>
@@ -47,23 +63,23 @@ export function ApprovalsTable({ title }: { title: string }) {
               <tr
                 key={a.id}
                 onClick={() => setSel(a)}
-                className="h-10 cursor-pointer border-b border-border/60 last:border-0 hover:bg-[#F7F8FA]"
+                className="h-9 cursor-pointer border-b border-border/60 last:border-0 hover:bg-[#F7F8FA]"
               >
-                <td className="py-1.5">
-                  <span className="block max-w-[180px] truncate font-medium text-ink">{a.course}</span>
-                  <span className="block text-xs text-muted">{a.id} · {a.lessons} lessons</span>
+                <td className="py-1 pr-2">
+                  <span className="block truncate font-medium text-ink">{a.course}</span>
+                  <span className="block truncate text-[11px] text-muted">{a.id} · {a.lessons} {tr('appr.lessons', locale).toLowerCase()}</span>
                 </td>
-                <td className="py-1.5 text-muted">{a.teacher}</td>
-                <td className="num py-1.5 text-muted">{a.submitted}</td>
-                <td className="py-1.5">
-                  <span className={cn('inline-block rounded-full px-2 py-0.5 text-[11px] font-medium', STATUS_CLS[a.status])}>
-                    {tr(`appr.${a.status === 'pending' ? 'pending' : a.status}`, locale)}
+                <td className="truncate py-1 pr-2 text-muted">{a.teacher}</td>
+                <td className="num whitespace-nowrap py-1 pr-2 text-muted">{a.submitted}</td>
+                <td className="py-1 pr-2">
+                  <span className={cn('inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium', STATUS_CLS[a.status])}>
+                    {tr(STATUS_KEY[a.status], locale)}
                   </span>
                 </td>
-                <td className="py-1.5 text-right">
+                <td className="py-1 text-right">
                   <button
                     onClick={(e) => { e.stopPropagation(); setSel(a); }}
-                    className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-[#F7F8FA]"
+                    className="rounded-lg border border-border bg-card px-2 py-1 text-[11px] font-medium text-ink hover:bg-[#F7F8FA]"
                   >
                     {tr('appr.review', locale)}
                   </button>
@@ -75,7 +91,7 @@ export function ApprovalsTable({ title }: { title: string }) {
       </div>
 
       {/* Mobile: stacked rows */}
-      <ul className="min-[768px]:hidden">
+      <ul className="flex-1 min-[768px]:hidden">
         {APPROVALS.map((a) => (
           <li key={a.id}>
             <button
@@ -87,7 +103,7 @@ export function ApprovalsTable({ title }: { title: string }) {
                 <p className="truncate text-xs text-muted">{a.teacher} · {a.submitted}</p>
               </div>
               <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium', STATUS_CLS[a.status])}>
-                {tr(`appr.${a.status === 'pending' ? 'pending' : a.status}`, locale)}
+                {tr(STATUS_KEY[a.status], locale)}
               </span>
             </button>
           </li>

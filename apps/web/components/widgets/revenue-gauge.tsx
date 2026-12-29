@@ -59,6 +59,7 @@ export function RevenueGauge({ data, title }: { data: GaugeData; title: string }
 
   return (
     <WidgetCard title={title}>
+      <div className="flex flex-1 flex-col justify-center">
       <svg viewBox="0 0 180 120" className="mx-auto w-full max-w-[220px]">
         {ranges.map(({ seg, a0, a1 }) => (
           <path
@@ -82,6 +83,7 @@ export function RevenueGauge({ data, title }: { data: GaugeData; title: string }
           {tr('gauge.total', locale)}
         </text>
       </svg>
+      </div>
       <div className="mt-1 space-y-1">
         {ranges.map(({ seg }) => (
           <div key={seg.labelKey} className="flex items-center justify-between text-xs">

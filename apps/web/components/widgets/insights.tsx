@@ -24,15 +24,15 @@ export function InsightsPanel({ items = INSIGHTS }: { items?: InsightItem[] }) {
           {tr('insights.chip', locale)}
         </span>
       </div>
-      <h3 className="mb-3 font-heading text-[15px] font-semibold text-ink">
+      <h3 className="mb-2 font-heading text-[15px] font-semibold text-ink">
         {tr('insights.heading', locale)}
       </h3>
-      <ul className="space-y-2.5">
+      <ul className="flex flex-1 flex-col gap-2">
         {items.map((ins: InsightItem) => {
           const Icon = ICONS[ins.icon];
           const tint = TINTS[ins.tint];
           return (
-            <li key={ins.id} className={cn('rounded-xl p-3', tint.box)}>
+            <li key={ins.id} className={cn('flex flex-1 flex-col justify-center rounded-xl p-3', tint.box)}>
               <div className="flex items-center gap-2">
                 <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/70', tint.chip)}>
                   <Icon className="h-4 w-4" />

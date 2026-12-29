@@ -22,6 +22,7 @@ import {
   USE_SAMPLE_DATA,
 } from '@/lib/sample-data';
 import { tr, readLocale } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import type { Locale } from '@/lib/i18n';
 
@@ -37,7 +38,7 @@ function FadeUp({
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={className}
+      className={cn('h-full', className)}
       initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, delay: reduce ? 0 : index * 0.04, ease: 'easeOut' }}
@@ -48,6 +49,7 @@ function FadeUp({
 }
 
 const KPI_SPAN = 'col-span-12 min-w-0 min-[768px]:col-span-4 min-[1280px]:col-span-3';
+const ROW4 = 'col-span-12 min-w-0 min-[1280px]:col-span-5';
 
 /** Rendered as a child of AppShell so it sits inside the shell's contexts. */
 function AdminGrid() {
@@ -65,7 +67,7 @@ function AdminGrid() {
 
   return (
     /* 12-col grid — spec §4. minmax(0,1fr) via grid-cols-12; min-w-0 on items. */
-    <div className="grid grid-cols-12 gap-3">
+    <div className="grid grid-cols-12 gap-2">
       {/* Row 1: KPIs 1-3 / 4-6 / 7-9, Insights 10-12 spanning rows 1-2 */}
       {kpis().map((k, i) => (
         <FadeUp key={k.id} index={i} className={KPI_SPAN}>
@@ -78,7 +80,7 @@ function AdminGrid() {
 
       {/* Row 2: revenue + performance inside columns 1-9 (nested 2-col) */}
       <FadeUp index={4} className="col-span-12 min-w-0 min-[1280px]:col-span-9">
-        <div className={isSuper ? 'grid grid-cols-1 gap-3 min-[768px]:grid-cols-2' : 'grid grid-cols-1 gap-3'}>
+        <div className={isSuper ? 'grid h-full grid-cols-1 gap-2 min-[768px]:grid-cols-2' : 'grid h-full grid-cols-1 gap-2'}>
           {isSuper && <RevenueChart data={revenue} period={period} title={tr('widget.revenue', locale)} />}
           <PerformanceChart title={tr('widget.performance', locale)} />
         </div>
@@ -101,14 +103,14 @@ function AdminGrid() {
 
       {/* Row 4: tables + quick actions */}
       {isSuper && (
-        <FadeUp index={8} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-4">
+        <FadeUp index={8} className={ROW4}>
           <TransactionsTable title={tr('tx.title', locale)} />
         </FadeUp>
       )}
-      <FadeUp index={9} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-4">
+      <FadeUp index={9} className={ROW4}>
         <ApprovalsTable title={tr('appr.title', locale)} />
       </FadeUp>
-      <FadeUp index={10} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-4">
+      <FadeUp index={10} className="col-span-12 min-w-0 min-[1280px]:col-span-2">
         <QuickActions />
       </FadeUp>
     </div>

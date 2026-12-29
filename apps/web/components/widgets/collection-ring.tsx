@@ -27,7 +27,7 @@ export function CollectionRing({ data, title }: { data: CollectionData; title: s
 
   return (
     <WidgetCard title={title}>
-      <div className="flex flex-col items-center">
+      <div className="flex flex-1 flex-col items-center justify-center">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="h-[140px] w-[140px]">
           <defs>
             <clipPath id="collection-clip">

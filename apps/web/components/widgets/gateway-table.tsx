@@ -45,7 +45,7 @@ export function GatewayTable({ period, title }: { period: Period; title: string 
   return (
     <WidgetCard title={title}>
       {/* Desktop/tablet: real table */}
-      <div className="hidden overflow-x-auto min-[768px]:block">
+      <div className="hidden flex-1 overflow-hidden min-[768px]:block">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border text-xs text-muted">

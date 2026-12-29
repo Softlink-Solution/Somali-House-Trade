@@ -22,12 +22,12 @@ export function WidgetCard({
   return (
     <section
       className={cn(
-        'flex min-h-0 flex-col rounded-[14px] border border-border bg-card p-4 shadow-card',
+        'flex h-full min-h-0 flex-col rounded-[10px] border border-border bg-card p-3.5 shadow-card',
         className,
       )}
     >
       {(title || action || sample) && (
-        <header className="mb-3 flex items-center gap-2">
+        <header className="mb-2.5 flex items-center gap-2">
           {title && <h3 className="font-heading text-[15px] font-semibold text-ink">{title}</h3>}
           {sample && (
             <Badge variant="secondary" className="border-border bg-shell text-[11px] text-muted">
@@ -45,7 +45,7 @@ export function WidgetCard({
 /** Skeleton placeholder for widget loading state. */
 export function WidgetSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('animate-pulse rounded-[14px] border border-border bg-card p-4', className)}>
+    <div className={cn('h-full animate-pulse rounded-[10px] border border-border bg-card p-3.5', className)}>
       <div className="mb-3 h-4 w-1/3 rounded bg-shell" />
       <div className="h-full min-h-16 rounded-lg bg-shell" />
     </div>

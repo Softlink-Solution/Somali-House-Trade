@@ -498,8 +498,7 @@ export function AppShell({
   const sidebar = (
     <aside
       className={cn(
-        'sticky top-3 z-30 hidden shrink-0 self-start rounded-[20px] border border-border bg-card shadow-card transition-[width] duration-200 min-[768px]:block',
-        'h-[calc(100dvh-24px)] min-[1280px]:top-6 min-[1280px]:h-[calc(100dvh-48px)]',
+        'sticky top-0 z-30 hidden h-screen shrink-0 self-start border-r border-border bg-card transition-[width] duration-200 min-[768px]:block',
         collapsed ? 'w-[72px]' : 'w-[240px]',
       )}
     >
@@ -523,12 +522,12 @@ export function AppShell({
     <PeriodContext.Provider value={periodValue}>
       <div className="min-h-screen bg-canvas text-ink">
         {drawer}
-        <div className="mx-auto flex min-h-screen w-full max-w-[1600px] gap-3 p-3 min-[1280px]:gap-3 min-[1280px]:p-2">
+        <div className="flex min-h-screen w-full gap-2">
           {sidebar}
 
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
             {/* Top row — compact single bar */}
-            <div className="flex flex-wrap items-center gap-2 min-[768px]:gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               {isMobile && (
                 <button
                   className="rounded-lg p-2 text-ink hover:bg-[#F2F4F7]"
@@ -538,7 +537,7 @@ export function AppShell({
                   <Menu className="h-5 w-5" />
                 </button>
               )}
-              <h1 className="font-heading text-[22px] font-bold">{tr(titleKey, locale)}</h1>
+              <h1 className="font-heading text-lg font-bold min-[768px]:text-xl">{tr(titleKey, locale)}</h1>
               {headerExtra}
 
               {/* Period control — desktop only; lives in the mobile menu */}
@@ -547,7 +546,7 @@ export function AppShell({
               </div>
 
               {/* Global search field — desktop/tablet */}
-              <div className="relative hidden min-[768px]:block">
+              <div className="relative hidden min-[1100px]:block">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                   value={searchQuery}
@@ -557,7 +556,7 @@ export function AppShell({
                   }}
                   onFocus={() => setSearchOpen(true)}
                   placeholder={tr('top.search_placeholder', locale)}
-                  className="h-9 w-48 rounded-lg border border-border bg-card pl-8 pr-2 text-sm text-ink outline-none placeholder:text-muted focus:border-blue lg:w-56"
+                  className="h-8 w-44 rounded-lg border border-border bg-card pl-8 pr-2 text-sm text-ink outline-none placeholder:text-muted focus:border-blue"
                 />
               </div>
 
@@ -662,7 +661,7 @@ export function AppShell({
             </div>
 
             {/* Page content */}
-            <main className="min-w-0 flex-1 pb-6">{children}</main>
+            <main className="min-w-0 flex-1">{children}</main>
           </div>
         </div>
 

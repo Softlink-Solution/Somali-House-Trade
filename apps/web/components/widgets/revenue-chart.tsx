@@ -53,7 +53,7 @@ export function RevenueChart({
       {data.length === 0 ? (
         <WidgetEmpty />
       ) : (
-        <div className="h-[140px] w-full">
+        <div className="min-h-[110px] w-full flex-1">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }} barCategoryGap="35%">
               <XAxis

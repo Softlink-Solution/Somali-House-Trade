@@ -17,7 +17,7 @@ export function PerformanceChart({ title }: { title: string }) {
   if (!data.length) return <WidgetCard title={title}><WidgetEmpty /></WidgetCard>;
   return (
     <WidgetCard title={title}>
-      <div className="h-[190px] w-full">
+      <div className="min-h-[150px] w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
             <CartesianGrid strokeDasharray="0" stroke="#F2F4F7" vertical={false} />
