@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { tr, readLocale, type Locale } from '@/lib/i18n';
+import { AuthShell, AUTH_LINK } from '@/components/auth-shell';
 
 function VerifyEmail() {
   const params = useSearchParams();
@@ -27,20 +28,18 @@ function VerifyEmail() {
   }, [token]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
-      <div className="w-full max-w-md rounded-2xl border border-navy/10 bg-white p-8 text-center shadow-sm">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo.png" alt="Somali Trade House" className="mx-auto mb-6 h-12 w-auto" />
-        <p className="text-navy/70">
+    <AuthShell locale={locale} onLocale={setLocale}>
+      <div className="text-center">
+        <p className="text-muted">
           {state === 'working' && tr('auth.verify_email', locale)}
           {state === 'ok' && tr('auth.verified', locale)}
           {state === 'fail' && tr('auth.verify_invalid', locale)}
         </p>
-        <Link href="/login" className="mt-6 inline-block font-semibold text-blue hover:underline">
+        <Link href="/login" className={`mt-6 inline-block ${AUTH_LINK}`}>
           {tr('auth.signin', locale)}
         </Link>
       </div>
-    </main>
+    </AuthShell>
   );
 }
 

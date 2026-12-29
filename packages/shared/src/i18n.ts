@@ -90,6 +90,10 @@ const en: Dict = {
   'auth.2fa_off': 'Two-factor is off',
   'auth.back_dashboard': 'Back to dashboard',
   'auth.or_divider': 'or continue with',
+  'auth.benefit1': 'Learn practical trade skills from local experts',
+  'auth.benefit2': 'Pay easily with Zaad, eDahab, M-Pesa or Binance',
+  'auth.benefit3': 'Track your progress and earn certificates',
+  'auth.password_confirm': 'Confirm password',
 
   // App shell (UI spec)
   'nav.home': 'Home',
@@ -400,6 +404,10 @@ const so: Dict = {
   'auth.2fa_off': 'Laba-factor waa xidhan',
   'auth.back_dashboard': 'Ku noqo dashboard-ka',
   'auth.or_divider': 'ama ku sii wad',
+  'auth.benefit1': 'Baro xirfado ganacsi oo ka hel khabiirada localityga',
+  'auth.benefit2': 'Isticmaal Zaad, eDahab, M-Pesa ama Binance si aad u bixin karto',
+  'auth.benefit3': 'La soco horumarkaaga oo helo shahaadooyin',
+  'auth.password_confirm': 'Xaqiiji erayga sirta ah',
 
   // App shell (UI spec)
   'nav.home': 'Guriga',
