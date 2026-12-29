@@ -20,8 +20,34 @@ local API, WebSockets, payment callbacks and file storage at
 cloudflared tunnel --config infra/cloudflared/config.yml run somali-trade-house
 ```
 
-For an always-on tunnel, mirror however the other tunnels on this machine are
-run (e.g. a scheduled task or `cloudflared service install` with this config).
+## Always-on: Windows scheduled task (approved setup)
+
+The tunnel is meant to run as scheduled task **`SomaliTradeHouse-Tunnel`**:
+at-startup trigger, S4U logon (runs whether or not anyone is logged on, no
+password stored), restart-on-failure (every 1 min, up to 999 times), no
+execution time limit. It does NOT use `cloudflared service install` and does
+not touch the other tunnels (`gargaar-hms`, `hazarus`).
+
+Register it from an **elevated** PowerShell prompt (registration was denied
+without admin rights):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File infra\cloudflared\install-task.ps1
+```
+
+Useful commands afterwards:
+
+```powershell
+Start-ScheduledTask -TaskName SomaliTradeHouse-Tunnel   # start now
+Get-ScheduledTask -TaskName SomaliTradeHouse-Tunnel     # check state
+Get-ScheduledTaskInfo -TaskName SomaliTradeHouse-Tunnel # last result/times
+```
+
+Remove it with `infra\cloudflared\remove-task.ps1` (elevated).
+
+The action runs:
+`cloudflared tunnel --config "H:\Downloads\Somali-House-Trade\infra\cloudflared\config.yml" --logfile "C:\Users\Administrator\.cloudflared\somali-trade-house.log" run somali-trade-house`
+
 Do NOT overwrite `~/.cloudflared/config.yml` — it belongs to the gargaar-hms
 tunnel; hazarus uses `hazarus.yml`. Keep this repo's config as the somali one.
 
