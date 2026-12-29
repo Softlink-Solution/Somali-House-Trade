@@ -89,6 +89,7 @@ const en: Dict = {
   'auth.2fa_enabled': 'Two-factor is on',
   'auth.2fa_off': 'Two-factor is off',
   'auth.back_dashboard': 'Back to dashboard',
+  'auth.or_divider': 'or continue with',
 
   // App shell
   'nav.overview': 'Overview',
@@ -194,6 +195,7 @@ const so: Dict = {
   'auth.2fa_enabled': 'Laba-factor waa shugan',
   'auth.2fa_off': 'Laba-factor waa xidhan',
   'auth.back_dashboard': 'Ku noqo dashboard-ka',
+  'auth.or_divider': 'ama ku sii wad',
 
   // App shell
   'nav.overview': 'Guudmarka',

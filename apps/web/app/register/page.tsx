@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, API_BASE } from '@/lib/api';
 import { tr, readLocale, setLocale, LOCALES, type Locale } from '@/lib/i18n';
+
+type Providers = { google: boolean; discord: boolean };
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -12,10 +14,16 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [providers, setProviders] = useState<Providers>({ google: false, discord: false });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => setLoc(readLocale()), []);
+  useEffect(() => {
+    setLoc(readLocale());
+    api<Providers>('/auth/providers')
+      .then(setProviders)
+      .catch(() => {});
+  }, []);
 
   function switchLocale(l: Locale) {
     setLocale(l);
@@ -96,6 +104,28 @@ export default function RegisterPage() {
             {busy ? '…' : tr('auth.submit.signup', locale)}
           </button>
         </form>
+
+        {(providers.google || providers.discord) && (
+          <div className="mt-4 space-y-2">
+            <p className="text-center text-xs text-navy/50">{tr('auth.or_divider', locale)}</p>
+            {providers.google && (
+              <a
+                href={`${API_BASE}/auth/social/google`}
+                className="block w-full rounded-lg border border-navy/15 px-4 py-2.5 text-center text-sm font-medium text-navy hover:bg-surface"
+              >
+                {tr('auth.signup', locale)} — Google
+              </a>
+            )}
+            {providers.discord && (
+              <a
+                href={`${API_BASE}/auth/social/discord`}
+                className="block w-full rounded-lg border border-navy/15 px-4 py-2.5 text-center text-sm font-medium text-navy hover:bg-surface"
+              >
+                {tr('auth.signup', locale)} — Discord
+              </a>
+            )}
+          </div>
+        )}
 
         <p className="mt-6 text-center text-sm text-navy/60">
           {tr('auth.have_account', locale)}{' '}
