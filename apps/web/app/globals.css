@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/* Somali Trade House design tokens — docs/PLAN.md section 10 */
+@theme {
+  --color-navy: #001c53;
+  --color-blue: #0178d7;
+  --color-gold: #dc8e06;
+  --color-surface: #f6f8fc;
+
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-navy);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
