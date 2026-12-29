@@ -18,6 +18,35 @@ import { randomToken, sha256 } from '../common/crypto';
 
 const WEB_URL = () => process.env.WEB_APP_URL ?? 'http://localhost:3000';
 const TWO_FACTOR_PENDING_TTL_S = 300;
+const RETURN_COOKIE = 'sth_social_return';
+const RETURN_COOKIE_TTL_S = 600;
+
+/** Origins we are allowed to bounce the browser back to after OAuth. */
+function allowedWebOrigins(): Set<string> {
+  const origins = new Set([WEB_URL()]);
+  for (const o of (process.env.API_CORS_ORIGINS ?? '').split(',')) {
+    const t = o.trim();
+    if (t) origins.add(t);
+  }
+  return origins;
+}
+
+/**
+ * The web origin that started the OAuth flow, captured from the Referer of
+ * the /auth/social/:provider navigation and returned via cookie on callback.
+ * Falls back to WEB_APP_URL. Only allowlisted origins are honored.
+ */
+function returnOrigin(req: Request): string {
+  const raw = req.cookies?.[RETURN_COOKIE];
+  if (typeof raw === 'string' && allowedWebOrigins().has(raw)) return raw;
+  return WEB_URL();
+}
+
+function redirectTo(res: Response, origin: string, path: string): void {
+  if (res.headersSent || res.writableEnded) return;
+  res.clearCookie(RETURN_COOKIE, { path: '/' });
+  res.redirect(`${origin}${path}`);
+}
 
 type Provider = 'google' | 'discord';
 
@@ -51,7 +80,39 @@ export class SocialController {
   @Public() @Get(':provider')
   start(@Req() req: Request, @Res() res: Response) {
     const provider = this.provider(param(req));
-    passport.authenticate(provider, { session: false })(req, res, () => {});
+    // Remember which web app started the flow so the callback can send the
+    // browser back there (works for localhost AND the public Vercel domain).
+    const referer = req.headers.referer;
+    if (referer) {
+      try {
+        const origin = new URL(referer).origin;
+        if (allowedWebOrigins().has(origin)) {
+          res.cookie(RETURN_COOKIE, origin, {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: origin.startsWith('https:'),
+            maxAge: RETURN_COOKIE_TTL_S * 1000,
+            path: '/',
+          });
+        }
+      } catch {
+        /* ignore malformed referer */
+      }
+    }
+    // Per-request callbackURL: passport-oauth2 uses it for both the
+    // authorization redirect and the token exchange, so the flow works on
+    // localhost AND the public tunnel hostname with one deployment.
+    const host = String(req.headers.host ?? 'localhost:3001');
+    const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+    const fwdProto = String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim();
+    const proto = fwdProto || (isLocal ? 'http' : 'https');
+    const callbackURL = `${proto}://${host}/api/auth/social/${provider}/callback`;
+    passport.authenticate(provider, {
+      session: false,
+      // Supported by passport-oauth2 at runtime (per-request override used
+      // for both the authorize redirect and token exchange).
+      callbackURL,
+    } as passport.AuthenticateOptions)(req, res, () => {});
   }
 
   @Public() @Get(':provider/callback')
@@ -60,8 +121,8 @@ export class SocialController {
     passport.authenticate(
       provider,
       { session: false },
-      (err: unknown, passportUser: { id: string } | false) => {
-        void this.finish(provider, err, passportUser, req, res);
+      (err: unknown, passportUser: { id: string } | false, info?: unknown) => {
+        void this.finish(provider, err, passportUser, info, req, res);
       },
     )(req, res, () => {});
   }
@@ -78,19 +139,27 @@ export class SocialController {
     provider: Provider,
     err: unknown,
     passportUser: { id: string } | false,
+    info: unknown,
     req: Request,
     res: Response,
   ): Promise<void> {
-    const fail = () => {
-      if (res.headersSent || res.writableEnded) return;
-      res.redirect(`${WEB_URL()}/login?error=${provider}`);
-    };
+    if (res.headersSent || res.writableEnded) return;
+    const web = returnOrigin(req);
+    const fail = () => redirectTo(res, web, `/login?error=${provider}`);
+    const done = (path: string) => redirectTo(res, web, path);
     try {
       if (err) {
-        this.logger.warn(`${provider} auth error: ${String(err)}`);
+        this.logger.warn(
+          `${provider} auth error: ${String(err)} info=${JSON.stringify(info)}`,
+        );
         return fail();
       }
-      if (!passportUser) return fail();
+      if (!passportUser) {
+        this.logger.warn(
+          `${provider} auth failed (no user) info=${JSON.stringify(info)}`,
+        );
+        return fail();
+      }
       const user = await this.prisma.user.findUnique({
         where: { id: passportUser.id },
       });
@@ -105,13 +174,12 @@ export class SocialController {
           'EX',
           TWO_FACTOR_PENDING_TTL_S,
         );
-        res.redirect(`${WEB_URL()}/login?twoFactorToken=${twoFactorToken}`);
-        return;
+        return done(`/login?twoFactorToken=${twoFactorToken}`);
       }
 
       const session = await this.auth.completeLogin(user, req);
       setSessionCookie(res, session.token, session.expiresAt);
-      res.redirect(`${WEB_URL()}/dashboard`);
+      done('/dashboard');
     } catch (e) {
       this.logger.error(`${provider} login failed: ${String(e)}`);
       fail();
