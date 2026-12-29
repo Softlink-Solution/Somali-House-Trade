@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Logger,
   NotFoundException,
   Req,
   Res,
@@ -39,6 +40,8 @@ function providerEnabled(provider: Provider): boolean {
 @ApiTags('auth')
 @Controller('auth/social')
 export class SocialController {
+  private readonly logger = new Logger(SocialController.name);
+
   constructor(
     private readonly auth: AuthService,
     private readonly prisma: PrismaService,
@@ -78,9 +81,16 @@ export class SocialController {
     req: Request,
     res: Response,
   ): Promise<void> {
-    const fail = () => res.redirect(`${WEB_URL()}/login?error=${provider}`);
+    const fail = () => {
+      if (res.headersSent || res.writableEnded) return;
+      res.redirect(`${WEB_URL()}/login?error=${provider}`);
+    };
     try {
-      if (err || !passportUser) return fail();
+      if (err) {
+        this.logger.warn(`${provider} auth error: ${String(err)}`);
+        return fail();
+      }
+      if (!passportUser) return fail();
       const user = await this.prisma.user.findUnique({
         where: { id: passportUser.id },
       });
@@ -102,7 +112,8 @@ export class SocialController {
       const session = await this.auth.completeLogin(user, req);
       setSessionCookie(res, session.token, session.expiresAt);
       res.redirect(`${WEB_URL()}/dashboard`);
-    } catch {
+    } catch (e) {
+      this.logger.error(`${provider} login failed: ${String(e)}`);
       fail();
     }
   }
