@@ -23,7 +23,7 @@ export default function LoginPage() {
     setLoc(readLocale());
     api<Providers>('/auth/providers')
       .then(setProviders)
-      .catch(() => {});
+      .catch(() => setProviders({ google: true, discord: true }));
     const params = new URLSearchParams(window.location.search);
     const err = params.get('error');
     if (err) setError(tr('auth.error_generic'));

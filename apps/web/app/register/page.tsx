@@ -22,7 +22,7 @@ export default function RegisterPage() {
     setLoc(readLocale());
     api<Providers>('/auth/providers')
       .then(setProviders)
-      .catch(() => {});
+      .catch(() => setProviders({ google: true, discord: true }));
   }, []);
 
   function switchLocale(l: Locale) {
