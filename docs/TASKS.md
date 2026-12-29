@@ -19,21 +19,19 @@ Update this file as phases complete; keep `[x]` only for verified work.
 - [x] Pushed `dev` + `main` (baseline) to github.com/Softlink-Solution/Somali-House-Trade
 - [x] Named tunnel `somali-trade-house` created, DNS routed, running; verified via public hostname (health 200, WS handshake, docs 404, sth-files signed/unsigned)
 
-## Phase 1 — Foundation (in progress)
+## Phase 1 — Foundation ✅ (merged to main)
 - [x] i18n foundation: `packages/shared` en+so dictionaries (`t()`, `ti()`), locale cookie on web
 - [x] Prisma schema: User, Session, AuthToken, Invitation, TeacherProfile, OAuthAccount, AuditLog + migrations
 - [x] Auth: register/login/logout/me, email verification, password reset (Argon2id, HttpOnly SameSite=Lax cookies, origin check on mutations)
-- [x] TOTP 2FA (otpauth) + 10 hashed recovery codes; mandatory enforcement point for staff/teacher is policy — flag for review
-- [x] Google + Discord OAuth via Passport (env-gated, student role only, 2FA not bypassed)
+- [x] TOTP 2FA (otpauth) + 10 hashed recovery codes; mandatory for SUPER_ADMIN/ADMIN/FINANCE/SUPPORT/TEACHER via TwoFactorSetupGuard (incl. social logins); students optional
+- [x] Google + Discord OAuth via Passport (env-gated, student role only, 2FA not bypassed); per-request callbackURL + return-origin cookie
 - [x] RBAC: global AuthGuard + RolesGuard, `@Public`/`@Roles`, SUPER_ADMIN bypass; e2e matrix test proves refusals (`RUN_E2E=1 pnpm --filter api test`)
 - [x] Staff/teacher invite-only flow: admin invitations → email → accept-invite; super-admin seed CLI (`scripts/create-super-admin.ts`)
-- [x] Email: BullMQ `email` queue (idempotent jobIds), worker delivers via Mailpit SMTP or Resend API, localized branded templates
+- [x] Email: BullMQ `email` queue (idempotent jobIds), worker delivers via Mailpit SMTP or Resend API, React Email templates localized en/so
+- [x] Resend: verified domain `somali.softlinksolution.org`, webhook `/api/webhooks/resend` (svix-verified, audit-logged)
 - [x] Audit log module (append-only, non-blocking)
-- [x] Web: /login (password + 2FA step + social buttons), /register, /dashboard — EN/SO toggle
-- [ ] Design system: shadcn/ui component set, dark theme, dashboards per role
-- [ ] Mandatory-2FA enforcement for staff/teacher roles (currently optional for all)
-- [ ] React Email templates (current renderer is branded HTML strings)
-- [ ] Resend domain verification + webhook bounce/complaint handling (needs API key + DNS)
+- [x] Web auth pages: /login (password + 2FA step + social), /register, /forgot-password, /reset-password, /verify-email, /accept-invite, /security (2FA setup + recovery codes)
+- [x] Design system: shadcn-style ui primitives, light/dark themes, AppShell (sidebar/header/profile/footer), six role shells, mobile drawer, EN/so nav
 
 ## Phase 2 — Website & catalogue
 - [ ] Home, showroom (search/filters/sort), course detail + previews
