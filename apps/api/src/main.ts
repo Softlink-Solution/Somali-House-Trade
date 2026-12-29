@@ -1,9 +1,10 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
+import { clientIp } from './common/client-ip';
 import { getCorsOrigins } from './config/cors';
 
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1']);
@@ -24,6 +25,22 @@ async function bootstrap() {
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, transform: true }),
   );
+
+  // Access log with the real client IP (CF-Connecting-IP via tunnel).
+  // Health checks and socket.io polling are excluded to keep logs readable.
+  const httpLogger = new Logger('HTTP');
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path === '/api/health' || req.path.startsWith('/socket.io')) {
+      return next();
+    }
+    const start = Date.now();
+    res.on('finish', () => {
+      httpLogger.log(
+        `${clientIp(req)} ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`,
+      );
+    });
+    next();
+  });
 
   // Swagger UI + OpenAPI JSON are served ONLY to localhost requests.
   // On the public tunnel hostname (somali.softlinksolution.org) and any
