@@ -1,5 +1,6 @@
 'use client';
 
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { tr, readLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -37,8 +38,61 @@ export function WidgetCard({
           {action && <div className="ml-auto">{action}</div>}
         </header>
       )}
-      {children}
+      <WidgetBoundary>{children}</WidgetBoundary>
     </section>
+  );
+}
+
+/** Loading skeleton + error boundary applied to every widget card body (spec §9). */
+function WidgetBoundary({ children }: { children: ReactNode }) {
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 300);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <WidgetErrorBoundary>
+      {loading ? (
+        <div className="flex h-full min-h-16 flex-col justify-center gap-2">
+          <div className="h-4 w-2/3 animate-pulse rounded bg-shell" />
+          <div className="h-4 w-1/3 animate-pulse rounded bg-shell" />
+        </div>
+      ) : (
+        children
+      )}
+    </WidgetErrorBoundary>
+  );
+}
+
+class WidgetErrorBoundary extends Component<{ children: ReactNode }, { error: boolean }> {
+  state = { error: false };
+  static getDerivedStateFromError() {
+    return { error: true };
+  }
+  render() {
+    if (this.state.error) {
+      return <WidgetError onRetry={() => this.setState({ error: false })} />;
+    }
+    return this.props.children;
+  }
+}
+
+/** Error state with Retry for widgets (spec §9). */
+export function WidgetError({ onRetry, className }: { onRetry?: () => void; className?: string }) {
+  const locale = readLocale();
+  return (
+    <div className={cn('flex min-h-24 flex-col items-center justify-center gap-2 text-sm text-muted', className)}>
+      <span>{tr('widget.load_error', locale)}</span>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-shell focus-visible:outline-2 focus-visible:outline-blue"
+        >
+          {tr('common.retry', locale)}
+        </button>
+      )}
+    </div>
   );
 }
 

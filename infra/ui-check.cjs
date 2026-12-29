@@ -14,6 +14,7 @@ const SIZES = [
   { name: '1280', width: 1280, height: 800 },
   { name: '768', width: 768, height: 1024 },
   { name: '390', width: 390, height: 844 },
+  { name: '360', width: 360, height: 780 },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

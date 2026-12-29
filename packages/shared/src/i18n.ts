@@ -264,6 +264,7 @@ const en: Dict = {
   'widget.ring': 'Course progress',
   'widget.exams': 'Upcoming exams',
   'widget.chat': 'Teacher chat',
+  'widget.load_error': 'Could not load this card.',
 
   // Queue / grading columns
   'q.channel': 'Channel',
@@ -578,6 +579,7 @@ const so: Dict = {
   'widget.ring': 'Horumarka koorso',
   'widget.exams': 'Imtixaannada soo socda',
   'widget.chat': 'Chat-ka macallinka',
+  'widget.load_error': 'Kaarka lama soo dejin karin.',
 
   // Queue / grading columns
   'q.channel': 'Kanaalka',
