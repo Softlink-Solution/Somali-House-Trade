@@ -9,7 +9,8 @@ services:
       POSTGRES_PASSWORD: sth_dev_password
       POSTGRES_DB: somali_trade_house
     ports:
-      - "5432:5432"
+      # Localhost only — never expose the database on the LAN or tunnel.
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,7 +23,8 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      # Localhost only — BullMQ/caching must not be reachable from the network.
+      - "127.0.0.1:6379:6379"
     volumes:
       - redisdata:/data
     healthcheck:
@@ -34,15 +36,20 @@ services:
   seaweedfs:
     image: chrislusf/seaweedfs:4.59
     restart: unless-stopped
-    command: server -dir=/data -s3 -s3.port=8333 -master.port=9333 -volume.port=8080 -filer.port=8888
-    ports:
-      # Only the S3 API is published. Master/volume/filer stay internal —
-      # never expose storage admin ports (see docs/PLAN.md section 12).
-      - "8333:8333"
+    # S3 credentials are injected from apps/api/.env (single source of truth).
+    env_file:
+      - ../apps/api/.env
     volumes:
       - seaweeddata:/data
+      - ./seaweedfs:/etc/seaweedfs:ro
+    ports:
+      # S3 API only, localhost only. Master/volume/filer stay internal —
+      # never expose storage admin ports (see docs/PLAN.md section 12).
+      - "127.0.0.1:8333:8333"
+    entrypoint: ["/bin/sh", "/etc/seaweedfs/s3-entrypoint.sh"]
 
   # Best-effort: create the sth-files bucket once SeaweedFS is up.
+  # Uses `weed shell` (master RPC) — unaffected by S3 auth.
   seaweedfs-init:
     image: chrislusf/seaweedfs:4.59
     depends_on:
@@ -54,8 +61,9 @@ services:
     image: axllent/mailpit:v1.35.1
     restart: unless-stopped
     ports:
-      - "1025:1025" # SMTP
-      - "8025:8025" # Web UI
+      # Localhost only — the inbox UI must never be public.
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # Web UI
 
 volumes:
   pgdata:

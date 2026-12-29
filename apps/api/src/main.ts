@@ -2,8 +2,16 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
 import { getCorsOrigins } from './config/cors';
+
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1']);
+
+function isLocalRequest(req: Request): boolean {
+  const host = (req.hostname ?? '').toLowerCase();
+  return LOCAL_HOSTNAMES.has(host);
+}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -17,17 +25,40 @@ async function bootstrap() {
     new ValidationPipe({ whitelist: true, transform: true }),
   );
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Somali Trade House API')
-    .setDescription('Course marketplace and LMS API')
-    .setVersion('0.0.1')
-    .build();
-  SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, swaggerConfig));
+  // Swagger UI + OpenAPI JSON are served ONLY to localhost requests.
+  // On the public tunnel hostname (somali.softlinksolution.org) and any
+  // non-local Host they return 404. Set SWAGGER_ENABLED=false to disable
+  // entirely (e.g. production).
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/api/docs')) {
+      if (!isLocalRequest(req)) {
+        res.status(404).end();
+        return;
+      }
+    }
+    next();
+  });
+
+  if (process.env.SWAGGER_ENABLED !== 'false') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Somali Trade House API')
+      .setDescription('Course marketplace and LMS API')
+      .setVersion('0.0.1')
+      .build();
+    SwaggerModule.setup(
+      'api/docs',
+      app,
+      SwaggerModule.createDocument(app, swaggerConfig),
+    );
+  }
 
   const port = Number(process.env.API_PORT ?? 3001);
-  await app.listen(port);
+  const host = process.env.API_HOST ?? '127.0.0.1';
+  await app.listen(port, host);
   // eslint-disable-next-line no-console
-  console.log(`API listening on http://localhost:${port} (docs: /api/docs)`);
+  console.log(
+    `API listening on http://${host}:${port} (docs: /api/docs, localhost only)`,
+  );
 }
 
 void bootstrap();

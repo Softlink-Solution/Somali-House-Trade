@@ -15,7 +15,8 @@ Update this file as phases complete; keep `[x]` only for verified work.
 - [x] `.env.example`, per-app `.env` / `.env.local` (gitignored)
 - [x] Cloudflare tunnel config template (`infra/cloudflared/`) — needs `cloudflared tunnel login`
 - [x] GitHub Actions CI skeleton
-- [ ] Push `dev` to remote (awaiting repo URL)
+- [x] Tunnel hardening: Swagger localhost-only (404 on public host), SeaweedFS S3 auth (anonymous → 403, presigned URLs verified via `pnpm --filter api s3:smoke`), all infra ports bound to 127.0.0.1, API bound to 127.0.0.1
+- [x] Pushed `dev` + `main` (baseline) to github.com/Softlink-Solution/Somali-House-Trade
 - [ ] Named tunnel created + running (needs Cloudflare login)
 
 ## Phase 1 — Foundation
