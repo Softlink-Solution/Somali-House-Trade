@@ -3,7 +3,7 @@
 Source of truth for scope and phase gates: `docs/PLAN.md`.
 Update this file as phases complete; keep `[x]` only for verified work.
 
-## Phase 0 — Setup ✅ (pending final verification)
+## Phase 0 — Setup ✅
 - [x] Brand assets committed; logo at `docs/brand/logo.png`
 - [x] pnpm workspaces + Turborepo monorepo (`apps/web`, `apps/api`, `packages/shared`)
 - [x] NestJS API: `/api/health` (Postgres + Redis checks), Swagger at `/api/docs`, CORS locked to web origins, throttler baseline
