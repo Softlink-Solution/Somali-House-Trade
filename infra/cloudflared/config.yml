@@ -1,21 +1,16 @@
 # Cloudflare Tunnel ingress for Somali Trade House (dev).
+# Tunnel: somali-trade-house (78d2d0f5-f848-4af5-8784-330741e3c393)
+# DNS: somali.softlinksolution.org -> this tunnel (created via
+#      `cloudflared tunnel route dns --overwrite-dns 78d2d0f5-... somali.softlinksolution.org`)
 #
-# One-time setup (requires `cloudflared tunnel login` — opens a browser):
-#   pnpm tunnel:setup        # = login + create tunnel "somali-trade-house" + DNS route
-#
-# This creates ~/.cloudflared/<TUNNEL_UUID>.json and a DNS record for
-# somali.softlinksolution.org. Then:
-#   1. Copy <TUNNEL_UUID>.json contents' UUID into `tunnel:` below and set
-#      `credentials-file` to the real path (Windows example shown).
-#   2. Run: cloudflared tunnel --config infra/cloudflared/config.yml run somali-trade-house
-#      (or `cloudflared service install` for an auto-starting background tunnel)
+# Run: cloudflared tunnel --config infra/cloudflared/config.yml run somali-trade-house
 #
 # Ingress order matters: /sth-files/ must be matched BEFORE the catch-all API rule.
 # The path prefix is kept intact — SeaweedFS S3 uses path-style URLs where the
 # first segment is the bucket name (sth-files).
 
-tunnel: REPLACE_WITH_TUNNEL_UUID
-credentials-file: C:/Users/Administrator/.cloudflared/REPLACE_WITH_TUNNEL_UUID.json
+tunnel: 78d2d0f5-f848-4af5-8784-330741e3c393
+credentials-file: C:/Users/Administrator/.cloudflared/78d2d0f5-f848-4af5-8784-330741e3c393.json
 
 ingress:
   # File storage: somali.softlinksolution.org/sth-files/<key> -> SeaweedFS S3 (:8333)

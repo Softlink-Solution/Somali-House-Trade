@@ -17,7 +17,7 @@ Update this file as phases complete; keep `[x]` only for verified work.
 - [x] GitHub Actions CI skeleton
 - [x] Tunnel hardening: Swagger localhost-only (404 on public host), SeaweedFS S3 auth (anonymous → 403, presigned URLs verified via `pnpm --filter api s3:smoke`), all infra ports bound to 127.0.0.1, API bound to 127.0.0.1
 - [x] Pushed `dev` + `main` (baseline) to github.com/Softlink-Solution/Somali-House-Trade
-- [ ] Named tunnel created + running (needs Cloudflare login)
+- [x] Named tunnel `somali-trade-house` created, DNS routed, running; verified via public hostname (health 200, WS handshake, docs 404, sth-files signed/unsigned)
 
 ## Phase 1 — Foundation
 - [ ] Design system: Tailwind tokens → shadcn/ui, core components, themes
