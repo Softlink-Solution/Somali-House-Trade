@@ -14,21 +14,51 @@ type Health = {
   timestamp: string;
 };
 
-async function getApiHealth(): Promise<Health | null> {
+type HealthResult =
+  | { ok: true; health: Health }
+  | { ok: false; code: string };
+
+async function getApiHealth(): Promise<HealthResult> {
+  const url = `${API_URL}/api/health`;
   try {
-    const res = await fetch(`${API_URL}/api/health`, {
+    const res = await fetch(url, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) return null;
-    return (await res.json()) as Health;
-  } catch {
-    return null;
+    if (!res.ok) {
+      // Server-side only: full diagnostics go to Vercel Runtime Logs.
+      const cfRay = res.headers.get('cf-ray') ?? 'none';
+      const cfMitigated = res.headers.get('cf-mitigated') ?? 'none';
+      console.error(
+        `[api-health] HTTP ${res.status} ${res.statusText} url=${url} ` +
+          `cf-ray=${cfRay} cf-mitigated=${cfMitigated}`,
+      );
+      return { ok: false, code: `HTTP ${res.status}` };
+    }
+    return { ok: true, health: (await res.json()) as Health };
+  } catch (err) {
+    const e = err as { name?: string; message?: string; cause?: unknown };
+    const cause =
+      e.cause && typeof e.cause === 'object'
+        ? (e.cause as { code?: string; message?: string })
+        : undefined;
+    console.error(
+      `[api-health] fetch failed name=${e.name ?? 'unknown'} ` +
+        `message=${e.message ?? 'none'} ` +
+        `cause.code=${cause?.code ?? 'none'} cause.message=${cause?.message ?? 'none'} ` +
+        `url=${url}`,
+    );
+    const code =
+      e.name === 'TimeoutError' || e.name === 'AbortError'
+        ? 'TIMEOUT'
+        : (e.name ?? 'FETCH_FAILED').toUpperCase();
+    return { ok: false, code };
   }
 }
 
 export default async function Home() {
-  const health = await getApiHealth();
+  const result = await getApiHealth();
+  const health = result.ok ? result.health : null;
   const apiUp = health?.status === 'ok';
 
   return (
@@ -53,7 +83,7 @@ export default async function Home() {
               apiUp ? 'text-blue' : 'text-gold'
             }`}
           >
-            {health ? health.status.toUpperCase() : 'UNREACHABLE'}
+            {health ? health.status.toUpperCase() : result.ok ? 'ERROR' : result.code}
           </p>
           {health && (
             <p className="mt-1 text-xs text-navy/60">
@@ -62,7 +92,7 @@ export default async function Home() {
           )}
           {!health && (
             <p className="mt-1 text-xs text-navy/60">
-              API unreachable at {API_URL}
+              API check failed — see server logs
             </p>
           )}
         </div>
