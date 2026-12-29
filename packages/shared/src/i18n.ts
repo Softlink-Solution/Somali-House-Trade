@@ -159,6 +159,12 @@ const en: Dict = {
   'quick.title': 'Quick actions',
   'quick.invite': 'Invite user',
   'quick.export': 'Export data',
+  'quick.payout': 'New payout',
+  'quick.refund': 'Refund lookup',
+  'quick.gateways': 'Gateway settings',
+  'quick.grade': 'Grade submissions',
+  'quick.message': 'Message students',
+  'quick.exam': 'Schedule exam',
   'tx.title': 'Recent transactions',
   'tx.customer': 'Customer',
   'tx.order': 'Order',
@@ -225,6 +231,101 @@ const en: Dict = {
 
   // Common
   'common.loading': 'Loading…',
+
+  // Role KPIs (UI spec §6)
+  'kpi.courses': 'Courses',
+  'kpi.pending_approvals': 'Pending approvals',
+  'kpi.revenue': 'Revenue',
+  'kpi.refunds': 'Refunds',
+  'kpi.pending_payouts': 'Pending payouts',
+  'kpi.open_chats': 'Open chats',
+  'kpi.tickets': 'Tickets',
+  'kpi.avg_reply': 'Avg reply time',
+  'kpi.my_students': 'My students',
+  'kpi.my_courses': 'My courses',
+  'kpi.avg_score': 'Avg score',
+  'kpi.enrolled': 'Enrolled',
+  'kpi.completed': 'Completed',
+  'kpi.certificates': 'Certificates',
+
+  // Role widget titles
+  'widget.activity': 'Recent activity',
+  'widget.queue': 'Support queue',
+  'widget.volume': 'Weekly volume',
+  'widget.canned': 'Canned replies',
+  'widget.progress_lines': 'Student progress',
+  'widget.grading': 'Grading queue',
+  'widget.messages': 'Messages',
+  'widget.continue': 'Continue learning',
+  'widget.ring': 'Course progress',
+  'widget.exams': 'Upcoming exams',
+  'widget.chat': 'Teacher chat',
+
+  // Queue / grading columns
+  'q.channel': 'Channel',
+  'q.topic': 'Topic',
+  'q.wait': 'Waiting',
+  'q.open': 'Open',
+  'q.pending': 'Pending',
+  'q.resolved': 'Resolved',
+  'ch.chat': 'Chat',
+  'ch.email': 'Email',
+  'ch.ticket': 'Ticket',
+  'gk.student': 'Student',
+  'gk.kind': 'Type',
+  'gk.quiz': 'Quiz',
+  'gk.assignment': 'Assignment',
+  'gk.exam': 'Exam',
+  'gk.grade': 'Grade',
+
+  // Activity feed
+  'act.user1': 'Amina Omar enrolled in Import-Export Basics',
+  'act.approval1': 'CRS-118 Freight Forwarding submitted for review',
+  'act.payout1': 'Zaad settlement of $5,750 deposited',
+  'act.ticket1': 'New ticket: refund request for TXN-1038',
+  'act.user2': 'Yusuf Duale created an account',
+  'act.just_now': 'Just now',
+  'act.1h': '1h ago',
+  'act.3d': '3d ago',
+
+  // Canned replies
+  'can.access': 'Course access reset steps',
+  'can.refund': 'Refund policy & status',
+  'can.cert': 'Certificate re-issue',
+  'can.hours': 'Support working hours',
+
+  // Charts
+  'vol.chats': 'Chats',
+  'vol.tickets': 'Tickets',
+  'pl.active': 'Active students',
+  'pl.progress': 'Avg progress %',
+  'pl.graded': 'Submissions graded',
+
+  // Teacher messages
+  'msg.p1': 'When is the next live session?',
+  'msg.p2': 'I submitted the assignment — did it go through?',
+  'msg.p3': 'Thank you for the feedback!',
+  'msg.type': 'Type a message…',
+  'msg.send': 'Send',
+
+  // Student learning
+  'course.import_export': 'Import-Export Basics',
+  'course.ecommerce': 'E-commerce in Hargeisa',
+  'course.bookkeeping': 'Bookkeeping for Traders',
+  'learn.continue': 'Continue',
+  'learn.of': 'of',
+  'learn.l1': 'Lesson 9 of 14 · Customs documentation',
+  'learn.l2': 'Lesson 5 of 12 · Setting up your storefront',
+  'learn.l3': 'Lesson 11 of 12 · Final review',
+  'ring.done': 'lessons done',
+  'ex.minutes': 'min',
+  'ex.in_days': 'In {n} days',
+
+  // Student chat
+  'chat.t1': 'Great progress on the customs module — keep it up!',
+  'chat.m1': 'Thank you! I have a question about lesson 9.',
+  'chat.t2': 'Of course — the HS code goes in section 4 of the form.',
+  'chat.you': 'You',
 };
 
 const so: Dict = {
@@ -368,6 +469,12 @@ const so: Dict = {
   'quick.title': 'Hawlaha degdegga ah',
   'quick.invite': 'Casuumeyn isticmaalaha',
   'quick.export': 'Soo deji xogta',
+  'quick.payout': 'Bixin cusub',
+  'quick.refund': 'Raadi lacag-celinta',
+  'quick.gateways': 'Dejinta shaandahayada',
+  'quick.grade': 'Qiimee gudbinta',
+  'quick.message': 'U qor ardayda',
+  'quick.exam': 'Samee jadwalka imtixaanka',
   'tx.title': 'Macaamiilasha/embedka',
   'tx.customer': 'Macmiilka',
   'tx.order': 'Dalabka',
@@ -434,6 +541,101 @@ const so: Dict = {
 
   // Common
   'common.loading': 'Waa la dejinayaa…',
+
+  // Role KPIs (UI spec §6)
+  'kpi.courses': 'Koorsooyin',
+  'kpi.pending_approvals': 'Ansixin sugaya',
+  'kpi.revenue': 'Dakhliga',
+  'kpi.refunds': 'Lacag-celis',
+  'kpi.pending_payouts': 'Biilasha sugaya',
+  'kpi.open_chats': 'Chat-ka furan',
+  'kpi.tickets': 'Tigidhada',
+  'kpi.avg_reply': 'Waqtiga jawaabta',
+  'kpi.my_students': 'Ardaydayda',
+  'kpi.my_courses': 'Koorsoydayda',
+  'kpi.avg_score': 'Dhibcaha celceliska',
+  'kpi.enrolled': 'La diiwaangeliyay',
+  'kpi.completed': 'La dhammaystiray',
+  'kpi.certificates': 'Shahaadooyin',
+
+  // Role widget titles
+  'widget.activity': 'Ficilada Ugu Dambeeyay',
+  'widget.queue': 'Safka taageerada',
+  'widget.volume': 'Heerka usbuuca',
+  'widget.canned': 'Jawaabaha la diyaar ah',
+  'widget.progress_lines': 'Horumarka ardayda',
+  'widget.grading': 'Safka qiimeynta',
+  'widget.messages': 'Fariimaha',
+  'widget.continue': 'Sii wad waxbarashada',
+  'widget.ring': 'Horumarka koorso',
+  'widget.exams': 'Imtixaannada soo socda',
+  'widget.chat': 'Chat-ka macallinka',
+
+  // Queue / grading columns
+  'q.channel': 'Kanaalka',
+  'q.topic': 'Mawduuca',
+  'q.wait': 'Sugitaanka',
+  'q.open': 'Furan',
+  'q.pending': 'Sugaya',
+  'q.resolved': 'La xalliyay',
+  'ch.chat': 'Chat',
+  'ch.email': 'Email',
+  'ch.ticket': 'Tigid',
+  'gk.student': 'Arday',
+  'gk.kind': 'Nooca',
+  'gk.quiz': 'Quiz',
+  'gk.assignment': 'Hawl-gelin',
+  'gk.exam': 'Imtixaan',
+  'gk.grade': 'Qiimey',
+
+  // Activity feed
+  'act.user1': 'Amina Omar waxay ku diiwaangashanayd Import-Export Basics',
+  'act.approval1': 'CRS-118 Freight Forwarding waa la gudbiyay dib-u-eegis',
+  'act.payout1': 'Bixinta Zaad ee $5,750 waa la geliyay',
+  'act.ticket1': 'Tigid cusub: codsiga lacag-celinta ee TXN-1038',
+  'act.user2': 'Yusuf Duale wuxuu sameeyay xisaab',
+  'act.just_now': 'Hadda',
+  'act.1h': '1 saacad',
+  'act.3d': '3 maalmood',
+
+  // Canned replies
+  'can.access': 'Tallaabooyinka dib-u-dejinta gelitaanka',
+  'can.refund': 'Siyaasadda & xaaladda lacag-celinta',
+  'can.cert': 'Dib-u-soo-saarka shahaadada',
+  'can.hours': 'Saacadaha shaqada taageerada',
+
+  // Charts
+  'vol.chats': 'Chat-ka',
+  'vol.tickets': 'Tigidhada',
+  'pl.active': 'Ardayda firfircoon',
+  'pl.progress': 'Horumarka celceliska %',
+  'pl.graded': 'Qoraallo la qiimeeyay',
+
+  // Teacher messages
+  'msg.p1': 'Goorma 클래스 live-ka xiga ayaa?',
+  'msg.p2': 'Waxaan gudbiyay hawsha — ma tartay?',
+  'msg.p3': 'Waad ku mahadsan tahay qaansuuryada!',
+  'msg.type': 'Qor fariin…',
+  'msg.send': 'Dir',
+
+  // Student learning
+  'course.import_export': 'Import-Export Basics',
+  'course.ecommerce': 'E-commerce in Hargeisa',
+  'course.bookkeeping': 'Bookkeeping for Traders',
+  'learn.continue': 'Sii wad',
+  'learn.of': 'ee',
+  'learn.l1': 'Casharka 9 ee 14 · Dukumentiga-customs-ka',
+  'learn.l2': 'Casharka 5 ee 12 ·dejinta store-kaaga',
+  'learn.l3': 'Casharka 11 ee 12 · Dib-u-eegista ugu dambeysa',
+  'ring.done': 'cashar oo dhammaaday',
+  'ex.minutes': 'daqiiqo',
+  'ex.in_days': 'laga bilaabo {n} maalmood',
+
+  // Student chat
+  'chat.t1': 'Horumar weyn xirfadaha-customs — sii wad!',
+  'chat.m1': 'Waad ku mahadsan tahay! weydiiso casharka 9-ga.',
+  'chat.t2': 'Hubaal — lambarka HS wuxuu ku jiraa qaybta 4 ee foomamka.',
+  'chat.you': 'Adiga',
 };
 
 const dictionaries: Record<Locale, Dict> = { en, so };

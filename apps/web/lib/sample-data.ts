@@ -44,6 +44,7 @@ export interface KpiDatum {
   labelKey: string;
   value: number;
   prefix?: string;
+  suffix?: string;
   trendPct: number | null;
   goodWhenUp: boolean;
 }
@@ -225,4 +226,202 @@ export const INSIGHTS: InsightItem[] = [
     linkKey: 'insight.support.link',
     href: '/support',
   },
+];
+
+// ── Role KPIs (spec §6) ──────────────────────────────────────────────────
+export function adminKpis(): KpiDatum[] {
+  return [
+    { id: 'students', labelKey: 'kpi.students', value: 1284, trendPct: 12, goodWhenUp: true },
+    { id: 'courses', labelKey: 'kpi.courses', value: 86, trendPct: 9, goodWhenUp: true },
+    { id: 'pending', labelKey: 'kpi.pending_approvals', value: APPROVALS.filter((a) => a.status === 'pending').length, trendPct: -25, goodWhenUp: false },
+  ];
+}
+
+export function financeKpis(period: Period): KpiDatum[] {
+  const s = periodScale(period);
+  return [
+    { id: 'revenue', labelKey: 'kpi.revenue', value: Math.round(TOTAL_REVENUE * s), prefix: '$', trendPct: 12, goodWhenUp: true },
+    { id: 'refunds', labelKey: 'kpi.refunds', value: Math.round(318 * s), prefix: '$', trendPct: -8, goodWhenUp: true },
+    { id: 'payouts', labelKey: 'kpi.pending_payouts', value: 18, trendPct: 4, goodWhenUp: false },
+  ];
+}
+
+export function supportKpis(): KpiDatum[] {
+  return [
+    { id: 'chats', labelKey: 'kpi.open_chats', value: 14, trendPct: 6, goodWhenUp: false },
+    { id: 'tickets', labelKey: 'kpi.tickets', value: 9, trendPct: -11, goodWhenUp: true },
+    { id: 'reply', labelKey: 'kpi.avg_reply', value: 4, suffix: 'm', trendPct: -15, goodWhenUp: true },
+  ];
+}
+
+export function teacherKpis(): KpiDatum[] {
+  return [
+    { id: 'students', labelKey: 'kpi.my_students', value: 64, trendPct: 5, goodWhenUp: true },
+    { id: 'courses', labelKey: 'kpi.my_courses', value: 5, trendPct: 0, goodWhenUp: true },
+    { id: 'score', labelKey: 'kpi.avg_score', value: 4.6, suffix: '/5', trendPct: 3, goodWhenUp: true },
+  ];
+}
+
+export function studentKpis(): KpiDatum[] {
+  return [
+    { id: 'enrolled', labelKey: 'kpi.enrolled', value: 3, trendPct: 0, goodWhenUp: true },
+    { id: 'completed', labelKey: 'kpi.completed', value: 1, trendPct: 0, goodWhenUp: true },
+    { id: 'certs', labelKey: 'kpi.certificates', value: 2, trendPct: 0, goodWhenUp: true },
+  ];
+}
+
+// ── Admin activity feed ──────────────────────────────────────────────────
+export interface ActivityItem {
+  id: string;
+  icon: 'user' | 'check' | 'card' | 'alert';
+  tint: 'blue' | 'green' | 'gold' | 'red';
+  textKey: string;
+  timeKey: string;
+}
+
+export const ACTIVITY: ActivityItem[] = [
+  { id: 'a1', icon: 'user', tint: 'blue', textKey: 'act.user1', timeKey: 'notif.time.2h' },
+  { id: 'a2', icon: 'check', tint: 'green', textKey: 'act.approval1', timeKey: 'notif.time.5h' },
+  { id: 'a3', icon: 'card', tint: 'gold', textKey: 'act.payout1', timeKey: 'notif.time.1d' },
+  { id: 'a4', icon: 'alert', tint: 'red', textKey: 'act.ticket1', timeKey: 'notif.time.2d' },
+  { id: 'a5', icon: 'user', tint: 'blue', textKey: 'act.user2', timeKey: 'act.3d' },
+];
+
+// ── Support queue ────────────────────────────────────────────────────────
+export interface QueueItem {
+  id: string;
+  name: string;
+  channel: 'chat' | 'email' | 'ticket';
+  topic: string;
+  waitMin: number;
+  status: 'open' | 'pending' | 'resolved';
+}
+
+export const SUPPORT_QUEUE: QueueItem[] = [
+  { id: 'Q-201', name: 'Fartun Ali', channel: 'chat', topic: 'Cannot access course videos', waitMin: 4, status: 'open' },
+  { id: 'Q-200', name: 'Mohamed Hassan', channel: 'ticket', topic: 'Refund request for TXN-1038', waitMin: 26, status: 'open' },
+  { id: 'Q-199', name: 'Amina Omar', channel: 'email', topic: 'Invoice for company purchase', waitMin: 58, status: 'pending' },
+  { id: 'Q-198', name: 'Yusuf Duale', channel: 'chat', topic: 'Certificate not received', waitMin: 12, status: 'open' },
+  { id: 'Q-197', name: 'Hodan Warsame', channel: 'ticket', topic: 'Change login email', waitMin: 133, status: 'pending' },
+];
+
+// ── Canned replies (support) ─────────────────────────────────────────────
+export interface CannedReply {
+  id: string;
+  labelKey: string;
+}
+
+export const CANNED_REPLIES: CannedReply[] = [
+  { id: 'c1', labelKey: 'can.access' },
+  { id: 'c2', labelKey: 'can.refund' },
+  { id: 'c3', labelKey: 'can.cert' },
+  { id: 'c4', labelKey: 'can.hours' },
+];
+
+// ── Support volume (weekly chats + tickets) ──────────────────────────────
+export interface VolumePoint {
+  week: string;
+  chats: number;
+  tickets: number;
+}
+
+export const VOLUME: VolumePoint[] = [
+  { week: 'W1', chats: 22, tickets: 8 },
+  { week: 'W2', chats: 31, tickets: 11 },
+  { week: 'W3', chats: 28, tickets: 9 },
+  { week: 'W4', chats: 45, tickets: 14 },
+  { week: 'W5', chats: 52, tickets: 12 },
+];
+
+// ── Teacher: student progress lines ──────────────────────────────────────
+export interface ProgressPoint {
+  week: string;
+  active: number;
+  avgProgress: number;
+  graded: number;
+}
+
+export const PROGRESS_LINES: ProgressPoint[] = [
+  { week: 'W1', active: 48, avgProgress: 32, graded: 12 },
+  { week: 'W2', active: 52, avgProgress: 38, graded: 18 },
+  { week: 'W3', active: 55, avgProgress: 44, graded: 21 },
+  { week: 'W4', active: 60, avgProgress: 51, graded: 27 },
+  { week: 'W5', active: 64, avgProgress: 58, graded: 33 },
+];
+
+// ── Teacher: grading queue ───────────────────────────────────────────────
+export interface GradingItem {
+  id: string;
+  student: string;
+  course: string;
+  kind: 'quiz' | 'assignment' | 'exam';
+  submitted: string;
+}
+
+export const GRADING_QUEUE: GradingItem[] = [
+  { id: 'SUB-301', student: 'Fartun Ali', course: 'Import-Export Basics', kind: 'assignment', submitted: '2026-12-28' },
+  { id: 'SUB-300', student: 'Mohamed Hassan', course: 'E-commerce in Hargeisa', kind: 'quiz', submitted: '2026-12-28' },
+  { id: 'SUB-299', student: 'Amina Omar', course: 'Bookkeeping for Traders', kind: 'exam', submitted: '2026-12-27' },
+  { id: 'SUB-298', student: 'Yusuf Duale', course: 'Import-Export Basics', kind: 'quiz', submitted: '2026-12-27' },
+];
+
+// ── Teacher: recent messages ─────────────────────────────────────────────
+export interface ChatPreview {
+  id: string;
+  name: string;
+  previewKey: string;
+  timeKey: string;
+  unread: boolean;
+}
+
+export const TEACHER_MESSAGES: ChatPreview[] = [
+  { id: 'm1', name: 'Fartun Ali', previewKey: 'msg.p1', timeKey: 'notif.time.2h', unread: true },
+  { id: 'm2', name: 'Mohamed Hassan', previewKey: 'msg.p2', timeKey: 'notif.time.5h', unread: true },
+  { id: 'm3', name: 'Amina Omar', previewKey: 'msg.p3', timeKey: 'notif.time.1d', unread: false },
+];
+
+// ── Student: continue learning ───────────────────────────────────────────
+export interface LearningItem {
+  id: string;
+  courseKey: string;
+  progress: number; // percent
+  lessonKey: string;
+}
+
+export const CONTINUE_LEARNING: LearningItem[] = [
+  { id: 'l1', courseKey: 'course.import_export', progress: 62, lessonKey: 'learn.l1' },
+  { id: 'l2', courseKey: 'course.ecommerce', progress: 35, lessonKey: 'learn.l2' },
+  { id: 'l3', courseKey: 'course.bookkeeping', progress: 88, lessonKey: 'learn.l3' },
+];
+
+// ── Student: progress ring ───────────────────────────────────────────────
+export function studentProgress(): { pct: number; done: number; total: number } {
+  return { pct: 58, done: 23, total: 40 };
+}
+
+// ── Student: upcoming exams ──────────────────────────────────────────────
+export interface ExamItem {
+  id: string;
+  courseKey: string;
+  date: string;
+  durationMin: number;
+}
+
+export const UPCOMING_EXAMS: ExamItem[] = [
+  { id: 'e1', courseKey: 'course.import_export', date: '2027-01-04', durationMin: 60 },
+  { id: 'e2', courseKey: 'course.ecommerce', date: '2027-01-11', durationMin: 45 },
+];
+
+// ── Student: teacher chat ────────────────────────────────────────────────
+export interface ChatMessage {
+  id: string;
+  from: 'teacher' | 'me';
+  textKey: string;
+  timeKey: string;
+}
+
+export const STUDENT_CHAT: ChatMessage[] = [
+  { id: 'c1', from: 'teacher', textKey: 'chat.t1', timeKey: 'notif.time.5h' },
+  { id: 'c2', from: 'me', textKey: 'chat.m1', timeKey: 'act.1h' },
+  { id: 'c3', from: 'teacher', textKey: 'chat.t2', timeKey: 'act.1h' },
 ];

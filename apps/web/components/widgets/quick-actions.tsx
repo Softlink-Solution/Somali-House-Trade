@@ -2,23 +2,31 @@
 
 import Link from 'next/link';
 import { BookOpen, Download, FileBarChart, UserPlus } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { tr, readLocale } from '@/lib/i18n';
 import { WidgetCard } from './widget-card';
 
-const ACTIONS = [
+const DEFAULT_ACTIONS = [
   { icon: BookOpen, labelKey: 'top.add_course', href: '/admin' },
   { icon: UserPlus, labelKey: 'quick.invite', href: '/admin#users' },
   { icon: FileBarChart, labelKey: 'top.new_report', href: '#reports' },
   { icon: Download, labelKey: 'quick.export', href: '#reports' },
 ] as const;
 
+export interface QuickAction {
+  icon: LucideIcon;
+  labelKey: string;
+  href: string;
+}
+
 /** Quick actions card (spec §11 additions). */
-export function QuickActions() {
+export function QuickActions({ title, actions }: { title?: string; actions?: QuickAction[] }) {
   const locale = readLocale();
+  const items: readonly QuickAction[] = actions ?? DEFAULT_ACTIONS;
   return (
-    <WidgetCard title={tr('quick.title', locale)}>
+    <WidgetCard title={title ?? tr('quick.title', locale)}>
       <div className="flex flex-1 flex-col gap-2">
-        {ACTIONS.map((a) => {
+        {items.map((a) => {
           const Icon = a.icon;
           return (
             <Link

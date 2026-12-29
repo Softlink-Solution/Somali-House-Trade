@@ -31,6 +31,7 @@ export function KpiCard({ kpi, dot, sample }: { kpi: KpiDatum; dot: number; samp
         {kpi.prefix}
         {int}
         <span className="text-muted">{rest}</span>
+        {kpi.suffix && <span className="text-base font-semibold text-muted">{kpi.suffix}</span>}
       </p>
       <div className="mt-auto pt-3">
         {kpi.trendPct === null ? (

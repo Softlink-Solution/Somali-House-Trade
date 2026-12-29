@@ -5,6 +5,9 @@ const puppeteer = require('puppeteer');
 const EXE = process.env.CHROME_PATH ||
   `${process.env.USERPROFILE}\\AppData\\Local\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe`;
 
+const TARGET = process.argv[2] || '/admin';
+const EMAIL = process.argv[3] || 'nazirfxone@gmail.com';
+const PASSWORD = process.argv[4] || 'Hacksom-1212';
 const SIZES = [
   { name: '1920', width: 1920, height: 1080 },
   { name: '1440', width: 1440, height: 900 },
@@ -27,15 +30,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
     await page.goto('http://localhost:3000/login', { waitUntil: 'domcontentloaded' });
     await sleep(1500);
-    await page.evaluate(async () => {
+    await page.evaluate(async (email, password) => {
       await fetch('http://localhost:3001/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email: 'nazirfxone@gmail.com', password: 'Hacksom-1212' }),
+        body: JSON.stringify({ email, password }),
       });
-    });
-    await page.goto('http://localhost:3000/admin', { waitUntil: 'domcontentloaded' });
+    }, EMAIL, PASSWORD);
+    await page.goto(`http://localhost:3000${TARGET}`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.recharts-surface', { timeout: 30000 }).catch(() => {});
     await sleep(2500);
 

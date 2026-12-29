@@ -13,8 +13,10 @@ import { InsightsPanel } from '@/components/widgets/insights';
 import { TransactionsTable } from '@/components/widgets/transactions-table';
 import { ApprovalsTable } from '@/components/widgets/approvals-table';
 import { QuickActions } from '@/components/widgets/quick-actions';
+import { ActivityFeed } from '@/components/widgets/activity-feed';
 import {
   kpis,
+  adminKpis,
   revenueSeries,
   collection,
   gauge,
@@ -64,6 +66,33 @@ function AdminGrid() {
   const revenue = revenueSeries(period, from, to);
   const coll = collection(period);
   const gg = gauge(period);
+
+  // ADMIN (not SUPER_ADMIN): spec §6 — no money data, admin KPIs + activity.
+  if (!isSuper) {
+    return (
+      <div className="grid grid-cols-12 gap-2">
+        {adminKpis().map((k, i) => (
+          <FadeUp key={k.id} index={i} className={KPI_SPAN}>
+            <KpiCard kpi={k} dot={i} />
+          </FadeUp>
+        ))}
+        <FadeUp index={3} className="col-span-12 min-w-0 min-[1280px]:col-span-3 min-[1280px]:row-span-2">
+          <InsightsPanel items={insights} />
+        </FadeUp>
+        <FadeUp index={4} className="col-span-12 min-w-0 min-[1280px]:col-span-9">
+          <div className="grid h-full grid-cols-1 gap-2 min-[768px]:grid-cols-2">
+            <PerformanceChart title={tr('widget.performance', locale)} />
+            <ApprovalsTable title={tr('appr.title', locale)} />
+          </div>
+        </FadeUp>
+        <FadeUp index={6} className="col-span-12 min-w-0 min-[1280px]:col-span-8">
+          <ActivityFeed title={tr('widget.activity', locale)} />
+        </FadeUp>
+        <FadeUp index={7} className="col-span-12 min-w-0 min-[1280px]:col-span-4">
+          <QuickActions />
+        </FadeUp>      </div>
+    );
+  }
 
   return (
     /* 12-col grid — spec §4. minmax(0,1fr) via grid-cols-12; min-w-0 on items. */
