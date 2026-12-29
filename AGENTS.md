@@ -23,6 +23,7 @@ The full spec is `docs/PLAN.md` (source of truth). Task tracker: `docs/TASKS.md`
 - CORS: credentials allowed only for `https://somali-app.softlinksolution.org` + localhost — edit `apps/api/src/config/cors.ts` defaults, not per-route.
 - Env: `apps/api/.env`, `apps/web/.env.local` (gitignored). Template: `.env.example`.
 - Commits go to `dev` only. `main` merges happen only after owner approves a phase. Never push to `main` directly, never commit secrets.
+- After completing each task, commit AND push to `dev` automatically. Never commit or merge to `main` until the owner approves.
 - Mock payment providers until real credentials arrive; follow official provider docs only.
 
 ## Brand

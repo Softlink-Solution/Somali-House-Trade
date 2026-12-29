@@ -34,3 +34,4 @@ test-results/
 # Cloudflare tunnel credentials (live outside repo; template only in infra/)
 *.json.pem
 cert.pem
+ui-shots/

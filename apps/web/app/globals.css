@@ -1,96 +1,53 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* Map shadcn semantic tokens into Tailwind utilities */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
-
-/* Somali Trade House design tokens — docs/PLAN.md section 10 */
+/* Somali Trade House UI spec — white theme only (somali-trade-house-ui-spec.md) */
 @theme {
+  /* Spec §1 tokens */
+  --color-canvas: #e9eef2;
+  --color-shell: #f5f7f9;
+  --color-card: #ffffff;
+  --color-border: #e8ecf1;
+  --color-ink: #0f1728;
+  --color-muted: #667085;
   --color-navy: #001c53;
   --color-blue: #0178d7;
+  --color-blue-light: #b9ddf8;
   --color-gold: #dc8e06;
-  --color-surface: #f6f8fc;
+  --color-gold-text: #b54708;
+  --color-green: #12b76a;
+  --color-green-text: #067647;
+  --color-red: #f04438;
+  --color-red-text: #b42318;
+  --color-tint-blue: #eef6fe;
+  --color-tint-green: #ecfdf3;
+  --color-tint-gold: #fff6e5;
+
+  /* Legacy alias so older pages keep working until they're rebuilt */
+  --color-surface: #f5f7f9;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-menu: 0 8px 24px rgba(16, 24, 40, 0.1);
+
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-ink);
 
   --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* shadcn/ui semantic tokens — light (default) */
 :root {
-  --background: #f6f8fc;
-  --foreground: #001c53;
-  --card: #ffffff;
-  --card-foreground: #001c53;
-  --primary: #001c53;
-  --primary-foreground: #ffffff;
-  --secondary: #e8eefb;
-  --secondary-foreground: #001c53;
-  --muted: #eef2f9;
-  --muted-foreground: #51607a;
-  --accent: #e3f0fc;
-  --accent-foreground: #001c53;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #dde4f0;
-  --input: #dde4f0;
-  --ring: #0178d7;
-  --radius: 0.625rem;
-}
-
-/* shadcn/ui semantic tokens — dark */
-.dark {
-  --background: #0a1226;
-  --foreground: #eef2fb;
-  --card: #111c3a;
-  --card-foreground: #eef2fb;
-  --primary: #4a82e0;
-  --primary-foreground: #ffffff;
-  --secondary: #1b2a52;
-  --secondary-foreground: #eef2fb;
-  --muted: #182344;
-  --muted-foreground: #9aa8c7;
-  --accent: #1e3a66;
-  --accent-foreground: #eef2fb;
-  --destructive: #f87171;
-  --destructive-foreground: #0a1226;
-  --border: #26365c;
-  --input: #26365c;
-  --ring: #0178d7;
+  color-scheme: light;
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --menu-shadow: 0 8px 24px rgba(16, 24, 40, 0.1);
 }
 
 body {
-  background-color: var(--color-surface);
-  color: var(--color-navy);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
   font-family: var(--font-body);
-}
-
-.dark body {
-  background-color: var(--background);
-  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 h1,
@@ -100,4 +57,25 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
+}
+
+.num {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Spec §9: visible 2px blue focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

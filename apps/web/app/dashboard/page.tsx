@@ -24,7 +24,7 @@ export default function DashboardPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center">
-      <p className="text-sm text-navy/60 dark:text-foreground/60">
+      <p className="text-sm text-muted">
         {tr('common.loading', readLocale())}
       </p>
     </main>

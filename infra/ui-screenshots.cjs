@@ -1,0 +1,63 @@
+/**
+ * UI spec §11: screenshot the app at 1440 / 768 / 390px for approval.
+ * Usage: node infra/ui-screenshots.cjs [path] [email] [password]
+ * Requires the dev stack (web :3000, api :3001) and global puppeteer.
+ */
+const puppeteer = require('puppeteer');
+const path = require('path');
+const fs = require('fs');
+
+let TARGET = process.argv[2] || '/admin';
+if (!TARGET.startsWith('/')) TARGET = '/' + TARGET.split(/[\\/]/).pop();
+const EMAIL = process.argv[3] || 'nazirfxone@gmail.com';
+const PASSWORD = process.argv[4] || 'Hacksom-1212';
+const OUT = path.join(__dirname, '..', 'ui-shots');
+
+const SIZES = [
+  { name: '1440', width: 1440, height: 900 },
+  { name: '768', width: 768, height: 1024 },
+  { name: '390', width: 390, height: 844 },
+];
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const exe =
+    process.env.CHROME_PATH ||
+    `${process.env.USERPROFILE}\\AppData\\Local\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe`;
+  const browser = await puppeteer.launch({
+    headless: true,
+    executablePath: exe,
+    args: ['--no-sandbox', '--disable-gpu'],
+  });
+
+  // One page per size; log in once per context is complex — instead log in
+  // via fetch inside each page (cookie is host-scoped, port-independent).
+  for (const size of SIZES) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
+    await page.goto('http://localhost:3000/login', { waitUntil: 'domcontentloaded', timeout: 90000 });
+
+    const login = await page.evaluate(async (email, password) => {
+      const r = await fetch('http://localhost:3001/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      });
+      return { status: r.status, body: await r.json().catch(() => null) };
+    }, EMAIL, PASSWORD);
+    console.log(`[${size.name}] login:`, login.status, login.body?.user?.role ?? JSON.stringify(login.body));
+
+    await page.goto(`http://localhost:3000${TARGET}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await new Promise((r) => setTimeout(r, 4000)); // let charts/motion settle
+    const file = path.join(OUT, `${TARGET.replace(/\//g, '_') || 'root'}-${size.name}.png`);
+    await page.screenshot({ path: file, fullPage: true });
+    console.log(`[${size.name}] saved ${file}`);
+    await page.close();
+  }
+
+  await browser.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
