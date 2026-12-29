@@ -49,7 +49,11 @@ const SIZES = [
     console.log(`[${size.name}] login:`, login.status, login.body?.user?.role ?? JSON.stringify(login.body));
 
     await page.goto(`http://localhost:3000${TARGET}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-    await new Promise((r) => setTimeout(r, 4000)); // let charts/motion settle
+    // Wait for auth + widgets to mount, then for mount animations to finish.
+    await page
+      .waitForSelector('.recharts-surface, main h1', { timeout: 60000 })
+      .catch(() => console.log(`[${size.name}] WARN: chart/main selector timeout`));
+    await new Promise((r) => setTimeout(r, 2500));
     const file = path.join(OUT, `${TARGET.replace(/\//g, '_') || 'root'}-${size.name}.png`);
     await page.screenshot({ path: file, fullPage: true });
     console.log(`[${size.name}] saved ${file}`);

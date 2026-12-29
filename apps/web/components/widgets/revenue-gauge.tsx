@@ -10,16 +10,22 @@ const SEG_COLORS: Record<GaugeSegment['color'], string> = {
   gold: '#DC8E06',
 };
 
-function polar(cx: number, cy: number, r: number, angleDeg: number) {
-  const a = ((angleDeg - 90) * Math.PI) / 180;
-  return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+// Angles measured clockwise from 12 o'clock. Arc = 240°, gap of 120° at the bottom.
+const START = 240;
+const SPAN = 240;
+const GAP_DEG = 8; // visual separation between segments (must exceed 7px end-cap radius)
+
+function polar(cx: number, cy: number, r: number, deg: number) {
+  const a = (deg * Math.PI) / 180;
+  return { x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) };
 }
 
-function arcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: number) {
-  const s = polar(cx, cy, r, endDeg);
-  const e = polar(cx, cy, r, startDeg);
-  const large = endDeg - startDeg > 180 ? 1 : 0;
-  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 0 ${e.x} ${e.y}`;
+function arcPath(cx: number, cy: number, r: number, a0: number, a1: number) {
+  const s = polar(cx, cy, r, a0);
+  const e = polar(cx, cy, r, a1);
+  const large = a1 - a0 > 180 ? 1 : 0;
+  // sweep=1 draws clockwise in screen coords (y down)
+  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
 }
 
 interface GaugeData {
@@ -27,61 +33,65 @@ interface GaugeData {
   segments: GaugeSegment[];
 }
 
-/** Revenue breakdown gauge — segmented arc with legend (spec §5). */
+/** Revenue sources gauge — 240° open arc, bottom gap, rounded ends (spec §5). */
 export function RevenueGauge({ data, title }: { data: GaugeData; title: string }) {
   const locale = readLocale();
-  if (!data.total || !data.segments.length) return <WidgetCard title={title}><WidgetEmpty /></WidgetCard>;
+  const segs = data.segments.filter((s) => s.value > 0);
+  if (!data.total || !segs.length) return <WidgetCard title={title}><WidgetEmpty /></WidgetCard>;
 
-  const cx = 90;
-  const cy = 88;
-  const r = 62;
-  const start = -210; // 240° arc
-  const span = 240;
+  const R = 58;
+  const CX = 90;
+  const CY = 92;
 
-  let acc = 0;
-  const arcs = data.segments.map((s) => {
-    const frac = s.value / data.total;
-    const a0 = start + span * acc;
-    acc += frac;
-    return { ...s, a0, a1: start + span * acc };
-  });
+  // Segment angle ranges with gaps
+  const ranges = (() => {
+    const usable = SPAN - GAP_DEG * (segs.length - 1);
+    let acc = 0;
+    return segs.map((s) => {
+      const frac = s.value / segs.reduce((t, x) => t + x.value, 0);
+      const a0 = START + (SPAN - usable) / 2 + acc;
+      acc += frac * usable;
+      return { seg: s, a0, a1: START + (SPAN - usable) / 2 + acc };
+    });
+  })();
+
+  const endCaps = [ranges[0], ranges[ranges.length - 1]];
 
   return (
     <WidgetCard title={title}>
-      <div className="flex items-center gap-4">
-        <svg viewBox="0 0 180 140" className="h-36 w-36 shrink-0">
+      <svg viewBox="0 0 180 120" className="mx-auto w-full max-w-[220px]">
+        {ranges.map(({ seg, a0, a1 }) => (
           <path
-            d={arcPath(cx, cy, r, start, start + span)}
-            fill="none" stroke="#F2F4F7" strokeWidth="14" strokeLinecap="round"
+            key={seg.labelKey}
+            d={arcPath(CX, CY, R, a0, a1)}
+            fill="none"
+            stroke={SEG_COLORS[seg.color]}
+            strokeWidth="14"
+            strokeLinecap="butt"
           />
-          {arcs.map((s) => (
-            <path
-              key={s.labelKey}
-              d={arcPath(cx, cy, r, s.a0, Math.max(s.a1, s.a0 + 0.5))}
-              fill="none"
-              stroke={SEG_COLORS[s.color]}
-              strokeWidth="14"
-              strokeLinecap="butt"
-            />
-          ))}
-          <text x={cx} y={cy - 2} textAnchor="middle" fontSize="17" fontWeight="700" fill="#0F1728" fontFamily="Plus Jakarta Sans, sans-serif">
-            ${(data.total / 1000).toFixed(1)}k
-          </text>
-          <text x={cx} y={cy + 14} textAnchor="middle" fontSize="10" fill="#667085">
-            {tr('gauge.total', locale)}
-          </text>
-        </svg>
-        <div className="min-w-0 flex-1 space-y-1.5">
-          {arcs.map((s) => (
-            <div key={s.labelKey} className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-muted">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: SEG_COLORS[s.color] }} />
-                {tr(s.labelKey, locale)}
-              </span>
-              <span className="num font-medium text-ink">${s.value.toLocaleString()}</span>
-            </div>
-          ))}
-        </div>
+        ))}
+        {/* Rounded ends */}
+        {endCaps.map(({ seg, a0, a1 }, i) => {
+          const p = polar(CX, CY, R, i === 0 ? a0 : a1);
+          return <circle key={i} cx={p.x} cy={p.y} r="7" fill={SEG_COLORS[seg.color]} />;
+        })}
+        <text x={CX} y={CY - 2} textAnchor="middle" fontSize="26" fontWeight="700" fill="#0F1728" fontFamily="Plus Jakarta Sans, sans-serif">
+          ${(data.total / 1000).toFixed(1)}K
+        </text>
+        <text x={CX} y={CY + 15} textAnchor="middle" fontSize="10" fill="#667085">
+          {tr('gauge.total', locale)}
+        </text>
+      </svg>
+      <div className="mt-1 space-y-1">
+        {ranges.map(({ seg }) => (
+          <div key={seg.labelKey} className="flex items-center justify-between text-xs">
+            <span className="flex items-center gap-1.5 text-muted">
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: SEG_COLORS[seg.color] }} />
+              {tr(seg.labelKey, locale)}
+            </span>
+            <span className="num font-medium text-ink">${seg.value.toLocaleString()}</span>
+          </div>
+        ))}
       </div>
     </WidgetCard>
   );

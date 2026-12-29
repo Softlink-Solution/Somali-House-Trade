@@ -22,12 +22,12 @@ export function KpiCard({ kpi, dot, sample }: { kpi: KpiDatum; dot: number; samp
   const good = kpi.trendPct === null ? null : up === kpi.goodWhenUp;
 
   return (
-    <WidgetCard className="min-h-[120px]" sample={sample}>
+    <WidgetCard className="min-h-[104px] min-[768px]:min-h-[120px]" sample={sample}>
       <div className="flex items-center gap-2">
         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: DOT_COLORS[dot % 3] }} />
         <span className="text-xs font-medium text-muted">{tr(kpi.labelKey, locale)}</span>
       </div>
-      <p className="num mt-2 font-heading text-[36px] font-bold leading-none text-ink">
+      <p className="num mt-2 font-heading text-[28px] font-bold leading-none text-ink min-[768px]:text-[36px]">
         {kpi.prefix}
         {int}
         <span className="text-muted">{rest}</span>

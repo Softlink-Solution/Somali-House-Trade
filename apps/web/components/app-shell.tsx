@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   BookOpen,
+  CheckCheck,
   ChevronLeft,
   ChevronRight,
   CreditCard,
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { tr, readLocale, setLocale, LOCALES, type Locale } from '@/lib/i18n';
+import { NOTIFICATIONS } from '@/lib/sample-data';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -62,9 +64,11 @@ export function roleHome(role: string): string {
   return ROLE_HOME[role] ?? '/dashboard';
 }
 
+export type Period = 'month' | 'last' | 'custom';
+
 interface PeriodCtx {
-  period: 'month' | 'last' | 'custom';
-  setPeriod: (p: 'month' | 'last' | 'custom') => void;
+  period: Period;
+  setPeriod: (p: Period) => void;
   from: string;
   to: string;
   setRange: (from: string, to: string) => void;
@@ -78,6 +82,9 @@ const PeriodContext = createContext<PeriodCtx>({
   setRange: () => {},
 });
 export const usePeriod = () => useContext(PeriodContext);
+
+const ShellUserContext = createContext<ShellUser | null>(null);
+export const useShellUser = () => useContext(ShellUserContext);
 
 interface NavDef {
   labelKey: string;
@@ -129,17 +136,21 @@ function mainNav(home: string, role: string): NavDef[] {
   ];
 }
 
-function isActive(pathname: string, href?: string): boolean {
+/** Exact match incl. hash — only one sidebar item is ever highlighted. */
+function isActive(pathname: string, hash: string, href?: string): boolean {
   if (!href) return false;
-  const base = href.split('#')[0];
-  return pathname === base || (base !== '/' && pathname.startsWith(base + '/'));
+  const [base, h] = href.split('#');
+  const wantHash = h ? `#${h}` : '';
+  return pathname === base && hash === wantHash;
 }
 
 export function AppShell({
   titleKey,
+  headerExtra,
   children,
 }: {
   titleKey: string;
+  headerExtra?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -149,21 +160,39 @@ export function AppShell({
   const [denied, setDenied] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [hash, setHash] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifsOpen, setNotifsOpen] = useState(false);
-  const [period, setPeriod] = useState<'month' | 'last' | 'custom'>('month');
+  const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
 
-  // Auto-collapse below 1280px; allow manual toggle at >=1280px.
+  // Collapsed below 1280px; manual toggle only at >=1280px.
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1280px)');
-    const apply = () => setCollapsed(!mq.matches);
+    const wide = window.matchMedia('(min-width: 1280px)');
+    const narrow = window.matchMedia('(max-width: 767px)');
+    const apply = () => {
+      setCollapsed(!wide.matches);
+      setIsMobile(narrow.matches);
+    };
     apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    wide.addEventListener('change', apply);
+    narrow.addEventListener('change', apply);
+    return () => {
+      wide.removeEventListener('change', apply);
+      narrow.removeEventListener('change', apply);
+    };
   }, []);
+
+  // Track location.hash for active-state highlighting.
+  useEffect(() => {
+    const read = () => setHash(window.location.hash);
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, [pathname]);
 
   useEffect(() => {
     setLocaleState(readLocale());
@@ -171,14 +200,10 @@ export function AppShell({
       .then((r) => {
         setUser(r.user);
         const home = roleHome(r.user.role);
-        if (
-          ['/admin', '/finance', '/support', '/teacher', '/learn'].some(
-            (p) => pathname === p || pathname.startsWith(p + '/'),
-          ) &&
-          pathname !== home &&
-          !pathname.startsWith(home + '/') &&
-          !(pathname === home.split('#')[0])
-        ) {
+        const allowed = ['/admin', '/finance', '/support', '/teacher', '/learn'];
+        const onAllowed = allowed.some((p) => pathname === p || pathname.startsWith(p + '/'));
+        const homeBase = home.split('#')[0];
+        if (onAllowed && pathname !== homeBase && !pathname.startsWith(homeBase + '/')) {
           router.replace(home);
         }
       })
@@ -195,7 +220,10 @@ export function AppShell({
         e.preventDefault();
         setSearchOpen((o) => !o);
       }
-      if (e.key === 'Escape') setSearchOpen(false);
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setNotifsOpen(false);
+      }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -213,7 +241,16 @@ export function AppShell({
   }
 
   const periodValue = useMemo<PeriodCtx>(
-    () => ({ period, setPeriod, from, to, setRange: (f, t) => { setFrom(f); setTo(t); } }),
+    () => ({
+      period,
+      setPeriod,
+      from,
+      to,
+      setRange: (f, t) => {
+        setFrom(f);
+        setTo(t);
+      },
+    }),
     [period, from, to],
   );
 
@@ -233,8 +270,9 @@ export function AppShell({
   const main = mainNav(home, user.role);
   const dash = dashItems(home, user.role);
   const navAll = [...main.filter((n) => n.href), ...dash.filter((n) => n.href)];
-  const filteredNav = searchQuery
-    ? navAll.filter((n) => tr(n.labelKey, locale).toLowerCase().includes(searchQuery.toLowerCase()))
+  const q = searchQuery.trim().toLowerCase();
+  const filteredNav = q
+    ? navAll.filter((n) => tr(n.labelKey, locale).toLowerCase().includes(q))
     : navAll;
   const showAddCourse = ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(user.role);
   const initials = user.name
@@ -244,9 +282,47 @@ export function AppShell({
     .join('')
     .toUpperCase();
 
+  function PeriodControls({ inMenu = false }: { inMenu?: boolean }) {
+    return (
+      <div className={cn('flex flex-wrap items-center gap-2', inMenu && 'flex-col items-stretch gap-2')}>
+        <div className="flex items-center rounded-lg border border-border bg-card p-0.5 text-xs font-medium">
+          {(['month', 'last', 'custom'] as const).map((p) => (
+            <button
+              key={p}
+              onClick={() => setPeriod(p)}
+              className={cn(
+                'rounded-md px-2.5 py-1',
+                period === p ? 'bg-navy text-white' : 'text-muted hover:bg-[#F7F8FA]',
+              )}
+            >
+              {tr(`top.${p === 'month' ? 'this_month' : p === 'last' ? 'last_month' : 'custom'}`, locale)}
+            </button>
+          ))}
+        </div>
+        {period === 'custom' && (
+          <div className="flex items-center gap-1.5 text-xs text-muted">
+            <input
+              type="date"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+              className="rounded-md border border-border bg-card px-2 py-1"
+            />
+            <span>–</span>
+            <input
+              type="date"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              className="rounded-md border border-border bg-card px-2 py-1"
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   function NavButton({ item, collapsedMode }: { item: NavDef; collapsedMode: boolean }) {
     const Icon = item.icon;
-    const active = isActive(pathname, item.href);
+    const active = isActive(pathname, hash, item.href);
     const label = tr(item.labelKey, locale);
     const cls = cn(
       'relative flex h-9 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors',
@@ -282,7 +358,7 @@ export function AppShell({
         className={cn(cls, 'group w-full text-left')}
         onClick={() => {
           setMobileOpen(false);
-          if (item.action === 'notifications') setNotifsOpen((o) => !o);
+          if (item.action === 'notifications') setNotifsOpen(true);
           if (item.action === 'search') setSearchOpen(true);
         }}
       >
@@ -294,22 +370,29 @@ export function AppShell({
   const sidebarBody = (collapsedMode: boolean, isDrawer = false) => (
     <div className="flex h-full flex-col">
       {/* 1. Brand */}
-      <div className={cn('flex h-14 items-center gap-2 border-b border-border px-3', collapsedMode && 'justify-center px-0')}>
+      <div
+        className={cn(
+          'flex h-14 items-center gap-2 border-b border-border px-3',
+          collapsedMode && !isDrawer && 'justify-center px-0',
+        )}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/emblem.png" alt="" className="h-8 w-8 shrink-0 rounded-lg" />
-        {!collapsedMode && (
+        {(!collapsedMode || isDrawer) && (
           <>
             <span className="font-heading text-[15px] font-bold leading-tight text-navy">
               Somali Trade House
             </span>
-            <button
-              onClick={() => setCollapsed((c) => !c)}
-              className="ml-auto rounded-md p-1 text-muted hover:bg-[#F7F8FA]"
-              aria-label={tr(collapsed ? 'menu.expand' : 'menu.collapse', locale)}
-              title={tr(collapsed ? 'menu.expand' : 'menu.collapse', locale)}
-            >
-              {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-            </button>
+            {!isDrawer && (
+              <button
+                onClick={() => setCollapsed((c) => !c)}
+                className="ml-auto rounded-md p-1 text-muted hover:bg-[#F7F8FA]"
+                aria-label={tr(collapsed ? 'menu.expand' : 'menu.collapse', locale)}
+                title={tr(collapsed ? 'menu.expand' : 'menu.collapse', locale)}
+              >
+                {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              </button>
+            )}
           </>
         )}
         {isDrawer && (
@@ -373,6 +456,9 @@ export function AppShell({
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => router.push('/dashboard')}>
+                    Profile
+                  </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => router.push('/security')}>
                     <ShieldCheck className="mr-2 h-4 w-4" />
                     {tr('nav.security', locale)}
@@ -412,7 +498,7 @@ export function AppShell({
   const sidebar = (
     <aside
       className={cn(
-        'sticky top-3 z-30 hidden shrink-0 self-start rounded-[20px] border border-border bg-card shadow-card transition-[width] duration-200 lg:block',
+        'sticky top-3 z-30 hidden shrink-0 self-start rounded-[20px] border border-border bg-card shadow-card transition-[width] duration-200 min-[768px]:block',
         'h-[calc(100dvh-24px)] min-[1280px]:top-6 min-[1280px]:h-[calc(100dvh-48px)]',
         collapsed ? 'w-[72px]' : 'w-[240px]',
       )}
@@ -421,60 +507,63 @@ export function AppShell({
     </aside>
   );
 
-  const drawer = mobileOpen && (
-    <div className="fixed inset-0 z-50 lg:hidden">
-      <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-      <aside className="absolute inset-y-0 left-0 w-[280px] rounded-r-[20px] border-r border-border bg-card shadow-menu">
-        {sidebarBody(false, true)}
-      </aside>
-    </div>
-  );
+  const drawer =
+    isMobile &&
+    mobileOpen && (
+      <div className="fixed inset-0 z-50 min-[768px]:hidden">
+        <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
+        <aside className="absolute inset-y-0 left-0 w-[280px] rounded-r-[20px] border-r border-border bg-card shadow-menu">
+          {sidebarBody(false, true)}
+        </aside>
+      </div>
+    );
 
   return (
+    <ShellUserContext.Provider value={user}>
     <PeriodContext.Provider value={periodValue}>
       <div className="min-h-screen bg-canvas text-ink">
         {drawer}
-        <div className="mx-auto flex min-h-screen w-full max-w-[1600px] gap-3 p-3 min-[1280px]:p-2">
+        <div className="mx-auto flex min-h-screen w-full max-w-[1600px] gap-3 p-3 min-[1280px]:gap-3 min-[1280px]:p-2">
           {sidebar}
 
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            {/* Top row — no separate header bar */}
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                className="rounded-lg p-2 text-ink hover:bg-[#F2F4F7] lg:hidden"
-                onClick={() => setMobileOpen(true)}
-                aria-label={tr('menu.open', locale)}
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-              <h1 className="font-heading text-[22px] font-bold">{tr(titleKey, locale)}</h1>
-
-              {/* Period segmented control */}
-              <div className="flex items-center rounded-lg border border-border bg-card p-0.5 text-xs font-medium">
-                {(['month', 'last', 'custom'] as const).map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => setPeriod(p)}
-                    className={cn(
-                      'rounded-md px-2.5 py-1',
-                      period === p ? 'bg-navy text-white' : 'text-muted hover:bg-[#F7F8FA]',
-                    )}
-                  >
-                    {tr(`top.${p === 'month' ? 'this_month' : p === 'last' ? 'last_month' : 'custom'}`, locale)}
-                  </button>
-                ))}
-              </div>
-              {period === 'custom' && (
-                <div className="flex items-center gap-1.5 text-xs text-muted">
-                  <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-border bg-card px-2 py-1" />
-                  <span>–</span>
-                  <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-border bg-card px-2 py-1" />
-                </div>
+            {/* Top row — compact single bar */}
+            <div className="flex flex-wrap items-center gap-2 min-[768px]:gap-3">
+              {isMobile && (
+                <button
+                  className="rounded-lg p-2 text-ink hover:bg-[#F2F4F7]"
+                  onClick={() => setMobileOpen(true)}
+                  aria-label={tr('menu.open', locale)}
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
               )}
+              <h1 className="font-heading text-[22px] font-bold">{tr(titleKey, locale)}</h1>
+              {headerExtra}
+
+              {/* Period control — desktop only; lives in the mobile menu */}
+              <div className="hidden min-[768px]:contents">
+                <PeriodControls />
+              </div>
+
+              {/* Global search field — desktop/tablet */}
+              <div className="relative hidden min-[768px]:block">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                <input
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  onFocus={() => setSearchOpen(true)}
+                  placeholder={tr('top.search_placeholder', locale)}
+                  className="h-9 w-48 rounded-lg border border-border bg-card pl-8 pr-2 text-sm text-ink outline-none placeholder:text-muted focus:border-blue lg:w-56"
+                />
+              </div>
 
               <div className="ml-auto flex items-center gap-2">
                 {/* Language switch */}
-                <div className="flex items-center rounded-lg border border-border bg-card p-0.5 text-xs">
+                <div className="hidden items-center rounded-lg border border-border bg-card p-0.5 text-xs min-[480px]:flex">
                   {LOCALES.map((l) => (
                     <button
                       key={l}
@@ -489,39 +578,29 @@ export function AppShell({
                   ))}
                 </div>
 
-                {/* Notifications */}
-                <div className="relative">
-                  <button
-                    onClick={() => setNotifsOpen((o) => !o)}
-                    className="relative rounded-lg border border-border bg-card p-2 text-ink hover:bg-[#F7F8FA]"
-                    aria-label={tr('nav.notifications', locale)}
-                  >
-                    <Bell className="h-4 w-4" />
-                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red" />
-                  </button>
-                  {notifsOpen && (
-                    <div className="absolute right-0 top-11 z-40 w-64 rounded-xl border border-border bg-card p-3 text-sm shadow-menu">
-                      <p className="font-semibold text-ink">{tr('nav.notifications', locale)}</p>
-                      <p className="mt-1 text-xs text-muted">{tr('common.empty', locale)}</p>
-                    </div>
-                  )}
-                </div>
+                {/* Notifications → drawer */}
+                <button
+                  onClick={() => setNotifsOpen(true)}
+                  className="relative rounded-lg border border-border bg-card p-2 text-ink hover:bg-[#F7F8FA]"
+                  aria-label={tr('nav.notifications', locale)}
+                >
+                  <Bell className="h-4 w-4" />
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red" />
+                </button>
 
-                {/* New report */}
+                {/* Desktop actions */}
                 <Button
                   variant="outline"
                   size="sm"
-                  className="hidden border-border bg-card text-ink hover:bg-[#F7F8FA] sm:inline-flex"
+                  className="hidden border-border bg-card text-ink hover:bg-[#F7F8FA] min-[768px]:inline-flex"
                   onClick={() => window.print()}
                 >
                   {tr('top.new_report', locale)}
                 </Button>
-
-                {/* Role primary action */}
                 {showAddCourse && (
                   <Button
                     size="sm"
-                    className="rounded-full bg-navy px-4 text-white hover:bg-navy/90"
+                    className="hidden rounded-full bg-navy px-4 text-white hover:bg-navy/90 min-[768px]:inline-flex"
                     asChild
                   >
                     <Link href={user.role === 'TEACHER' ? '/teacher#courses' : home}>
@@ -529,15 +608,65 @@ export function AppShell({
                     </Link>
                   </Button>
                 )}
+
+                {/* Mobile "more" menu */}
+                {isMobile && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button className="rounded-lg border border-border bg-card p-2 text-ink" aria-label={tr('menu.more', locale)}>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-64">
+                      <DropdownMenuLabel className="text-xs text-muted">
+                        {tr('top.overview', locale)}
+                      </DropdownMenuLabel>
+                      <div className="px-2 pb-2">
+                        <PeriodControls inMenu />
+                        {period === 'custom' && (
+                          <div className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+                            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-full rounded-md border border-border bg-card px-2 py-1.5" />
+                            <span>–</span>
+                            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-full rounded-md border border-border bg-card px-2 py-1.5" />
+                          </div>
+                        )}
+                      </div>
+                      <DropdownMenuSeparator />
+                      <div className="flex items-center justify-between px-2 py-1.5">
+                        <span className="text-xs text-muted">Language</span>
+                        <div className="flex rounded-md border border-border p-0.5 text-xs">
+                          {LOCALES.map((l) => (
+                            <button
+                              key={l}
+                              onClick={() => switchLocale(l)}
+                              className={cn('rounded px-2 py-0.5 uppercase', locale === l ? 'bg-navy text-white' : 'text-muted')}
+                            >
+                              {l}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onSelect={() => window.print()}>
+                        {tr('top.new_report', locale)}
+                      </DropdownMenuItem>
+                      {showAddCourse && (
+                        <DropdownMenuItem onSelect={() => router.push(home)}>
+                          {tr('top.add_course', locale)}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </div>
             </div>
 
             {/* Page content */}
-            <main className="flex-1 pb-6">{children}</main>
+            <main className="min-w-0 flex-1 pb-6">{children}</main>
           </div>
         </div>
 
-        {/* Ctrl+K palette */}
+        {/* Ctrl+K / search palette */}
         {searchOpen && (
           <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-[15vh]" onClick={() => setSearchOpen(false)}>
             <div
@@ -561,7 +690,11 @@ export function AppShell({
                     <Link
                       key={n.labelKey}
                       href={n.href!}
-                      onClick={() => { setSearchOpen(false); setSearchQuery(''); setMobileOpen(false); }}
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchQuery('');
+                        setMobileOpen(false);
+                      }}
                       className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-[#F7F8FA]"
                     >
                       <Icon className="h-4 w-4 text-muted" />
@@ -576,8 +709,56 @@ export function AppShell({
             </div>
           </div>
         )}
+
+        {/* Notification drawer */}
+        {notifsOpen && (
+          <div className="fixed inset-0 z-50">
+            <div className="absolute inset-0 bg-black/30" onClick={() => setNotifsOpen(false)} />
+            <aside className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col rounded-l-[20px] border-l border-border bg-card shadow-menu">
+              <header className="flex items-center justify-between border-b border-border p-4">
+                <h2 className="font-heading text-lg font-bold text-ink">{tr('nav.notifications', locale)}</h2>
+                <div className="flex items-center gap-1">
+                  <button
+                    className="rounded-lg p-1.5 text-muted hover:bg-[#F7F8FA]"
+                    aria-label="Mark all read"
+                    title="Mark all read"
+                  >
+                    <CheckCheck className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => setNotifsOpen(false)}
+                    className="rounded-lg p-1.5 text-muted hover:bg-[#F7F8FA]"
+                    aria-label={tr('common.close', locale)}
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+              </header>
+              <ul className="flex-1 space-y-1 overflow-y-auto p-3">
+                {NOTIFICATIONS.map((n) => (
+                  <li
+                    key={n.id}
+                    className={cn(
+                      'rounded-xl border p-3',
+                      n.unread ? 'border-blue-light bg-tint-blue' : 'border-border bg-shell/50',
+                    )}
+                  >
+                    <div className="flex items-start gap-2">
+                      {n.unread && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue" />}
+                      <div className={cn(n.unread ? '' : 'pl-4')}>
+                        <p className="text-sm font-semibold text-ink">{tr(n.titleKey, locale)}</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-muted">{tr(n.bodyKey, locale)}</p>
+                        <p className="mt-1 text-[11px] text-muted">{tr(n.timeKey, locale)}</p>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          </div>
+        )}
       </div>
     </PeriodContext.Provider>
+    </ShellUserContext.Provider>
   );
 }
-

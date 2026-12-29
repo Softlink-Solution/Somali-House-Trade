@@ -1,7 +1,8 @@
 'use client';
 
 import { motion, useReducedMotion } from 'motion/react';
-import { AppShell } from '@/components/app-shell';
+import { AppShell, usePeriod, useShellUser } from '@/components/app-shell';
+import { Badge } from '@/components/ui/badge';
 import { KpiCard } from '@/components/widgets/kpi-card';
 import { RevenueChart } from '@/components/widgets/revenue-chart';
 import { PerformanceChart } from '@/components/widgets/performance-chart';
@@ -9,14 +10,15 @@ import { CollectionRing } from '@/components/widgets/collection-ring';
 import { GatewayTable } from '@/components/widgets/gateway-table';
 import { RevenueGauge } from '@/components/widgets/revenue-gauge';
 import { InsightsPanel } from '@/components/widgets/insights';
+import { TransactionsTable } from '@/components/widgets/transactions-table';
+import { ApprovalsTable } from '@/components/widgets/approvals-table';
+import { QuickActions } from '@/components/widgets/quick-actions';
 import {
-  SAMPLE_KPIS,
-  SAMPLE_REVENUE,
-  SAMPLE_PERFORMANCE,
-  SAMPLE_COLLECTION,
-  SAMPLE_GATEWAYS,
-  SAMPLE_GAUGE,
-  SAMPLE_INSIGHTS,
+  kpis,
+  revenueSeries,
+  collection,
+  gauge,
+  INSIGHTS,
   USE_SAMPLE_DATA,
 } from '@/lib/sample-data';
 import { tr, readLocale } from '@/lib/i18n';
@@ -45,48 +47,78 @@ function FadeUp({
   );
 }
 
+const KPI_SPAN = 'col-span-12 min-w-0 min-[768px]:col-span-4 min-[1280px]:col-span-3';
+
 export default function AdminPage() {
   const [locale, setLocale] = useState<Locale>('en');
+  const { period, from, to } = usePeriod();
+  const user = useShellUser();
+  // Spec §6: ADMIN sees no money data — financial widgets are SUPER_ADMIN only.
+  const isSuper = user?.role === 'SUPER_ADMIN';
+  const insights = isSuper ? INSIGHTS : INSIGHTS.filter((i) => i.id !== 'revenue');
   useEffect(() => setLocale(readLocale()), []);
 
+  const revenue = revenueSeries(period, from, to);
+  const coll = collection(period);
+  const gg = gauge(period);
+
   return (
-    <AppShell titleKey="top.overview">
-      {/* KPI row */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {SAMPLE_KPIS.map((k, i) => (
-          <FadeUp key={k.id} index={i}>
-            <KpiCard kpi={k} dot={i} sample={USE_SAMPLE_DATA} />
+    <AppShell
+      titleKey="top.overview"
+      headerExtra={
+        USE_SAMPLE_DATA ? (
+          <Badge variant="secondary" className="border-border bg-shell text-[11px] text-muted">
+            {tr('sample.badge', locale)}
+          </Badge>
+        ) : undefined
+      }
+    >
+      {/* 12-col grid — spec §4. minmax(0,1fr) via grid-cols-12; min-w-0 on items. */}
+      <div className="grid grid-cols-12 gap-3">
+        {/* Row 1: KPIs 1-3 / 4-6 / 7-9, Insights 10-12 spanning rows 1-2 */}
+        {kpis().map((k, i) => (
+          <FadeUp key={k.id} index={i} className={KPI_SPAN}>
+            <KpiCard kpi={k} dot={i} />
           </FadeUp>
         ))}
-      </div>
+        <FadeUp index={3} className="col-span-12 min-w-0 min-[1280px]:col-span-3 min-[1280px]:row-span-2">
+          <InsightsPanel items={insights} />
+        </FadeUp>
 
-      {/* Row 2: revenue + collection */}
-      <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <FadeUp index={3} className="xl:col-span-2">
-          <RevenueChart data={SAMPLE_REVENUE} title={tr('widget.revenue', locale)} />
+        {/* Row 2: revenue + performance inside columns 1-9 (nested 2-col) */}
+        <FadeUp index={4} className="col-span-12 min-w-0 min-[1280px]:col-span-9">
+          <div className={isSuper ? 'grid grid-cols-1 gap-3 min-[768px]:grid-cols-2' : 'grid grid-cols-1 gap-3'}>
+            {isSuper && <RevenueChart data={revenue} period={period} title={tr('widget.revenue', locale)} />}
+            <PerformanceChart title={tr('widget.performance', locale)} />
+          </div>
         </FadeUp>
-        <FadeUp index={4}>
-          <CollectionRing data={SAMPLE_COLLECTION} title={tr('widget.collection', locale)} />
-        </FadeUp>
-      </div>
 
-      {/* Row 3: performance + revenue gauge */}
-      <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <FadeUp index={5} className="xl:col-span-2">
-          <PerformanceChart data={SAMPLE_PERFORMANCE} title={tr('widget.performance', locale)} />
-        </FadeUp>
-        <FadeUp index={6}>
-          <RevenueGauge data={SAMPLE_GAUGE} title={tr('widget.revenue', locale)} />
-        </FadeUp>
-      </div>
+        {/* Row 3: collection 1-3, gateways 4-9, gauge 10-12 — SUPER_ADMIN only (money data) */}
+        {isSuper && (
+          <>
+            <FadeUp index={5} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-3">
+              <CollectionRing data={coll} title={tr('widget.collection', locale)} />
+            </FadeUp>
+            <FadeUp index={6} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-6">
+              <GatewayTable period={period} title={tr('widget.gateways', locale)} />
+            </FadeUp>
+            <FadeUp index={7} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-3">
+              <RevenueGauge data={gg} title={tr('widget.revenue_sources', locale)} />
+            </FadeUp>
+          </>
+        )}
 
-      {/* Row 4: gateways + insights */}
-      <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <FadeUp index={7} className="xl:col-span-2">
-          <GatewayTable data={SAMPLE_GATEWAYS} title={tr('widget.gateways', locale)} />
+        {/* Row 4: tables + quick actions */}
+        {isSuper && (
+          <FadeUp index={8} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-4">
+            <TransactionsTable title={tr('tx.title', locale)} />
+          </FadeUp>
+        )}
+        <FadeUp index={9} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-4">
+          <ApprovalsTable title={tr('appr.title', locale)} />
         </FadeUp>
-        <FadeUp index={8}>
-          <InsightsPanel items={SAMPLE_INSIGHTS} title={tr('insights.heading', locale)} />
+        <FadeUp index={10} className="col-span-12 min-w-0 min-[768px]:col-span-6 min-[1280px]:col-span-4">
+          <QuickActions />
         </FadeUp>
       </div>
     </AppShell>

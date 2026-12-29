@@ -2,43 +2,46 @@
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { WidgetCard, WidgetEmpty } from './widget-card';
-import type { PerfPoint } from '@/lib/sample-data';
+import { PERFORMANCE } from '@/lib/sample-data';
 import { tr, readLocale } from '@/lib/i18n';
 
 const SERIES = [
   { key: 'enrolments' as const, color: '#0178D7', labelKey: 'perf.enrolments' },
-  { key: 'completions' as const, color: '#001C53', labelKey: 'perf.completions' },
-  { key: 'certificates' as const, color: '#12B76A', labelKey: 'perf.certificates' },
+  { key: 'completions' as const, color: '#12B76A', labelKey: 'perf.completions' },
+  { key: 'certificates' as const, color: '#DC8E06', labelKey: 'perf.certificates' },
 ];
 
-export function PerformanceChart({ data, title }: { data: PerfPoint[]; title: string }) {
+export function PerformanceChart({ title }: { title: string }) {
   const locale = readLocale();
+  const data = PERFORMANCE;
   if (!data.length) return <WidgetCard title={title}><WidgetEmpty /></WidgetCard>;
   return (
     <WidgetCard title={title}>
-      <ResponsiveContainer width="100%" height={240}>
-        <LineChart data={data} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E8ECF1" vertical={false} />
-          <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#667085' }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 11, fill: '#667085' }} axisLine={false} tickLine={false} allowDecimals={false} />
-          <Tooltip
-            contentStyle={{ borderRadius: 10, border: '1px solid #E8ECF1', fontSize: 12 }}
-            formatter={(v, name) => [v, tr(`perf.${name}`, locale)]}
-          />
-          {SERIES.map((s) => (
-            <Line
-              key={s.key}
-              type="monotone"
-              dataKey={s.key}
-              name={s.key}
-              stroke={s.color}
-              strokeWidth={2}
-              dot={false}
-              activeDot={{ r: 4 }}
+      <div className="h-[190px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="0" stroke="#F2F4F7" vertical={false} />
+            <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#667085' }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 11, fill: '#667085' }} axisLine={false} tickLine={false} allowDecimals={false} width={36} />
+            <Tooltip
+              cursor={{ stroke: '#0178D7', strokeDasharray: '4 4' }}
+              contentStyle={{ borderRadius: 10, border: '1px solid #E8ECF1', fontSize: 12, background: '#fff' }}
+              formatter={(v, name) => [v, tr(`perf.${name}`, locale)]}
             />
-          ))}
-        </LineChart>
-      </ResponsiveContainer>
+            {SERIES.map((s) => (
+              <Line
+                key={s.key}
+                type="monotone"
+                dataKey={s.key}
+                stroke={s.color}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}
+              />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         {SERIES.map((s) => (
           <span key={s.key} className="flex items-center gap-1.5 text-xs text-muted">

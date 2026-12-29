@@ -2,41 +2,59 @@
 
 import { tr, readLocale } from '@/lib/i18n';
 import { WidgetCard, WidgetEmpty } from './widget-card';
+import type { CollectionData } from '@/lib/sample-data';
 
-interface CollectionData {
-  paidPct: number;
-  paidAmount: number;
-  pendingAmount: number;
+/** One wave layer: sine-ish top edge over `width`, filled down to `bottom`. */
+function wavePath(width: number, surfaceY: number, amp: number, bottom: number): string {
+  const wave = 17.5; // half-wavelength; two per 35px period → seamless at -70px drift
+  let d = `M0 ${surfaceY}`;
+  for (let x = 0; x < width; x += wave * 2) {
+    d += ` q${wave / 2} ${-amp} ${wave} 0 t${wave} 0`;
+  }
+  return `${d} L${width} ${bottom} L0 ${bottom} Z`;
 }
 
-/** Paid vs pending collection donut (spec §5). */
+/** Collection ring: 140px circle, 2px blue border, animated two-layer wave (spec §5). */
 export function CollectionRing({ data, title }: { data: CollectionData; title: string }) {
   const locale = readLocale();
-  const total = data.paidAmount + data.pendingAmount;
-  if (!total) return <WidgetCard title={title}><WidgetEmpty /></WidgetCard>;
+  if (!data.paidAmount && !data.pendingAmount) {
+    return <WidgetCard title={title}><WidgetEmpty /></WidgetCard>;
+  }
 
-  const R = 62;
-  const C = 2 * Math.PI * R;
-  const paidFrac = data.paidAmount / total;
+  const SIZE = 140;
+  const CX = SIZE / 2;
+  const levelY = SIZE * (1 - data.paidPct / 100); // water surface from top
 
   return (
     <WidgetCard title={title}>
-      <div className="flex items-center gap-5">
-        <div className="relative h-36 w-36 shrink-0">
-          <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
-            <circle cx="80" cy="80" r={R} fill="none" stroke="#F2F4F7" strokeWidth="18" />
-            <circle
-              cx="80" cy="80" r={R} fill="none"
-              stroke="#0178D7" strokeWidth="18"
-              strokeDasharray={`${paidFrac * C} ${C - paidFrac * C}`}
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="num font-heading text-2xl font-bold text-ink">{data.paidPct}%</span>
-            <span className="text-[11px] text-muted">{tr('collection.paid', locale)}</span>
-          </div>
-        </div>
-        <div className="min-w-0 flex-1 space-y-2">
+      <div className="flex flex-col items-center">
+        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="h-[140px] w-[140px]">
+          <defs>
+            <clipPath id="collection-clip">
+              <circle cx={CX} cy={CX} r={CX - 2} />
+            </clipPath>
+          </defs>
+          {/* Track */}
+          <circle cx={CX} cy={CX} r={CX - 2} fill="#F5F7F9" stroke="#E8ECF1" strokeWidth="2" />
+          {/* Water (clipped) */}
+          <g clipPath="url(#collection-clip)">
+            <g className="wave-drift" style={{ transformOrigin: '0 0' }}>
+              <path d={wavePath(SIZE * 2, levelY - 4, 5, SIZE)} fill="#B9DDF8" />
+              <path d={wavePath(SIZE * 2, levelY, 4, SIZE)} fill="#0178D7" />
+            </g>
+          </g>
+          {/* Border ring on top */}
+          <circle cx={CX} cy={CX} r={CX - 2} fill="none" stroke="#0178D7" strokeWidth="2" />
+          <text x={CX} y={CX - 2} textAnchor="middle" className="num" fontSize="24" fontWeight="700" fill="#0F1728" fontFamily="Plus Jakarta Sans, sans-serif">
+            {data.paidPct}%
+          </text>
+          <text x={CX} y={CX + 16} textAnchor="middle" fontSize="11" fill="#667085">
+            {tr('collection.paid', locale)}
+          </text>
+        </svg>
+
+        {/* Legend */}
+        <div className="mt-3 w-full space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="flex items-center gap-1.5 text-muted">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#0178D7' }} />

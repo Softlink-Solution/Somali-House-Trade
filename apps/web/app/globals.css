@@ -70,6 +70,15 @@ h6 {
   outline-offset: 2px;
 }
 
+/* Collection wave drift — seamless 70px loop; static under reduced motion */
+@keyframes wave-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-70px); }
+}
+.wave-drift {
+  animation: wave-drift 7s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

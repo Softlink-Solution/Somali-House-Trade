@@ -1,60 +1,111 @@
 'use client';
 
+import { Bitcoin, FlaskConical, Smartphone, Wallet } from 'lucide-react';
 import { tr, readLocale } from '@/lib/i18n';
 import { WidgetCard, WidgetEmpty } from './widget-card';
-import type { GatewayRow } from '@/lib/sample-data';
+import type { GatewayDatum, Period } from '@/lib/sample-data';
+import { gateways } from '@/lib/sample-data';
 import { cn } from '@/lib/utils';
+import type { LucideIcon } from 'lucide-react';
 
-const STATUS_STYLE: Record<GatewayRow['status'], { key: string; cls: string }> = {
-  active: { key: 'status.active', cls: 'bg-tint-green text-green-text' },
-  setup: { key: 'status.needs_setup', cls: 'bg-[#FFF4E0] text-gold-text' },
-  off: { key: 'status.off', cls: 'bg-shell text-muted' },
+const ICONS: Record<GatewayDatum['icon'], LucideIcon> = {
+  zaad: Smartphone,
+  edahab: Wallet,
+  mpesa: Smartphone,
+  binance: Bitcoin,
+  mock: FlaskConical,
 };
 
-/** Payment gateway performance table (spec §5). */
-export function GatewayTable({ data, title }: { data: GatewayRow[]; title: string }) {
+const TINTS: Record<GatewayDatum['icon'], string> = {
+  zaad: 'bg-tint-green text-green-text',
+  edahab: 'bg-tint-gold text-gold-text',
+  mpesa: 'bg-tint-blue text-blue',
+  binance: 'bg-[#EEF2F7] text-navy',
+  mock: 'bg-shell text-muted',
+};
+
+const STATUS_DOT: Record<GatewayDatum['status'], string> = {
+  active: '#12B76A',
+  setup: '#DC8E06',
+  off: '#98A2B3',
+};
+
+const STATUS_KEY: Record<GatewayDatum['status'], string> = {
+  active: 'status.active',
+  setup: 'status.needs_setup',
+  off: 'status.off',
+};
+
+/** Payment gateway table — Gateway / Amount / Status (spec §5). */
+export function GatewayTable({ period, title }: { period: Period; title: string }) {
   const locale = readLocale();
+  const data = gateways(period);
   if (!data.length) return <WidgetCard title={title}><WidgetEmpty /></WidgetCard>;
-  const max = Math.max(...data.map((d) => d.amount));
 
   return (
     <WidgetCard title={title}>
-      <div className="overflow-x-auto">
+      {/* Desktop/tablet: real table */}
+      <div className="hidden overflow-x-auto min-[768px]:block">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border text-xs text-muted">
               <th className="pb-2 font-medium">{tr('gw.provider', locale)}</th>
               <th className="pb-2 text-right font-medium">{tr('gw.amount', locale)}</th>
-              <th className="pb-2 font-medium">{tr('gw.share', locale)}</th>
               <th className="pb-2 text-right font-medium">{tr('gw.status', locale)}</th>
             </tr>
           </thead>
           <tbody>
-            {data.map((g) => (
-              <tr key={g.id} className="border-b border-border/60 last:border-0">
-                <td className="py-2.5 font-medium text-ink">{g.name}</td>
-                <td className="num py-2.5 text-right">${g.amount.toLocaleString()}</td>
-                <td className="py-2.5">
-                  <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-20 overflow-hidden rounded-full bg-shell">
-                      <div
-                        className="h-full rounded-full bg-blue"
-                        style={{ width: `${(g.amount / max) * 100}%` }}
-                      />
-                    </div>
-                    <span className="num text-xs text-muted">{g.share}%</span>
-                  </div>
-                </td>
-                <td className="py-2.5 text-right">
-                  <span className={cn('inline-block rounded-full px-2 py-0.5 text-[11px] font-medium', STATUS_STYLE[g.status].cls)}>
-                    {tr(STATUS_STYLE[g.status].key, locale)}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            {data.map((g) => {
+              const Icon = ICONS[g.icon];
+              return (
+                <tr
+                  key={g.id}
+                  data-gw={g.id}
+                  className="h-10 cursor-pointer border-b border-border/60 last:border-0 hover:bg-[#F7F8FA]"
+                >
+                  <td className="py-1.5">
+                    <span className="flex items-center gap-2.5">
+                      <span className={cn('flex h-7 w-7 items-center justify-center rounded-lg', TINTS[g.icon])}>
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="font-medium text-ink">{g.name}</span>
+                    </span>
+                  </td>
+                  <td className="num py-1.5 text-right">${g.amount.toLocaleString()}</td>
+                  <td className="py-1.5 text-right">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STATUS_DOT[g.status] }} />
+                      {tr(STATUS_KEY[g.status], locale)}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
+
+      {/* Mobile: stacked label/value rows */}
+      <ul className="min-[768px]:hidden">
+        {data.map((g) => {
+          const Icon = ICONS[g.icon];
+          return (
+            <li key={g.id} className="flex items-center gap-3 border-b border-border/60 py-3 last:border-0">
+              <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', TINTS[g.icon])}>
+                <Icon className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-ink">{g.name}</p>
+                <p className="flex items-center gap-1.5 text-xs text-muted">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STATUS_DOT[g.status] }} />
+                  {tr(STATUS_KEY[g.status], locale)}
+                </p>
+              </div>
+              <span className="num text-sm font-medium text-ink">${g.amount.toLocaleString()}</span>
+            </li>
+          );
+        })}
+      </ul>
     </WidgetCard>
   );
 }
