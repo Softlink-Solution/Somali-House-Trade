@@ -4,7 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller';
 import { SocialController } from './social.controller';
 import { AuthService } from './auth.service';
-import { AuthGuard, RolesGuard } from './guards';
+import { AuthGuard, RolesGuard, TwoFactorGuard } from './guards';
 import { GoogleStrategy } from './google.strategy';
 import { DiscordStrategy } from './discord.strategy';
 
@@ -22,12 +22,14 @@ const discordEnabled = !!(
     AuthService,
     AuthGuard,
     RolesGuard,
+    TwoFactorGuard,
     // Social strategies only exist when credentials are configured —
     // the routes 404 otherwise (see SocialController).
     ...(googleEnabled ? [GoogleStrategy] : []),
     ...(discordEnabled ? [DiscordStrategy] : []),
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: TwoFactorGuard },
   ],
   exports: [AuthService],
 })

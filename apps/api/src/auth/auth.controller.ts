@@ -13,6 +13,7 @@ import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import {
+  AllowWithout2fa,
   CurrentUser,
   Public,
   type AuthUser,
@@ -79,11 +80,13 @@ export class AuthController {
     };
   }
 
+  @AllowWithout2fa()
   @Get('me')
   async me(@CurrentUser() user: AuthUser) {
     return { user };
   }
 
+  @AllowWithout2fa()
   @Post('logout') @HttpCode(204)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.auth.logout(req.cookies?.[SESSION_COOKIE]);
@@ -118,11 +121,13 @@ export class AuthController {
 
   // ── 2FA management (authenticated) ──────────────────────────────────
 
+  @AllowWithout2fa()
   @Post('2fa/setup')
   async setup2fa(@CurrentUser() user: AuthUser) {
     return this.auth.setupTwoFactor(user);
   }
 
+  @AllowWithout2fa()
   @Post('2fa/enable')
   async enable2fa(@CurrentUser() user: AuthUser, @Body() dto: TwoFactorCodeDto) {
     return this.auth.enableTwoFactor(user, dto.code);
@@ -133,6 +138,7 @@ export class AuthController {
     await this.auth.disableTwoFactor(user, dto.code);
   }
 
+  @AllowWithout2fa()
   @Post('locale')
   async setLocale(@CurrentUser() user: AuthUser, @Body() dto: UpdateLocaleDto) {
     return { locale: await this.auth.setLocale(user.id, dto.locale) };

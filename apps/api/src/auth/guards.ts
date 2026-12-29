@@ -16,7 +16,12 @@ import {
   setSessionCookie,
   shouldSlideRenew,
 } from '../common/session-cookie';
-import { IS_PUBLIC_KEY, ROLES_KEY, type AuthUser } from './decorators';
+import {
+  IS_PUBLIC_KEY,
+  ROLES_KEY,
+  ALLOW_WITHOUT_2FA_KEY,
+  type AuthUser,
+} from './decorators';
 
 /** Requires a valid session cookie on every route unless @Public(). */
 @Injectable()
@@ -99,5 +104,51 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('Insufficient role');
     }
     return true;
+  }
+}
+
+const STAFF_ROLES = new Set<Role>([
+  'SUPER_ADMIN',
+  'ADMIN',
+  'FINANCE',
+  'SUPPORT',
+  'TEACHER',
+]);
+
+/**
+ * Mandatory 2FA for staff roles (PLAN.md §9: "mandatory for staff and
+ * teachers"). A staff account without 2FA may only reach routes marked
+ * @AllowWithout2fa() — session check, logout, locale, and the 2FA
+ * setup/enable pair. Applies to every login path including social OAuth,
+ * since enforcement is on the session, not the login method.
+ */
+@Injectable()
+export class TwoFactorGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
+
+  canActivate(ctx: ExecutionContext): boolean {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
+    if (isPublic) return true;
+
+    const req = ctx.switchToHttp().getRequest<Request>();
+    const user = req.user as AuthUser | undefined;
+    if (!user || user.twoFactorEnabled || !STAFF_ROLES.has(user.role)) {
+      return true;
+    }
+
+    const allow = this.reflector.getAllAndOverride<boolean>(
+      ALLOW_WITHOUT_2FA_KEY,
+      [ctx.getHandler(), ctx.getClass()],
+    );
+    if (allow) return true;
+
+    throw new ForbiddenException({
+      statusCode: 403,
+      message: 'Two-factor authentication setup is required',
+      code: 'TWO_FACTOR_SETUP_REQUIRED',
+    });
   }
 }

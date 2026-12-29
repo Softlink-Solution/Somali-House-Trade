@@ -171,6 +171,11 @@ export default function LoginPage() {
             {tr('auth.signup', locale)}
           </Link>
         </p>
+        <p className="mt-3 text-center text-sm">
+          <Link href="/forgot-password" className="font-semibold text-blue hover:underline">
+            {tr('auth.forgot', locale)}
+          </Link>
+        </p>
       </div>
     </main>
   );

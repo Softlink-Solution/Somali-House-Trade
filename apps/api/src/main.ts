@@ -16,7 +16,8 @@ function isLocalRequest(req: Request): boolean {
 }
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: needed for Resend (svix) webhook signature verification.
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   app.setGlobalPrefix('api');
   const corsOrigins = getCorsOrigins(process.env.API_CORS_ORIGINS);
