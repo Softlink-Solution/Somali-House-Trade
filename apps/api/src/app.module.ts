@@ -8,17 +8,27 @@ import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
 import { HealthModule } from './health/health.module';
 import { RealtimeModule } from './realtime/realtime.module';
+import { AuditModule } from './audit/audit.module';
+import { EmailModule } from './email/email.module';
+import { AuthModule } from './auth/auth.module';
+import { AdminModule } from './admin/admin.module';
+import { AreasModule } from './areas/areas.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     // Baseline rate limit per real client IP (CF-Connecting-IP via tunnel,
-    // see src/common/client-ip.ts); tighten per-route as auth lands in Phase 1.
+    // see src/common/client-ip.ts). Auth routes tighten this further.
     ThrottlerModule.forRoot([
       { ttl: 60_000, limit: 300, getTracker: (req) => clientIp(req as Request) },
     ]),
     PrismaModule,
     RedisModule,
+    AuditModule,
+    EmailModule,
+    AuthModule,
+    AdminModule,
+    AreasModule,
     HealthModule,
     RealtimeModule,
   ],

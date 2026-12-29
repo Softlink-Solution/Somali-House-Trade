@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
 import { clientIp } from './common/client-ip';
@@ -18,13 +19,28 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api');
+  const corsOrigins = getCorsOrigins(process.env.API_CORS_ORIGINS);
   app.enableCors({
-    origin: getCorsOrigins(process.env.API_CORS_ORIGINS),
+    origin: corsOrigins,
     credentials: true,
   });
+  app.use(cookieParser());
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, transform: true }),
   );
+
+  // CSRF defense-in-depth: cookie-auth mutations must come from an allowed
+  // Origin. Non-browser clients (no Origin header) are unaffected; the
+  // session cookie is SameSite=Lax regardless.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+    const origin = req.headers.origin;
+    if (origin && !corsOrigins.includes(origin)) {
+      res.status(403).json({ statusCode: 403, message: 'Forbidden origin' });
+      return;
+    }
+    next();
+  });
 
   // Access log with the real client IP (CF-Connecting-IP via tunnel).
   // Health checks and socket.io polling are excluded to keep logs readable.

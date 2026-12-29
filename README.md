@@ -41,11 +41,26 @@ Then open:
 ```sh
 pnpm infra:up / infra:down   # Docker services only
 pnpm build                   # build all apps
-pnpm test                    # run tests
+pnpm test                    # unit tests (e2e skipped without RUN_E2E=1)
+RUN_E2E=1 pnpm --filter api test   # full e2e incl. role-matrix (needs test DB, see below)
 pnpm db:migrate              # Prisma migrate dev (run after schema changes)
 pnpm --filter api dev:worker # run the BullMQ worker alone
 pnpm tunnel:setup            # one-time Cloudflare tunnel setup (see infra/cloudflared/README.md)
 ```
+
+## Keeping the dev stack running (Windows)
+
+`infra/install-dev-stack-task.ps1` registers a hidden scheduled task
+(`SomaliTradeHouse-DevStack`, AtLogOn) that runs `infra/dev-stack.ps1` —
+it safely stops stale project processes on ports 3000/3001, brings Docker
+infra up and runs `pnpm dev`. Remove with `infra/remove-dev-stack-task.ps1`.
+Log: `%USERPROFILE%\.somali-trade-house\dev-stack.log`.
+
+## Auth (Phase 1)
+
+- First admin: `printf 'you@example.com\nYour Name\nStr0ng!Pass\n' | pnpm --filter api exec tsx --env-file=.env scripts/create-super-admin.ts`
+- Staff/teachers are invite-only: sign in as admin → `POST /api/admin/invitations`.
+- e2e tests need `somali_trade_house_test` DB + `RUN_E2E=1` (see `apps/api/src/auth/auth.e2e.spec.ts`).
 
 ## Layout
 

@@ -7,8 +7,129 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Full schema lands in Phase 1 (see docs/PLAN.md section 3).
-// Models: users, roles, sessions, teacher profiles, categories, courses,
-// modules, lessons, assets, enrolments, progress, exams, questions,
-// attempts, certificates, orders, payments, ledger entries, refunds,
-// payouts, conversations, messages, tickets, notifications, audit logs, settings.
+// ── Roles (docs/PLAN.md section 4) ─────────────────────────────────────
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  FINANCE
+  SUPPORT
+  TEACHER
+  STUDENT
+}
+
+enum TeacherStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum TokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+model User {
+  id               String         @id @default(cuid())
+  email            String         @unique
+  name             String
+  passwordHash     String? // null for social-only accounts
+  role             Role           @default(STUDENT)
+  locale           String         @default("en") // en | so
+  emailVerifiedAt  DateTime?
+  twoFactorEnabled Boolean        @default(false)
+  twoFactorSecret  String? // AES-256-GCM encrypted TOTP secret
+  recoveryCodes    String? // JSON array of bcrypt/argon2 hashed codes
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  sessions       Session[]
+  tokens         AuthToken[]
+  oauthAccounts  OAuthAccount[]
+  teacherProfile TeacherProfile?
+  sentInvites    Invitation[]   @relation("InvitedBy")
+  auditLogs      AuditLog[]     @relation("Actor")
+}
+
+model OAuthAccount {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider   String // "google" | "discord"
+  providerId String
+  createdAt  DateTime @default(now())
+
+  @@unique([provider, providerId])
+  @@index([userId])
+}
+
+model Session {
+  // id is the SHA-256 hash of the cookie token; raw token never stored.
+  id         String   @id
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuthToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      TokenType
+  // SHA-256 hash of the emailed token; raw token only exists in the email.
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, type])
+}
+
+// Staff and teacher onboarding is invite-only (PLAN.md section 15).
+model Invitation {
+  id          String    @id @default(cuid())
+  email       String
+  role        Role // STAFF roles or TEACHER — never SUPER_ADMIN via invite
+  tokenHash   String    @unique
+  invitedById String
+  invitedBy   User      @relation("InvitedBy", fields: [invitedById], references: [id])
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email])
+}
+
+model TeacherProfile {
+  id        String         @id @default(cuid())
+  userId    String         @unique
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio       String?
+  status    TeacherStatus  @default(ACTIVE)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("Actor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String // e.g. "auth.login", "admin.user.invited"
+  entity     String?
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+// Remaining Phase 2+ models (categories, courses, modules, lessons,
+// enrolments, exams, orders, payments, chat, ...) land in their phases —
+// see docs/PLAN.md section 3.

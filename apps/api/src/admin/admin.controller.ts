@@ -1,0 +1,104 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { IsEmail, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import type { Request } from 'express';
+import type { Role } from '@sth/shared';
+import { AdminService, type InviteDto } from './admin.service';
+import { CurrentUser, Roles, type AuthUser } from '../auth/decorators';
+import { clientIp } from '../common/client-ip';
+
+class ListUsersQuery {
+  @IsOptional() @IsIn(['SUPER_ADMIN', 'ADMIN', 'FINANCE', 'SUPPORT', 'TEACHER', 'STUDENT'])
+  role?: Role;
+
+  @IsOptional() @IsString() @MaxLength(120)
+  q?: string;
+
+  @IsOptional()
+  take?: number;
+
+  @IsOptional()
+  skip?: number;
+}
+
+class CreateInviteDto {
+  @IsEmail() @MaxLength(254)
+  email!: string;
+
+  @IsIn(['ADMIN', 'FINANCE', 'SUPPORT', 'TEACHER'])
+  role!: InviteDto['role'];
+
+  @IsOptional() @IsIn(['en', 'so'])
+  locale?: string;
+}
+
+class SetRoleDto {
+  @IsIn(['ADMIN', 'FINANCE', 'SUPPORT', 'TEACHER', 'STUDENT'])
+  role!: Role;
+}
+
+/** Admin area — ADMIN and SUPER_ADMIN only (RolesGuard bypass for SUPER_ADMIN). */
+@ApiTags('admin')
+@Controller('admin')
+@Roles('ADMIN')
+export class AdminController {
+  constructor(private readonly admin: AdminService) {}
+
+  @Get('overview')
+  overview() {
+    return this.admin.dashboardStats();
+  }
+
+  @Get('users')
+  users(@Query() query: ListUsersQuery) {
+    return this.admin.listUsers({
+      role: query.role,
+      q: query.q,
+      take: query.take ? Number(query.take) : undefined,
+      skip: query.skip ? Number(query.skip) : undefined,
+    });
+  }
+
+  @Get('invitations')
+  invitations() {
+    return this.admin.listInvitations();
+  }
+
+  @Post('invitations')
+  invite(
+    @Body() dto: CreateInviteDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.admin.createInvitation(dto, actor, clientIp(req));
+  }
+
+  @Delete('invitations/:id')
+  revoke(
+    @Param('id') id: string,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.admin.revokeInvitation(id, actor, clientIp(req));
+  }
+
+  @Patch('users/:id/role')
+  setRole(
+    @Param('id') id: string,
+    @Body() dto: SetRoleDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.admin.setUserRole(id, dto.role, actor, clientIp(req));
+  }
+}
