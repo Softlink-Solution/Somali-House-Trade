@@ -12,6 +12,9 @@
 tunnel: 78d2d0f5-f848-4af5-8784-330741e3c393
 credentials-file: C:/Users/Administrator/.cloudflared/78d2d0f5-f848-4af5-8784-330741e3c393.json
 
+# QUIC (UDP/7844) flaps on this network; http2 uses TCP/443 and is far more stable.
+protocol: http2
+
 ingress:
   # File storage: somali.softlinksolution.org/sth-files/<key> -> SeaweedFS S3 (:8333)
   - hostname: somali.softlinksolution.org
