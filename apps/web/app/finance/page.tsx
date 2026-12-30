@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Landmark, Receipt, Search, Settings } from 'lucide-react';
+import { LifeBuoy, Receipt, Settings, ShieldCheck } from 'lucide-react';
 import { AppShell, usePeriod } from '@/components/app-shell';
 import { FadeUp, KPI_SPAN, RoleGrid, SampleBadge } from '@/components/role-dashboard';
 import { KpiCard } from '@/components/widgets/kpi-card';
@@ -15,10 +15,10 @@ import { financeKpis, revenueSeries, collection, gauge, USE_SAMPLE_DATA } from '
 import { tr, readLocale, type Locale } from '@/lib/i18n';
 
 const FINANCE_ACTIONS = [
-  { icon: Landmark, labelKey: 'quick.payout', href: '#payouts' },
-  { icon: Receipt, labelKey: 'quick.refund', href: '#reports' },
-  { icon: Settings, labelKey: 'quick.gateways', href: '#gateways' },
-  { icon: Search, labelKey: 'quick.export', href: '#reports' },
+  { icon: Settings, labelKey: 'quick.gateways', href: '/finance#gateways' },
+  { icon: Receipt, labelKey: 'tx.title', href: '/finance#transactions' },
+  { icon: LifeBuoy, labelKey: 'pub.nav_contact', href: '/contact' },
+  { icon: ShieldCheck, labelKey: 'nav.security', href: '/security' },
 ];
 
 function FinanceGrid() {
@@ -34,12 +34,12 @@ function FinanceGrid() {
           <KpiCard kpi={k} dot={i} />
         </FadeUp>
       ))}
-      <FadeUp index={3} className="col-span-12 min-w-0 min-[1280px]:col-span-3 min-[1280px]:row-span-2">
+      <FadeUp index={3} id="transactions" className="col-span-12 min-w-0 min-[1280px]:col-span-3 min-[1280px]:row-span-2">
         <TransactionsTable title={tr('tx.title', locale)} />
       </FadeUp>
 
       {/* Row 2: revenue bars + gateway table inside cols 1-9 */}
-      <FadeUp index={4} className="col-span-12 min-w-0 min-[1280px]:col-span-9">
+      <FadeUp index={4} id="gateways" className="col-span-12 min-w-0 min-[1280px]:col-span-9">
         <div className="grid h-full grid-cols-1 gap-2 min-[768px]:grid-cols-2">
           <RevenueChart data={revenueSeries(period, from, to)} period={period} title={tr('widget.revenue', locale)} />
           <GatewayTable period={period} title={tr('widget.gateways', locale)} />
