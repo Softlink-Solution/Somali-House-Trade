@@ -22,7 +22,7 @@ export function ContinueCards({ title }: { title: string }) {
             </div>
             <div className="mt-1.5 flex items-center justify-between text-xs text-muted">
               <span className="num">{c.progress}%</span>
-              <Link href="/learn#catalog" className="inline-flex items-center gap-1 font-medium text-blue hover:underline">
+              <Link href="/courses" className="inline-flex items-center gap-1 font-medium text-blue hover:underline">
                 <Play className="h-3 w-3" />
                 {tr('learn.continue', locale)}
               </Link>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarClock, GraduationCap } from 'lucide-react';
+import { BookOpen, GraduationCap, LifeBuoy, ShieldCheck } from 'lucide-react';
 import { AppShell } from '@/components/app-shell';
 import { FadeUp, KPI_SPAN, RoleGrid, SampleBadge } from '@/components/role-dashboard';
 import { KpiCard } from '@/components/widgets/kpi-card';
@@ -14,10 +14,10 @@ import { studentKpis, USE_SAMPLE_DATA } from '@/lib/sample-data';
 import { tr, readLocale, type Locale } from '@/lib/i18n';
 
 const STUDENT_ACTIONS = [
-  { icon: GraduationCap, labelKey: 'learn.continue', href: '#catalog' },
-  { icon: CalendarClock, labelKey: 'widget.exams', href: '#exams' },
-  { icon: CalendarClock, labelKey: 'quick.exam', href: '#catalog' },
-  { icon: CalendarClock, labelKey: 'quick.message', href: '#chat' },
+  { icon: BookOpen, labelKey: 'nav.courses', href: '/courses' },
+  { icon: GraduationCap, labelKey: 'nav.teachers', href: '/teachers' },
+  { icon: LifeBuoy, labelKey: 'pub.nav_contact', href: '/contact' },
+  { icon: ShieldCheck, labelKey: 'nav.security', href: '/security' },
 ];
 
 function LearnGrid() {
