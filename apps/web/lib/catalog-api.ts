@@ -70,11 +70,11 @@ export type CoursePage = {
 
 type ApiResult<T> = { data: T | null; failed: boolean };
 
-async function apiFetch<T>(path: string): Promise<ApiResult<T>> {
+async function apiFetch<T>(path: string, noStore = false): Promise<ApiResult<T>> {
   try {
-    const res = await fetch(`${API_URL}/api${path}`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(`${API_URL}/api${path}`, noStore
+      ? { cache: 'no-store' }
+      : { next: { revalidate: 60 } });
     if (res.status === 404) return { data: null, failed: false };
     if (!res.ok) return { data: null, failed: true };
     return { data: (await res.json()) as T, failed: false };
@@ -98,7 +98,8 @@ export async function getCourses(q: CourseQuery) {
 
 /** undefined = API unreachable; null = genuinely not found. */
 export async function getCourse(slug: string): Promise<CourseDetail | null | undefined> {
-  const r = await apiFetch<CourseDetail>(`/catalog/courses/${slug}`);
+  // Detail pages must not cache a transient 404 (e.g. API mid-restart).
+  const r = await apiFetch<CourseDetail>(`/catalog/courses/${slug}`, true);
   return r.failed ? undefined : r.data;
 }
 
@@ -107,7 +108,7 @@ export async function getTeachers() {
 }
 
 export async function getTeacher(id: string): Promise<TeacherDetail | null | undefined> {
-  const r = await apiFetch<TeacherDetail>(`/catalog/teachers/${id}`);
+  const r = await apiFetch<TeacherDetail>(`/catalog/teachers/${id}`, true);
   return r.failed ? undefined : r.data;
 }
 
