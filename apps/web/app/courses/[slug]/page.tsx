@@ -4,7 +4,7 @@ import {
   ArrowLeft, SealCheck, BookOpen, CheckCircle, Clock, PlayCircle,
   ShoppingCart, Users,
 } from '@phosphor-icons/react/dist/ssr';
-import { t, ti } from '@/lib/i18n';
+import { t, ti, tc } from '@/lib/i18n';
 import { pageLocale, getCourse } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CatalogError } from '@/components/public/catalog-error';
@@ -45,7 +45,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const hours = Math.round((totalMinutes / 60) * 10) / 10;
 
   const meta = [
-    { icon: BookOpen, text: ti(locale, 'pub.lessons', { n: String(totalLessons) }) },
+    { icon: BookOpen, text: tc(locale, 'pub.lessons', totalLessons) },
     { icon: Clock, text: `${hours}h` },
     { icon: SealCheck, text: t(locale, `pub.level_${course.level}`) },
     ...(!course.isSample ? [{ icon: Users, text: `${course.studentsCount.toLocaleString(locale === 'so' ? 'so-SO' : 'en-US')} ${t(locale, 'pub.students_label')}` }] : []),
@@ -139,7 +139,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint-blue font-heading text-sm font-bold text-blue">{mi + 1}</span>
                           <span className="text-sm font-bold text-ink">{m.title}</span>
                           <span className="ml-auto text-xs font-medium text-muted">
-                            {ti(locale, 'pub.lessons', { n: String(m.lessons.length) })}
+                            {tc(locale, 'pub.lessons', m.lessons.length)}
                           </span>
                           <span className="text-muted transition-transform group-open:rotate-180">▾</span>
                         </summary>
@@ -205,7 +205,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                 <p className="mt-3 text-center text-xs leading-relaxed text-muted">{t(locale, 'pub.buy_note')}</p>
                 <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-ink">
                   <li className="flex items-center gap-2.5"><SealCheck className="h-4.5 w-4.5 text-blue" weight="duotone" /> {t(locale, 'pub.how_3_t')}</li>
-                  <li className="flex items-center gap-2.5"><Clock className="h-4.5 w-4.5 text-blue" weight="duotone" /> {hours}h · {ti(locale, 'pub.modules', { n: String(modules.length) })}</li>
+                  <li className="flex items-center gap-2.5"><Clock className="h-4.5 w-4.5 text-blue" weight="duotone" /> {hours}h · {tc(locale, 'pub.modules', modules.length)}</li>
                   {!course.isSample && (
                     <li className="flex items-center gap-2.5"><Users className="h-4.5 w-4.5 text-blue" weight="duotone" /> {course.studentsCount.toLocaleString(locale === 'so' ? 'so-SO' : 'en-US')} {t(locale, 'pub.students_label')}</li>
                   )}

@@ -48,7 +48,7 @@ export function CollectionRing({ data, title }: { data: CollectionData; title: s
           <text x={CX} y={CX - 2} textAnchor="middle" className="num" fontSize="24" fontWeight="700" fill="#0F1728" fontFamily="Plus Jakarta Sans, sans-serif">
             {data.paidPct}%
           </text>
-          <text x={CX} y={CX + 16} textAnchor="middle" fontSize="11" fill="#667085">
+          <text x={CX} y={CX + 16} textAnchor="middle" fontSize="11" fontWeight="600" fill="#0B1220">
             {tr('collection.paid', locale)}
           </text>
         </svg>

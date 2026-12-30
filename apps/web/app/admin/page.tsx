@@ -51,7 +51,9 @@ function FadeUp({
 }
 
 const KPI_SPAN = 'col-span-12 min-w-0 min-[768px]:col-span-4 min-[1280px]:col-span-3';
-const ROW4 = 'col-span-12 min-w-0 min-[1280px]:col-span-5';
+const TX_SPAN = 'col-span-12 min-w-0';
+const APPR_SPAN = 'col-span-12 min-w-0 min-[768px]:col-span-8 min-[1280px]:col-span-10';
+const QA_SPAN = 'col-span-12 min-w-0 min-[768px]:col-span-4 min-[1280px]:col-span-2';
 
 /** Rendered as a child of AppShell so it sits inside the shell's contexts. */
 function AdminGrid() {
@@ -130,16 +132,16 @@ function AdminGrid() {
         </>
       )}
 
-      {/* Row 4: tables + quick actions */}
+      {/* Row 4: tables get full width; approvals + quick actions share a row */}
       {isSuper && (
-        <FadeUp index={8} className={ROW4}>
+        <FadeUp index={8} className={TX_SPAN}>
           <TransactionsTable title={tr('tx.title', locale)} />
         </FadeUp>
       )}
-      <FadeUp index={9} className={ROW4}>
+      <FadeUp index={9} className={APPR_SPAN}>
         <ApprovalsTable title={tr('appr.title', locale)} />
       </FadeUp>
-      <FadeUp index={10} className="col-span-12 min-w-0 min-[1280px]:col-span-2">
+      <FadeUp index={10} className={QA_SPAN}>
         <QuickActions />
       </FadeUp>
     </div>

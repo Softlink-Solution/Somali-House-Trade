@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { GraduationCap } from 'lucide-react';
-import { ti } from '@/lib/i18n';
+import { ti, tc } from '@/lib/i18n';
 import { pageLocale, getTeachers } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { t, type Locale } from '@/lib/i18n';
@@ -30,7 +30,7 @@ export default async function TeachersPage() {
               {teacher.headline && <p className="mt-1 text-sm text-muted">{teacher.headline}</p>}
               <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-blue">
                 <GraduationCap className="h-3.5 w-3.5" />
-                {ti(locale, 'pub.courses_count', { n: String(teacher.courseCount) })}
+                {tc(locale, 'pub.courses_count', teacher.courseCount)}
               </p>
             </Link>
           ))}

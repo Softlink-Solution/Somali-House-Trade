@@ -41,7 +41,7 @@ export function PublicHeader({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <header className="sticky top-3 z-40 px-3 sm:px-5">
+      <header className="sticky top-0 z-40 px-3 sm:px-5">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-2xl border border-border/70 bg-card/80 px-3 shadow-menu backdrop-blur-xl sm:px-4">
           <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={BRAND.name}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

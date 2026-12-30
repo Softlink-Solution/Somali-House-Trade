@@ -54,7 +54,7 @@ const SIZES = ONLY ? ALL_SIZES.filter((s) => ONLY.includes(s.name)) : ALL_SIZES;
     await page.goto(`http://localhost:3000${TARGET}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
     // Wait for auth + widgets to mount, then for mount animations to finish.
     await page
-      .waitForSelector('.recharts-surface, main h1', { timeout: 60000 })
+      .waitForSelector('h1, .recharts-surface', { timeout: 60000 })
       .catch(() => console.log(`[${size.name}] WARN: chart/main selector timeout`));
     await new Promise((r) => setTimeout(r, 2500));
     const file = path.join(OUT, `${TARGET.replace(/\//g, '_') || 'root'}-${size.name}.png`);

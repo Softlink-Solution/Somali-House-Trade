@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { t, ti, type Locale } from '@/lib/i18n';
+import { t, ti, tc, type Locale } from '@/lib/i18n';
 import { pageLocale, getCategories, getCourses, getTeachers, type CourseQuery } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CourseCard } from '@/components/public/course-card';
@@ -199,7 +199,7 @@ export default async function CoursesPage({
           <div>
             <div className="flex items-center justify-between gap-4">
               <p className="text-sm text-muted">
-                {result ? ti(locale, 'pub.results_count', { n: String(result.total) }) : ''}
+                {result ? tc(locale, 'pub.results_count', result.total) : ''}
               </p>
               <form method="get" action="/courses" className="flex items-center gap-2">
                 {Object.entries(current).filter(([k]) => k !== 'sort').map(([k, v]) =>

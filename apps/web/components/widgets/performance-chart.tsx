@@ -19,10 +19,10 @@ export function PerformanceChart({ title }: { title: string }) {
     <WidgetCard title={title}>
       <div className="min-h-[150px] w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
+          <LineChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="0" stroke="#F2F4F7" vertical={false} />
             <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#667085' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: '#667085' }} axisLine={false} tickLine={false} allowDecimals={false} width={36} />
+            <YAxis tick={{ fontSize: 11, fill: '#667085' }} axisLine={false} tickLine={false} allowDecimals={false} width={44} />
             <Tooltip
               cursor={{ stroke: '#0178D7', strokeDasharray: '4 4' }}
               contentStyle={{ borderRadius: 10, border: '1px solid #E8ECF1', fontSize: 12, background: '#fff' }}

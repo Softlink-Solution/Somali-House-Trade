@@ -5,11 +5,12 @@ import {
   Rocket, DeviceMobile
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
-import { t, ti } from '@/lib/i18n';
+import { t, tc } from '@/lib/i18n';
 import { pageLocale, getCategories, getCourses, getTeachers, type CourseCardData } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CourseCard } from '@/components/public/course-card';
 import { CourseCover } from '@/components/public/course-cover';
+import { Carousel } from '@/components/public/course-carousel';
 import { formatPrice } from '@/lib/format-price';
 import { cn } from '@/lib/utils';
 
@@ -31,7 +32,7 @@ const HOW_STEPS = [
 ];
 
 const FAQ_KEYS = [1, 2, 3, 4, 5];
-const PAY_METHODS = ['Zaad', 'eDahab', 'M-Pesa', 'Card', 'Binance Pay'];
+const PAY_METHODS = ['Zaad', 'eDahab', 'M-Pesa', 'Binance Pay'];
 
 function HeroVisual({ course, locale, stats }: { course?: CourseCardData; locale: 'en' | 'so'; stats: { value: string; label: string }[] }) {
   return (
@@ -76,23 +77,20 @@ function HeroVisual({ course, locale, stats }: { course?: CourseCardData; locale
         </div>
       )}
 
-      {/* floating stat cards */}
-      {stats.map((s, i) => (
-        <div
-          key={s.label}
-          className={cn(
-            'absolute flex items-center gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-menu backdrop-blur',
-            i === 0 && '-left-4 top-8 sm:-left-10',
-            i === 1 && '-right-3 top-1/3 sm:-right-8',
-            i === 2 && '-bottom-5 left-8 sm:-left-4',
-          )}
-          style={{ animation: `floatY 5s ease-in-out ${i * 0.6}s infinite` }}
-        >
-          <span className="num font-heading text-xl font-bold text-navy">{s.value}</span>
-          <span className="text-[11px] font-semibold leading-tight text-muted">{s.label}</span>
-        </div>
-      ))}
-      <style>{`@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }`}</style>
+      {/* stat chips — in flow below the card so they never cover content */}
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        {stats.map((s, i) => (
+          <div
+            key={s.label}
+            className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3 backdrop-blur sm:gap-3 sm:px-4"
+            style={{ animation: `floatY 5s ease-in-out ${i * 0.6}s infinite` }}
+          >
+            <span className="num whitespace-nowrap font-heading text-lg font-bold text-white sm:text-xl">{s.value}</span>
+            <span className="text-[10px] font-semibold leading-tight text-white/60 sm:text-[11px]">{s.label}</span>
+          </div>
+        ))}
+      </div>
+      <style>{`@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }`}</style>
     </div>
   );
 }
@@ -179,7 +177,7 @@ export default async function HomePage() {
               {t(locale, 'pub.view_all')} <ArrowRight className="h-4 w-4" weight="bold" />
             </Link>
           </div>
-          <div className="mt-8 grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
             {cats.map((c, i) => {
               const Icon = (c.icon && CAT_ICONS[c.icon]) || Rocket;
               const big = i === 0;
@@ -201,7 +199,7 @@ export default async function HomePage() {
                   </div>
                   <div className="mt-4 flex items-center justify-between">
                     <span className="text-xs font-bold text-muted">
-                      {ti(locale, 'pub.courses_count', { n: String(c.courseCount) })}
+                      {tc(locale, 'pub.courses_count', c.courseCount)}
                     </span>
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-shell text-muted transition-all group-hover:bg-blue group-hover:text-white">
                       <ArrowUpRight className="h-4 w-4" weight="bold" />
@@ -230,15 +228,15 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
-        {/* scroll-snap carousel */}
-        <div className="mt-8 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="mx-auto flex max-w-7xl snap-x snap-mandatory gap-5 overflow-visible px-4 min-[768px]:px-6">
-            {(featured?.items ?? []).map((c) => (
-              <div key={c.id} className="w-[280px] shrink-0 snap-start min-[640px]:w-[300px] min-[1024px]:w-[calc(25%-15px)]">
-                <CourseCard course={c} locale={locale} />
-              </div>
-            ))}
-          </div>
+        {/* scroll-snap carousel with arrows; touch swipe is native */}
+        <div className="mt-8">
+        <Carousel label={t(locale, 'pub.featured_title')}>
+          {(featured?.items ?? []).map((c) => (
+            <div key={c.id} data-carousel-card className="w-[280px] shrink-0 snap-start min-[640px]:w-[300px] min-[1024px]:w-[calc(33.333%-14px)]">
+              <CourseCard course={c} locale={locale} />
+            </div>
+          ))}
+        </Carousel>
         </div>
         <div className="mx-auto mt-2 max-w-7xl px-4 min-[768px]:px-6">
           <Link href="/courses" className="inline-flex items-center gap-1 text-sm font-bold text-blue hover:underline min-[640px]:hidden">
@@ -302,7 +300,7 @@ export default async function HomePage() {
                   </div>
                   <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                     <span className="text-xs font-bold text-muted">
-                      {ti(locale, 'pub.courses_count', { n: String(teacher.courseCount) })}
+                      {tc(locale, 'pub.courses_count', teacher.courseCount)}
                     </span>
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-tint-blue text-blue transition-colors group-hover:bg-blue group-hover:text-white">
                       <ArrowUpRight className="h-4.5 w-4.5" weight="bold" />
@@ -319,7 +317,12 @@ export default async function HomePage() {
       {/* ============ PAYMENT METHODS ============ */}
       <section className="border-y border-border bg-surface py-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 min-[768px]:px-6">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">{t(locale, 'pub.payments_title')}</p>
+          <p className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-muted">
+            {t(locale, 'pub.payments_title')}
+            <span className="rounded-(--radius-pill) border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[10px] font-bold normal-case tracking-normal text-gold-text">
+              {t(locale, 'pub.coming_soon')}
+            </span>
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             {PAY_METHODS.map((m) => (
               <span key={m} className="flex items-center gap-2 rounded-(--radius-pill) border border-border bg-card px-4 py-2 text-sm font-bold text-ink shadow-card">

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, GraduationCap } from 'lucide-react';
-import { t, ti, type Locale } from '@/lib/i18n';
+import { t, ti, tc, type Locale } from '@/lib/i18n';
 import { pageLocale, getTeacher } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CatalogError } from '@/components/public/catalog-error';
@@ -44,7 +44,7 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
             {teacher.headline && <p className="mt-1 text-[15px] text-muted">{teacher.headline}</p>}
             <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-blue">
               <GraduationCap className="h-4 w-4" />
-              {ti(locale, 'pub.courses_count', { n: String(totalCourses) })}
+              {tc(locale, 'pub.courses_count', totalCourses)}
             </p>
             {teacher.bio && <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{teacher.bio}</p>}
           </div>

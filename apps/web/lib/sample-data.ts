@@ -5,7 +5,9 @@
  *
  * All figures tie out to one canonical period total: TOTAL_REVENUE.
  */
-export const USE_SAMPLE_DATA = process.env.NODE_ENV !== 'production';
+// Dashboards render sample data until their API endpoints exist — the badge
+// must stay visible in every environment, including production builds.
+export const USE_SAMPLE_DATA = true;
 
 export const TOTAL_REVENUE = 12500; // $12.5K — every widget derives from this
 

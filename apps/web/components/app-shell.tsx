@@ -126,7 +126,7 @@ function dashItems(home: string, role: string): NavDef[] {
 
 function mainNav(home: string, role: string): NavDef[] {
   const coursesHref =
-    role === 'STUDENT' ? '/learn#catalog' : role === 'TEACHER' ? '/teacher#courses' : home;
+    role === 'STUDENT' ? '/learn#catalog' : role === 'TEACHER' ? '/teacher#courses' : '/courses';
   return [
     { labelKey: 'nav.home', icon: Home, href: home },
     { labelKey: 'nav.courses', icon: BookOpen, href: coursesHref },
@@ -498,7 +498,7 @@ export function AppShell({
   const sidebar = (
     <aside
       className={cn(
-        'sticky top-0 z-30 hidden h-screen shrink-0 self-start border-r border-border bg-card transition-[width] duration-200 min-[768px]:block',
+        'sticky top-0 z-30 hidden h-dvh shrink-0 self-start border-r border-border bg-card transition-[width] duration-200 min-[768px]:block',
         collapsed ? 'w-[72px]' : 'w-[240px]',
       )}
     >
@@ -661,7 +661,7 @@ export function AppShell({
             </div>
 
             {/* Page content */}
-            <main className="min-w-0 flex-1">{children}</main>
+            <main className="min-w-0 flex-1 pb-20 min-[768px]:pb-0">{children}</main>
           </div>
         </div>
 
@@ -755,6 +755,63 @@ export function AppShell({
               </ul>
             </aside>
           </div>
+        )}
+
+        {/* Mobile bottom tab bar */}
+        {isMobile && (
+          <nav
+            className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl min-[768px]:hidden"
+            aria-label={tr('nav.home', locale)}
+          >
+            {[
+              { item: main[0] },
+              { item: main[1] },
+              { item: main[2] },
+              { item: main[3] },
+            ].map(({ item }) => {
+              const Icon = item.icon;
+              const active = isActive(pathname, hash, item.href);
+              const cls = cn(
+                'flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold',
+                active ? 'text-blue' : 'text-muted',
+              );
+              const inner = (
+                <>
+                  <Icon className={cn('h-5 w-5', active && 'fill-current')} />
+                  {tr(item.labelKey, locale)}
+                </>
+              );
+              if (item.href) {
+                return (
+                  <Link key={item.labelKey} href={item.href} className={cls} onClick={() => setMobileOpen(false)}>
+                    {inner}
+                  </Link>
+                );
+              }
+              return (
+                <button
+                  key={item.labelKey}
+                  type="button"
+                  className={cls}
+                  onClick={() => {
+                    if (item.action === 'notifications') setNotifsOpen(true);
+                    if (item.action === 'search') setSearchOpen(true);
+                  }}
+                >
+                  {inner}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              className="flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold text-muted"
+              onClick={() => setMobileOpen(true)}
+              aria-label={tr('menu.open', locale)}
+            >
+              <Menu className="h-5 w-5" />
+              {tr('menu.more', locale)}
+            </button>
+          </nav>
         )}
       </div>
     </PeriodContext.Provider>

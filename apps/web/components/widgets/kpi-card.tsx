@@ -86,13 +86,13 @@ export function KpiCard({ kpi, dot, sample }: { kpi: KpiDatum; dot: number; samp
       </div>
       <div className="mt-auto flex items-end justify-between gap-2 pt-3">
         {kpi.trendPct === null ? (
-          <span className="inline-flex items-center rounded-full bg-shell px-2.5 py-1 text-xs text-muted">
+          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-shell px-2.5 py-1 text-xs text-muted">
             {tr('kpi.no_previous', locale)}
           </span>
         ) : (
           <span
             className={cn(
-              'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold',
+              'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold',
               good ? 'bg-tint-green text-green-text' : 'bg-red/10 text-red-text',
             )}
           >
@@ -100,7 +100,7 @@ export function KpiCard({ kpi, dot, sample }: { kpi: KpiDatum; dot: number; samp
             {Math.abs(kpi.trendPct)}% {tr('kpi.trend_since', locale)}
           </span>
         )}
-        <svg viewBox="0 0 96 30" className="h-8 w-24 overflow-visible" preserveAspectRatio="none" aria-hidden>
+        <svg viewBox="0 0 96 30" className="ml-auto h-8 w-14 shrink-0 overflow-visible min-[1024px]:w-24" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={tone.line} stopOpacity="0.25" />

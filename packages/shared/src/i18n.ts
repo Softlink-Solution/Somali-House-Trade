@@ -350,6 +350,7 @@ const en: Dict = {
   'pub.footer_rights': 'All rights reserved.',
   'pub.footer_made': 'Made for Somali traders',  
   'pub.payments_title': 'Trusted payment methods',
+  'pub.coming_soon': 'Coming soon',
   'pub.tab_overview': 'Overview',
   'pub.tab_curriculum': 'Curriculum',
   'pub.tab_teacher': 'Teacher',
@@ -380,6 +381,7 @@ const en: Dict = {
   'pub.teachers_title': 'Learn from practitioners',
   'pub.teachers_sub': 'Our teachers run real businesses — they teach what works in Somalia.',
   'pub.courses_count': '{n} courses',
+  'pub.courses_count_one': '{n} course',
   'pub.testimonials_title': 'What students say',
   'pub.testi_1_q': 'The importing course paid for itself in the first shipment. I finally understand landed cost.',
   'pub.testi_1_a': 'Ahmed Nur',
@@ -421,6 +423,7 @@ const en: Dict = {
   'pub.sort_price_desc': 'Price: high to low',
   'pub.sort_popular': 'Most popular',
   'pub.results_count': '{n} courses',
+  'pub.results_count_one': '{n} course',
   'pub.no_results': 'No courses match your filters.',
   'pub.clear_filters': 'Clear filters',
   'pub.page_prev': 'Previous',
@@ -434,7 +437,9 @@ const en: Dict = {
   'pub.preview': 'Preview',
   'pub.minutes': 'min',
   'pub.modules': '{n} modules',
+  'pub.modules_one': '{n} module',
   'pub.lessons': '{n} lessons',
+  'pub.lessons_one': '{n} lesson',
   'pub.about_teacher': 'About your teacher',
   'pub.buy_now': 'Buy this course',
   'pub.buy_note': 'Payments launch soon — create a free account to get notified and save courses.',
@@ -810,6 +815,7 @@ const so: Dict = {
   'pub.footer_rights': 'Dhammaan xuquuqda way dhowran.',
   'pub.footer_made': 'La sameeyay ganacsatada vicuunka',
   'pub.payments_title': 'Habka lacag-bixinta ee la aaminsanyahay',
+  'pub.coming_soon': 'Waa la imaanayaa',
   'pub.tab_overview': 'Guudmarka',
   'pub.tab_curriculum': 'Manhajadda',
   'pub.tab_teacher': 'Macallin',
@@ -840,6 +846,7 @@ const so: Dict = {
   'pub.teachers_title': 'Macallimiinta',
   'pub.teachers_sub': 'Khibrad ganacsi oo dhab ah',
   'pub.courses_count': 'kooxo {n}',
+  'pub.courses_count_one': 'kooxo {n}',
   'pub.testimonials_title': 'Waxa ardaydu sheegeen',
   'pub.testi_1_q': 'Kooxda soo dejinta waxay celisay lacagtii rasmiga koowaad.',
   'pub.testi_1_a': 'Axmed Nuur',
@@ -882,6 +889,7 @@ const so: Dict = {
   'pub.sort_price_desc': 'Qiimo: sare → hoos',
   'pub.sort_popular': 'Ku caqi-dhaliyay',
   'pub.results_count': 'kooxo {n}',
+  'pub.results_count_one': 'kooxo {n}',
   'pub.no_results': 'Ma jiro koob la waafaqsan shaandhayntaada.',
   'pub.clear_filters': 'Nadiifi shaandhaynta',
   'pub.page_prev': 'Ka horreeya',
@@ -895,7 +903,9 @@ const so: Dict = {
   'pub.preview': 'Eeg hor',
   'pub.minutes': 'daqiiqo',
   'pub.modules': 'moduul {n}',
+  'pub.modules_one': 'moduul {n}',
   'pub.lessons': 'cashar {n}',
+  'pub.lessons_one': 'cashar {n}',
   'pub.about_teacher': 'Ku dhacsan macallimkaaga',
   'pub.buy_now': 'Iibso koobkan',
   'pub.buy_note': 'Lacag-bixintu dhowaan ayaa bilaaban doonta — samee xisaab bilaash ah.',
@@ -942,10 +952,18 @@ const so: Dict = {
 
 const dictionaries: Record<Locale, Dict> = { en, so };
 
+/** Raw dictionaries — exposed for completeness tests, not for app use. */
+export const DICTS = dictionaries;
+
 /** Translate a key for a locale, falling back to English then the key itself. */
 export function t(locale: string | null | undefined, key: string): string {
   const loc = resolveLocale(locale);
   return dictionaries[loc][key] ?? dictionaries.en[key] ?? key;
+}
+
+/** Plural-aware count: uses `${key}_one` when n === 1 (English "1 course"). */
+export function tc(locale: string | null | undefined, key: string, n: number): string {
+  return ti(locale, n === 1 ? `${key}_one` : key, { n: String(n) });
 }
 
 /** Interpolate {name} placeholders into a translated string. */
