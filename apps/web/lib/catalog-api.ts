@@ -21,6 +21,7 @@ export type CourseCardData = {
   language: string;
   studentsCount: number;
   ratingAvg: number | null;
+  isSample: boolean;
   publishedAt: string | null;
   category: { slug: string; name: string; icon: string | null };
   teacher: { id: string; name: string; headline: string | null; avatarUrl: string | null };

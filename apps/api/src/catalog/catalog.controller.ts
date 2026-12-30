@@ -45,6 +45,7 @@ const COURSE_CARD_SELECT = {
   language: true,
   studentsCount: true,
   ratingAvg: true,
+  isSample: true,
   publishedAt: true,
   category: { select: { slug: true, name: true, icon: true } },
   teacher: {
@@ -69,6 +70,7 @@ function toCard(c: CourseCard) {
     language: c.language,
     studentsCount: c.studentsCount,
     ratingAvg: c.ratingAvg,
+    isSample: c.isSample,
     publishedAt: c.publishedAt,
     category: c.category,
     teacher: {
@@ -85,12 +87,25 @@ function toCard(c: CourseCard) {
 export class CatalogController {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Placeholder catalogue rows are hidden in production unless explicitly enabled. */
+  private get sampleWhere(): Prisma.CourseWhereInput {
+    const flag = process.env.CATALOG_SHOW_SAMPLE;
+    const show = flag !== undefined ? flag === 'true' : process.env.NODE_ENV !== 'production';
+    return show ? {} : { isSample: false };
+  }
+
   @Public()
   @Get('categories')
   async categories() {
     const cats = await this.prisma.category.findMany({
       orderBy: { sortOrder: 'asc' },
-      include: { _count: { select: { courses: { where: { status: 'PUBLISHED' } } } } },
+      include: {
+        _count: {
+          select: {
+            courses: { where: { status: 'PUBLISHED', ...this.sampleWhere } },
+          },
+        },
+      },
     });
     return cats.map((c) => ({
       id: c.id,
@@ -110,6 +125,7 @@ export class CatalogController {
 
     const where: Prisma.CourseWhereInput = {
       status: 'PUBLISHED',
+      ...this.sampleWhere,
       ...(q.q
         ? {
             OR: [
@@ -153,7 +169,7 @@ export class CatalogController {
   @Get('courses/:slug')
   async course(@Param('slug') slug: string) {
     const course = await this.prisma.course.findFirst({
-      where: { slug, status: 'PUBLISHED' },
+      where: { slug, status: 'PUBLISHED', ...this.sampleWhere },
       select: {
         ...COURSE_CARD_SELECT,
         description: true,
@@ -174,7 +190,10 @@ export class CatalogController {
   @Get('teachers')
   async teachers() {
     const profiles = await this.prisma.teacherProfile.findMany({
-      where: { status: 'ACTIVE', user: { courses: { some: { status: 'PUBLISHED' } } } },
+      where: {
+        status: 'ACTIVE',
+        user: { courses: { some: { status: 'PUBLISHED', ...this.sampleWhere } } },
+      },
       orderBy: { user: { name: 'asc' } },
       select: {
         id: true,
@@ -185,7 +204,11 @@ export class CatalogController {
           select: {
             id: true,
             name: true,
-            _count: { select: { courses: { where: { status: 'PUBLISHED' } } } },
+            _count: {
+              select: {
+                courses: { where: { status: 'PUBLISHED', ...this.sampleWhere } },
+              },
+            },
           },
         },
       },
@@ -214,7 +237,7 @@ export class CatalogController {
             id: true,
             name: true,
             courses: {
-              where: { status: 'PUBLISHED' },
+              where: { status: 'PUBLISHED', ...this.sampleWhere },
               orderBy: { publishedAt: 'desc' },
               select: {
                 ...COURSE_CARD_SELECT,

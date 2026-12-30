@@ -9,7 +9,7 @@ import { pageLocale, getCourse } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CatalogError } from '@/components/public/catalog-error';
 import { CourseCover } from '@/components/public/course-cover';
-import { formatPrice } from '@/components/public/course-card';
+import { formatPrice } from '@/lib/format-price';
 import { cn } from '@/lib/utils';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -54,6 +54,11 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               <span className="rounded-full bg-shell px-2.5 py-1 text-muted">
                 {t(locale, `pub.level_${course.level}`)}
               </span>
+              {course.isSample && (
+                <span className="rounded-full bg-tint-gold px-2.5 py-1 font-semibold text-gold-text">
+                  {t(locale, 'pub.sample_badge')}
+                </span>
+              )}
             </div>
 
             <h1 className="mt-3 font-heading text-2xl font-bold leading-tight text-ink min-[768px]:text-3xl">
@@ -62,10 +67,12 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             <p className="mt-2 text-[15px] leading-relaxed text-muted">{course.summary}</p>
 
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted">
-              <span className="flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-blue" />
-                {ti(locale, 'pub.courses_count', { n: String(course.studentsCount) })} {t(locale, 'pub.students_label')}
-              </span>
+              {!course.isSample && (
+                <span className="flex items-center gap-1.5">
+                  <Users className="h-4 w-4 text-blue" />
+                  {course.studentsCount.toLocaleString(locale === 'so' ? 'so-SO' : 'en-US')} {t(locale, 'pub.students_label')}
+                </span>
+              )}
               <span className="flex items-center gap-1.5">
                 <BookOpen className="h-4 w-4 text-blue" />
                 {ti(locale, 'pub.lessons', { n: String(totalLessons) })} · {ti(locale, 'pub.modules', { n: String(modules.length) })}
@@ -181,7 +188,9 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               <ul className="mt-4 space-y-2 border-t border-border pt-4 text-sm text-muted">
                 <li className="flex items-center gap-2"><Award className="h-4 w-4 text-blue" /> {t(locale, 'pub.how_3_t')}</li>
                 <li className="flex items-center gap-2"><Clock className="h-4 w-4 text-blue" /> {Math.round(totalMinutes / 60 * 10) / 10}h</li>
-                <li className="flex items-center gap-2"><Users className="h-4 w-4 text-blue" /> {ti(locale, 'pub.courses_count', { n: String(course.studentsCount) })}</li>
+                {!course.isSample && (
+                  <li className="flex items-center gap-2"><Users className="h-4 w-4 text-blue" /> {course.studentsCount.toLocaleString(locale === 'so' ? 'so-SO' : 'en-US')} {t(locale, 'pub.students_label')}</li>
+                )}
               </ul>
             </div>
           </aside>

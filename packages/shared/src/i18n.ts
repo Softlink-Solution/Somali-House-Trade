@@ -369,6 +369,8 @@ const en: Dict = {
   'pub.stats_courses': 'Courses',
   'pub.stats_students': 'Students trained',
   'pub.stats_teachers': 'Expert teachers',
+  'pub.stats_categories': 'Categories',
+  'pub.sample_badge': 'Sample',
   'pub.teachers_title': 'Learn from practitioners',
   'pub.teachers_sub': 'Our teachers run real businesses — they teach what works in Somalia.',
   'pub.courses_count': '{n} courses',
@@ -821,6 +823,8 @@ const so: Dict = {
   'pub.stats_courses': 'Kooxaha',
   'pub.stats_students': 'Ardayda la baray',
   'pub.stats_teachers': 'Macallimiin khabiir ah',
+  'pub.stats_categories': 'Qodobka',
+  'pub.sample_badge': 'Tusaale',
   'pub.teachers_title': 'Macallimiinta',
   'pub.teachers_sub': 'Khibrad ganacsi oo dhab ah',
   'pub.courses_count': 'kooxo {n}',
@@ -903,6 +907,25 @@ const so: Dict = {
   'pub.about_v4_t': 'Luqado labad',
   'pub.about_v4_d': 'Baro Somali ama Ingiriis — labadaba waa la heli karaa.',
   'pub.contact_title': 'La xiriir',
+
+  // Public website — contact & legal (Phase 2)
+  'pub.contact_sub': 'Nala soo xiriir arrimo kasta.',
+  'pub.contact_email': 'Iimayl',
+  'pub.contact_response': 'Waa ka jawaabnaa 24 saac gudihiis.',
+  'pub.terms_title': 'Shuruudaha adeegga',
+  'pub.terms_p1': 'Adigoo isticmaalaya Somali Trade House waad aqbashay shuruudahan.',
+  'pub.terms_p2': 'Xisaabku waa mid shakhsi — ilaali furitaanka, ha la wadaagin.',
+  'pub.terms_p3': 'Nuxurka iyo alaabtu waa teenno.',
+  'pub.terms_p4': 'Waanu cusboonaysiin karnaa shuruudahan — isticmaalkaagu wuu xulaa.',
+  'pub.privacy_title': 'Siyaasadda asturnaanta',
+  'pub.privacy_p1': 'Waxaan ururinnaa macluumaadka loo baahan yahay xisaabkaaga.',
+  'pub.privacy_p2': 'Ma iibin doonto macluumaadkaaga.',
+  'pub.privacy_p3': 'Waa ku codsan kartaa nuqulka ama tirtirida xogtaada.',
+  'pub.privacy_p4': 'Siyaasaddani waa la cusboonaysiin karaa.',
+  'pub.refund_title': 'Siyaasadda celinta lacagta',
+  'pub.refund_p1': 'Celinta lacagta buuxda waa la codsan karaa 7 maalmood gudahood.',
+  'pub.refund_p2': 'Ka dib 30%, celinta waa la eegi karaa.',
+  'pub.refund_p3': 'Si aad u codsato celinta, la xiriir order ID-gaaga.',
 };
 
 const dictionaries: Record<Locale, Dict> = { en, so };

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {
   ArrowRight, Award, BookOpen, CheckCircle2, HelpCircle,
-  MessagesSquare, Rocket, Ship, ShoppingCart, Star, Users, Wallet, Truck, Megaphone,
+  MessagesSquare, Rocket, Ship, ShoppingCart, Wallet, Truck, Megaphone,
 } from 'lucide-react';
 import { t, ti, type Locale } from '@/lib/i18n';
 import { pageLocale, getCategories, getCourses, getTeachers } from '@/lib/catalog-api';
@@ -39,13 +39,13 @@ export default async function HomePage() {
   ]);
 
   const totalCourses = categories?.reduce((s, c) => s + c.courseCount, 0) ?? 0;
-  const totalStudents = featured?.items.reduce((s, c) => s + c.studentsCount, 0) ?? 0;
   const teacherCount = teachers?.length ?? 0;
+  const categoryCount = categories?.length ?? 0;
 
   const stats = [
     { value: String(totalCourses || '—'), label: 'pub.stats_courses', icon: BookOpen },
-    { value: totalStudents ? totalStudents.toLocaleString() : '—', label: 'pub.stats_students', icon: Users },
     { value: String(teacherCount || '—'), label: 'pub.stats_teachers', icon: Award },
+    { value: String(categoryCount || '—'), label: 'pub.stats_categories', icon: Rocket },
   ];
 
   return (
@@ -201,27 +201,6 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="mx-auto max-w-7xl px-4 py-14 min-[768px]:px-6">
-        <h2 className="text-center font-heading text-2xl font-bold text-ink min-[768px]:text-3xl">{t(locale, 'pub.testimonials_title')}</h2>
-        <div className="mt-10 grid grid-cols-1 gap-5 min-[768px]:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <figure key={n} className="rounded-xl border border-border bg-card p-6 shadow-card">
-              <div className="flex gap-1 text-gold">
-                {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}
-              </div>
-              <blockquote className="mt-4 text-sm leading-relaxed text-ink">
-                “{t(locale, `pub.testi_${n}_q`)}”
-              </blockquote>
-              <figcaption className="mt-4">
-                <p className="text-sm font-semibold text-ink">{t(locale, `pub.testi_${n}_a`)}</p>
-                <p className="text-xs text-muted">{t(locale, `pub.testi_${n}_r`)}</p>
-              </figcaption>
-            </figure>
-          ))}
         </div>
       </section>
 

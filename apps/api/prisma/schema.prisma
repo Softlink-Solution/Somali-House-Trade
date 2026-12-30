@@ -159,6 +159,7 @@ model Course {
   curriculum   Json?
   studentsCount Int         @default(0) // denormalised for sorting/stats
   ratingAvg    Float? // reviews land in a later phase
+  isSample     Boolean      @default(false) // placeholder content — hidden unless CATALOG_SHOW_SAMPLE=true
   categoryId   String
   category     Category     @relation(fields: [categoryId], references: [id])
   teacherId    String // User.id of the owning teacher

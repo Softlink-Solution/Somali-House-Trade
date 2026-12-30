@@ -29,7 +29,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <div>
           <div className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo.png" alt={BRAND.name} className="h-10 w-10 rounded-lg bg-white object-contain p-1" />
+            <img src="/brand/emblem.png" alt={BRAND.name} className="h-10 w-10 rounded-lg bg-white object-contain p-1" />
             <span className="font-heading text-lg font-bold">{BRAND.name}</span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">

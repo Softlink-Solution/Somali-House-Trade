@@ -131,7 +131,7 @@ export default async function CoursesPage({
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">{t(locale, 'pub.all_languages')}</label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {[
                       { v: '', label: t(locale, 'pub.all_languages') },
                       { v: 'so', label: 'Soomaali' },
@@ -141,7 +141,7 @@ export default async function CoursesPage({
                         key={o.v}
                         href={hrefWith(current, { language: o.v || undefined, page: undefined })}
                         className={cn(
-                          'flex-1 rounded-lg border px-2 py-2 text-center text-xs font-semibold',
+                          'rounded-lg border px-2 py-1.5 text-center text-[11px] font-semibold',
                           (query.language ?? '') === o.v ? 'border-blue bg-blue/5 text-blue' : 'border-border text-muted hover:bg-shell',
                         )}
                       >

@@ -45,7 +45,7 @@ export function PublicHeader({ locale }: { locale: Locale }) {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 min-[768px]:px-6">
         <Link href="/" className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo.png" alt={BRAND.name} className="h-9 w-9 object-contain" />
+          <img src="/brand/emblem.png" alt={BRAND.name} className="h-9 w-9 rounded-lg object-contain" />
           <span className="font-heading text-[15px] font-bold text-navy">{BRAND.name}</span>
         </Link>
 
