@@ -362,12 +362,12 @@ export interface CannedReply {
   labelKey: string;
 }
 
-export const CANNED_REPLIES: CannedReply[] = [
+export const CANNED_REPLIES: CannedReply[] = USE_SAMPLE_DATA ? [
   { id: 'c1', labelKey: 'can.access' },
   { id: 'c2', labelKey: 'can.refund' },
   { id: 'c3', labelKey: 'can.cert' },
   { id: 'c4', labelKey: 'can.hours' },
-];
+] : [];
 
 // ── Support volume (weekly chats + tickets) ──────────────────────────────
 export interface VolumePoint {
