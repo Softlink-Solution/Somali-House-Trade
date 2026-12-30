@@ -35,6 +35,8 @@ class CourseQueryDto {
   pageSize?: number;
 }
 
+const MOALIMUU_TEACHER_EMAILS = ['moalimuu@somali-th.com', 'moalimuu@sth.local'];
+
 const COURSE_CARD_SELECT = {
   id: true,
   slug: true,
@@ -46,13 +48,22 @@ const COURSE_CARD_SELECT = {
   studentsCount: true,
   ratingAvg: true,
   isSample: true,
+  imageUrl: true,
   publishedAt: true,
-  category: { select: { slug: true, name: true, icon: true } },
+  updatedAt: true,
+  category: { select: { slug: true, name: true, icon: true, imageUrl: true } },
   teacher: {
     select: {
       id: true,
       name: true,
-      teacherProfile: { select: { headline: true, avatarUrl: true } },
+      teacherProfile: { select: { headline: true, avatarUrl: true, bio: true } },
+      // Count published courses only — sample/Moalimuu prod gates apply to
+      // entities that are themselves hidden, so they can't inflate a visible count.
+      _count: {
+        select: {
+          courses: { where: { status: 'PUBLISHED' } },
+        },
+      },
     },
   },
 } satisfies Prisma.CourseSelect;
@@ -71,13 +82,17 @@ function toCard(c: CourseCard) {
     studentsCount: c.studentsCount,
     ratingAvg: c.ratingAvg,
     isSample: c.isSample,
+    imageUrl: c.imageUrl,
     publishedAt: c.publishedAt,
+    updatedAt: c.updatedAt,
     category: c.category,
     teacher: {
       id: c.teacher.id,
       name: c.teacher.name,
       headline: c.teacher.teacherProfile?.headline ?? null,
       avatarUrl: c.teacher.teacherProfile?.avatarUrl ?? null,
+      bio: c.teacher.teacherProfile?.bio ?? null,
+      courseCount: c.teacher._count.courses,
     },
   };
 }
@@ -94,6 +109,17 @@ export class CatalogController {
     return show ? {} : { isSample: false };
   }
 
+  /**
+   * Moalimuu catalogue stays out of production until the owner approves it.
+   * Hidden when NODE_ENV=production unless CATALOG_SHOW_MOALIMUU=true.
+   */
+  private get moalimuuWhere(): Prisma.CourseWhereInput {
+    const flag = process.env.CATALOG_SHOW_MOALIMUU;
+    const show = flag !== undefined ? flag === 'true' : process.env.NODE_ENV !== 'production';
+    if (show) return {};
+    return { teacher: { email: { notIn: MOALIMUU_TEACHER_EMAILS } } };
+  }
+
   @Public()
   @Get('categories')
   async categories() {
@@ -102,7 +128,7 @@ export class CatalogController {
       include: {
         _count: {
           select: {
-            courses: { where: { status: 'PUBLISHED', ...this.sampleWhere } },
+            courses: { where: { status: 'PUBLISHED', ...this.sampleWhere, ...this.moalimuuWhere } },
           },
         },
       },
@@ -115,6 +141,7 @@ export class CatalogController {
       name: c.name,
       description: c.description,
       icon: c.icon,
+      imageUrl: c.imageUrl,
       courseCount: c._count.courses,
     }));
   }
@@ -128,6 +155,7 @@ export class CatalogController {
     const where: Prisma.CourseWhereInput = {
       status: 'PUBLISHED',
       ...this.sampleWhere,
+      ...this.moalimuuWhere,
       ...(q.q
         ? {
             OR: [
@@ -171,7 +199,7 @@ export class CatalogController {
   @Get('courses/:slug')
   async course(@Param('slug') slug: string) {
     const course = await this.prisma.course.findFirst({
-      where: { slug, status: 'PUBLISHED', ...this.sampleWhere },
+      where: { slug, status: 'PUBLISHED', ...this.sampleWhere, ...this.moalimuuWhere },
       select: {
         ...COURSE_CARD_SELECT,
         description: true,
@@ -194,7 +222,7 @@ export class CatalogController {
     const profiles = await this.prisma.teacherProfile.findMany({
       where: {
         status: 'ACTIVE',
-        user: { courses: { some: { status: 'PUBLISHED', ...this.sampleWhere } } },
+        user: { courses: { some: { status: 'PUBLISHED', ...this.sampleWhere, ...this.moalimuuWhere } } },
       },
       orderBy: { user: { name: 'asc' } },
       select: {
@@ -208,7 +236,7 @@ export class CatalogController {
             name: true,
             _count: {
               select: {
-                courses: { where: { status: 'PUBLISHED', ...this.sampleWhere } },
+                courses: { where: { status: 'PUBLISHED', ...this.sampleWhere, ...this.moalimuuWhere } },
               },
             },
           },
@@ -239,11 +267,11 @@ export class CatalogController {
             id: true,
             name: true,
             courses: {
-              where: { status: 'PUBLISHED', ...this.sampleWhere },
+              where: { status: 'PUBLISHED', ...this.sampleWhere, ...this.moalimuuWhere },
               orderBy: { publishedAt: 'desc' },
               select: {
                 ...COURSE_CARD_SELECT,
-                category: { select: { slug: true, name: true, icon: true } },
+                category: { select: { slug: true, name: true, icon: true, imageUrl: true } },
               },
             },
           },

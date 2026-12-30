@@ -185,7 +185,7 @@ export default function DesignSystemPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-muted">Body — Inter 16px / 1.6</p>
-                <p className="text-base leading-relaxed text-ink">Forex trading courses from MoalimuuFx — technical analysis, smart money concepts and risk management, in Somali and English.</p>
+                <p className="text-base leading-relaxed text-ink">Somali Trade House — forex trading courses in Somali and English: technical analysis, smart money concepts and risk management.</p>
                 <p className="mt-3 text-xs font-semibold text-muted">Small / meta — 13–14px muted</p>
                 <p className="mt-1 text-sm text-muted">12 modules · 48 lessons · 6h 20m · Beginner friendly</p>
                 <p className="mt-3 text-xs font-semibold text-muted">Numbers — tabular</p>
@@ -309,19 +309,19 @@ export default function DesignSystemPage() {
             <CourseCardShowcase
               title="Forex Beginner Course"
               subtitle="What forex is and how a full beginner course is structured — in Somali."
-              teacher="MoalimuuFx" teacherInitials="MF" level="Beginner" lessons={24} duration="6h 20m" price="$29"
+              teacher="Moalimuu" teacherInitials="M" level="Beginner" lessons={24} duration="6h 20m" price="$29"
               cover={0}
             />
             <CourseCardShowcase
               title="Advanced Forex Course"
               subtitle="Smart money, supply and demand, order flow and a full trading strategy."
-              teacher="MoalimuuFx" teacherInitials="MF" level="Intermediate" lessons={32} duration="8h 05m" price="$39"
+              teacher="Moalimuu" teacherInitials="M" level="Intermediate" lessons={32} duration="8h 05m" price="$39"
               cover={1}
             />
             <CourseCardShowcase
               title="Risk Management and Trading Plan"
               subtitle="Trading plans, trade management, routines and risk control."
-              teacher="MoalimuuFx" teacherInitials="MF" level="Beginner" lessons={18} duration="4h 40m" price="Free"
+              teacher="Moalimuu" teacherInitials="M" level="Beginner" lessons={18} duration="4h 40m" price="Free"
               cover={2}
             />
           </div>

@@ -22,7 +22,7 @@ export interface MoalimuuCourse {
 }
 
 export const MOALIMUU_TEACHER = {
-  email: 'moalimuu@sth.local',
+  email: 'moalimuu@somali-th.com',
   name: 'Moalimuu',
   headline: 'Forex Trading · Risk Management · Trading Psychology',
   bio: "Waa Xirfadle Iyo Ganacsade ku shaqeeya Xirfada Suuqa Sarrifka Lacagaha Qalaad ee loo yaqaan Forex. Moalimuu Waa Macalin iyo Hogaamiye bulshada Soomaaliyeed ka Caawiyay Sidii ay Iyaguna U baran lahaayeen uguna Shaqaysan lahaayeen Suuqa maaliyadeed Ee Dunida ugu Weyn. Sidoo kale Moalimuu Waa Qoraa iyo Cilmi baare Si gaar ah wax uga Qora Mawduucyada u gaarka ah Dhalinyarada ku hawlan sidii ay Dunida horusocodka ah ay wax ula qaybsan lahaayeen.",

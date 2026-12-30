@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowUpRight, GraduationCap, Users } from '@phosphor-icons/react/dist/ssr';
 import { t, tc } from '@/lib/i18n';
 import { pageLocale, getTeachers } from '@/lib/catalog-api';
@@ -17,6 +18,10 @@ export default async function TeachersPage() {
         <div className="max-w-2xl">
           <h1 className="font-heading text-2xl font-bold tracking-tight text-ink min-[768px]:text-3xl">{t(locale, 'pub.teachers_title')}</h1>
           <p className="mt-1 text-sm leading-relaxed text-muted">{t(locale, 'pub.teachers_sub')}</p>
+        </div>
+
+        <div className="mt-8 overflow-hidden rounded-(--radius-card) border border-border shadow-card">
+          <Image src="/img/banner/teachers.webp" alt={t(locale, 'img.alt_teachers')} width={1200} height={675} className="h-auto w-full" />
         </div>
 
         {(teachers ?? []).length === 0 ? (

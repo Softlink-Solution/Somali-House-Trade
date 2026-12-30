@@ -8,6 +8,7 @@ export type Category = {
   name: string;
   description: string | null;
   icon: string | null;
+  imageUrl: string | null;
   courseCount: number;
 };
 
@@ -22,9 +23,18 @@ export type CourseCardData = {
   studentsCount: number;
   ratingAvg: number | null;
   isSample: boolean;
+  imageUrl: string | null;
   publishedAt: string | null;
-  category: { slug: string; name: string; icon: string | null };
-  teacher: { id: string; name: string; headline: string | null; avatarUrl: string | null };
+  updatedAt: string | null;
+  category: { slug: string; name: string; icon: string | null; imageUrl: string | null };
+  teacher: {
+    id: string;
+    name: string;
+    headline: string | null;
+    avatarUrl: string | null;
+    bio: string | null;
+    courseCount: number;
+  };
 };
 
 export type CurriculumLesson = {

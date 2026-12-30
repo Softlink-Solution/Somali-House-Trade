@@ -137,6 +137,7 @@ model Category {
   name        String
   description String?
   icon        String? // lucide icon name used on the public site
+  imageUrl    String? // self-hosted cover image (WebP/AVIF under /img/)
   sortOrder   Int      @default(0)
   courses     Course[]
   createdAt   DateTime @default(now())
@@ -161,6 +162,7 @@ model Course {
   ratingAvg    Float? // reviews land in a later phase
   isSample     Boolean      @default(false) // placeholder content — hidden unless CATALOG_SHOW_SAMPLE=true
   approvalNote String? // written approval reference recorded by an admin before publishing pending content
+  imageUrl     String? // self-hosted cover image (WebP/AVIF under /img/)
   categoryId   String
   category     Category     @relation(fields: [categoryId], references: [id])
   teacherId    String // User.id of the owning teacher

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { Target, Handshake, CurrencyDollar, Translate } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { t, type Locale } from '@/lib/i18n';
@@ -34,6 +35,9 @@ export default async function AboutPage() {
       </section>
 
       <div className="mx-auto max-w-5xl px-4 py-14 min-[768px]:px-6">
+        <div className="mb-10 overflow-hidden rounded-(--radius-card) border border-border shadow-card">
+          <Image src="/img/banner/about.webp" alt={t(locale, 'img.alt_about')} width={1200} height={675} className="h-auto w-full" />
+        </div>
         <div className="grid grid-cols-1 gap-10 min-[1024px]:grid-cols-[1.2fr_1fr]">
           <div className="space-y-5">
             <p className="text-[15px] leading-relaxed text-muted">{t(locale, 'pub.about_p1')}</p>
@@ -58,6 +62,9 @@ export default async function AboutPage() {
         </div>
 
         <div className="mt-14 flex flex-col items-center gap-4 rounded-(--radius-card) bg-navy px-6 py-12 text-center text-white shadow-menu min-[768px]:px-12">
+          <div className="relative mb-2 w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15">
+            <Image src="/img/banner/cta.webp" alt={t(locale, 'img.alt_cta')} width={1200} height={675} className="h-auto w-full" />
+          </div>
           <h2 className="font-heading text-2xl font-bold min-[768px]:text-3xl">{t(locale, 'pub.hero_cta_start')}</h2>
           <Link
             href="/register"

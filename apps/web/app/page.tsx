@@ -1,11 +1,12 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowRight, ArrowUpRight, BookOpen, ChatsCircle,
   GraduationCap, SealCheck, ChartLineUp, Brain, TrendUp, ChartBar,
   ShieldCheck, ClipboardText, Bank, Monitor, DeviceMobile, Rocket
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
-import { t, tc } from '@/lib/i18n';
+import { t, tc, ti } from '@/lib/i18n';
 import { pageLocale, getCategories, getCourses, getTeachers, type CourseCardData } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CourseCard } from '@/components/public/course-card';
@@ -46,7 +47,7 @@ function HeroVisual({ course, locale, stats }: { course?: CourseCardData; locale
           href={`/courses/${course.slug}`}
           className="relative block overflow-hidden rounded-(--radius-card) border border-border bg-card shadow-menu transition-transform duration-300 hover:-translate-y-1"
         >
-          <CourseCover slug={course.slug} icon={course.category.icon} className="aspect-[16/10]" iconClassName="h-14 w-14" />
+          <CourseCover slug={course.slug} icon={course.category.icon} imageUrl={course.imageUrl} alt={ti(locale, 'img.alt_course', { name: course.title })} className="aspect-[16/10]" iconClassName="h-14 w-14" priority />
           <div className="p-5">
             <div className="flex items-center gap-2 text-[11px] font-semibold">
               <span className="rounded-full bg-tint-blue px-2.5 py-1 text-blue">{course.category.name}</span>
@@ -70,7 +71,7 @@ function HeroVisual({ course, locale, stats }: { course?: CourseCardData; locale
         </Link>
       ) : (
         <div className="relative overflow-hidden rounded-(--radius-card) border border-border bg-card shadow-menu">
-          <CourseCover slug="hero" icon="chart-line" className="aspect-[16/10]" iconClassName="h-14 w-14" />
+          <CourseCover slug="hero" icon="chart-line" imageUrl="/img/banner/hero.webp" alt={t(locale, 'img.alt_hero')} className="aspect-[16/10]" iconClassName="h-14 w-14" priority />
           <div className="p-5">
             <div className="h-4 w-2/3 animate-pulse rounded bg-shell" />
             <div className="mt-2 h-3 w-full animate-pulse rounded bg-shell" />
@@ -179,40 +180,40 @@ export default async function HomePage() {
               {t(locale, 'pub.view_all')} <ArrowRight className="h-4 w-4" weight="bold" />
             </Link>
           </div>
-          <div className="mt-8 grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
-            {cats.map((c, i) => {
+          <div className="mt-8 flex flex-wrap gap-4">
+            {cats.map((c) => {
               const Icon = (c.icon && CAT_ICONS[c.icon]) || Rocket;
-              const big = i === 0;
               return (
                 <Link
                   key={c.id}
                   href={`/courses?category=${c.slug}`}
-                  className={cn(
-                    'group relative flex flex-col justify-between overflow-hidden rounded-(--radius-card) border border-border bg-card p-5 shadow-card transition-all duration-200 hover:-translate-y-1 hover:shadow-menu',
-                    big && 'min-[1024px]:col-span-2 min-[1024px]:row-span-2 min-[1024px]:p-7',
-                  )}
+                  className="group relative flex min-w-0 flex-[1_1_260px] flex-col overflow-hidden rounded-(--radius-card) border border-border bg-card shadow-card transition-all duration-200 hover:-translate-y-1 hover:shadow-menu min-[1024px]:flex-[1_1_calc(33.333%-11px)]"
                 >
-                  <div>
-                    <span className={cn('flex items-center justify-center rounded-2xl bg-tint-blue text-blue transition-transform group-hover:scale-110', big ? 'h-14 w-14' : 'h-11 w-11')}>
-                      <Icon className={big ? 'h-7 w-7' : 'h-5.5 w-5.5'} weight="duotone" />
-                    </span>
-                    <h3 className={cn('mt-4 font-heading font-bold text-ink group-hover:text-blue', big ? 'text-2xl' : 'text-[15px]')}>{c.name}</h3>
-                    {c.description && <p className={cn('mt-1.5 leading-relaxed text-muted', big ? 'line-clamp-3 text-sm' : 'line-clamp-2 text-[13px]')}>{c.description}</p>}
+                  <CourseCover
+                    slug={c.slug}
+                    icon={c.icon}
+                    imageUrl={c.imageUrl}
+                    alt={ti(locale, 'img.alt_category', { name: c.name })}
+                    className="aspect-[16/8]"
+                    iconClassName="h-9 w-9"
+                  />
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint-blue text-blue transition-transform group-hover:scale-110">
+                        <Icon className="h-4.5 w-4.5" weight="duotone" />
+                      </span>
+                      <h3 className="font-heading text-[15px] font-bold text-ink group-hover:text-blue">{c.name}</h3>
+                    </div>
+                    {c.description && <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted">{c.description}</p>}
+                    <div className="mt-auto flex items-center justify-between pt-4">
+                      <span className="text-xs font-bold text-muted">
+                        {tc(locale, 'pub.courses_count', c.courseCount)}
+                      </span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-shell text-muted transition-all group-hover:bg-blue group-hover:text-white">
+                        <ArrowUpRight className="h-4 w-4" weight="bold" />
+                      </span>
+                    </div>
                   </div>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs font-bold text-muted">
-                      {tc(locale, 'pub.courses_count', c.courseCount)}
-                    </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-shell text-muted transition-all group-hover:bg-blue group-hover:text-white">
-                      <ArrowUpRight className="h-4 w-4" weight="bold" />
-                    </span>
-                  </div>
-                  {big && (
-                    <>
-                      <Icon weight="duotone" className="pointer-events-none absolute -bottom-8 -right-8 h-44 w-44 text-navy/[0.07] transition-transform duration-300 group-hover:scale-110 group-hover:text-navy/[0.12]" aria-hidden />
-                      <div className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-tint-blue blur-2xl" aria-hidden />
-                    </>
-                  )}
                 </Link>
               );
             })}
@@ -367,6 +368,9 @@ export default async function HomePage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/emblem.png" alt="" aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 object-contain opacity-[0.08] select-none" />
           <div className="relative">
+            <div className="relative mx-auto mb-7 w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 shadow-[0_16px_40px_rgba(0,0,0,0.3)]">
+              <Image src="/img/banner/cta.webp" alt={t(locale, 'img.alt_cta')} width={1200} height={675} className="h-auto w-full" />
+            </div>
             <Rocket className="mx-auto h-11 w-11 text-gold" weight="duotone" />
             <h2 className="mt-4 font-heading text-2xl font-bold tracking-tight min-[768px]:text-4xl">{t(locale, 'pub.cta_title')}</h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/75 min-[768px]:text-base">{t(locale, 'pub.cta_sub')}</p>

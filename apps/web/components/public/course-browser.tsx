@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition, type ReactNode } from 'reac
 import {
   FunnelSimple, GridFour, MagnifyingGlass, Rows, X,
 } from '@phosphor-icons/react';
-import { t, tc, tr, type Locale } from '@/lib/i18n';
+import { t, tc, ti, tr, type Locale } from '@/lib/i18n';
 import type { Category, CourseCardData, CourseQuery, Teacher } from '@/lib/catalog-api';
 import { formatPrice } from '@/lib/format-price';
 import { CourseCard } from './course-card';
@@ -64,7 +64,7 @@ function CourseListRow({ course, locale }: { course: CourseCardData; locale: Loc
       href={`/courses/${course.slug}`}
       className="group flex gap-4 rounded-(--radius-card) border border-border bg-card p-3 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-menu"
     >
-      <CourseCover slug={course.slug} icon={course.category.icon} className="w-36 shrink-0 rounded-xl sm:w-48" iconClassName="h-7 w-7" />
+      <CourseCover slug={course.slug} icon={course.category.icon} imageUrl={course.imageUrl} alt={ti(locale, 'img.alt_course', { name: course.title })} className="w-36 shrink-0 rounded-xl sm:w-48" iconClassName="h-7 w-7" />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
           <span className="rounded-full bg-tint-blue px-2 py-0.5 text-blue">{course.category.name}</span>
@@ -98,7 +98,7 @@ function FilterPanel({
     <div className="space-y-5">
       <div>
         <FieldLabel>{t(locale, 'pub.all_categories')}</FieldLabel>
-        <div className="max-h-48 space-y-0.5 overflow-y-auto pr-1">
+        <div className="space-y-0.5">
           <button
             type="button"
             onClick={() => set({ category: undefined })}

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import {
   ChartLineUp, Brain, TrendUp, ChartBar, ShieldCheck, ClipboardText,
   Bank, Monitor, GraduationCap,
@@ -29,18 +30,38 @@ function hash(s: string): number {
   return h;
 }
 
-/** Decorative course cover — branded gradient art until real artwork lands. */
+/** Course/category cover — self-hosted artwork when imageUrl is set, branded gradient + icon otherwise. */
 export function CourseCover({
   slug,
   icon,
+  imageUrl,
+  alt = '',
   className,
   iconClassName,
+  priority = false,
 }: {
   slug: string;
   icon?: string | null;
+  imageUrl?: string | null;
+  alt?: string;
   className?: string;
   iconClassName?: string;
+  priority?: boolean;
 }) {
+  if (imageUrl) {
+    return (
+      <div className={cn('relative overflow-hidden bg-navy', className)}>
+        <Image
+          src={imageUrl}
+          alt={alt}
+          fill
+          sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover"
+          priority={priority}
+        />
+      </div>
+    );
+  }
   const IconCmp = (icon && ICONS[icon]) || GraduationCap;
   const gradient = GRADIENTS[hash(slug) % GRADIENTS.length];
   return (

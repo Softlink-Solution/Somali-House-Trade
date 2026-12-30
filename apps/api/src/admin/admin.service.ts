@@ -159,6 +159,7 @@ export class AdminService {
         status: true,
         approvalNote: true,
         priceCents: true,
+        imageUrl: true,
         curriculum: true,
         createdAt: true,
         teacher: { select: { name: true, email: true } },
@@ -206,6 +207,70 @@ export class AdminService {
       ip,
     });
     return { id: updated.id, slug: updated.slug, status: updated.status };
+  }
+
+  /** All categories incl. hidden ones — for the image manager. */
+  async listCategories() {
+    const cats = await this.prisma.category.findMany({
+      orderBy: { sortOrder: 'asc' },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        imageUrl: true,
+        _count: { select: { courses: true } },
+      },
+    });
+    return cats.map(({ _count, ...c }) => ({ ...c, courseCount: _count.courses }));
+  }
+
+  /** Covers must be self-hosted paths — keeps licensing under our control. */
+  private assertImageUrl(imageUrl: string | null) {
+    if (imageUrl !== null && !/^\/(img|brand|uploads)\/[\w./-]+$/.test(imageUrl)) {
+      throw new BadRequestException('imageUrl must be a self-hosted path like /img/course/x.webp');
+    }
+  }
+
+  /** Replace a course cover image. imageUrl must be a self-hosted path. */
+  async setCourseImage(id: string, imageUrl: string | null, actor: AuthUser, ip?: string) {
+    this.assertImageUrl(imageUrl);
+    const course = await this.prisma.course.findUnique({ where: { id } });
+    if (!course) throw new BadRequestException('Course not found');
+    const updated = await this.prisma.course.update({
+      where: { id },
+      data: { imageUrl },
+      select: { id: true, slug: true, imageUrl: true },
+    });
+    await this.audit.log({
+      actorId: actor.id,
+      action: 'admin.course.image',
+      entity: 'course',
+      entityId: id,
+      metadata: { slug: course.slug, imageUrl: imageUrl ?? undefined },
+      ip,
+    });
+    return updated;
+  }
+
+  /** Replace a category image. imageUrl must be a self-hosted path. */
+  async setCategoryImage(id: string, imageUrl: string | null, actor: AuthUser, ip?: string) {
+    this.assertImageUrl(imageUrl);
+    const category = await this.prisma.category.findUnique({ where: { id } });
+    if (!category) throw new BadRequestException('Category not found');
+    const updated = await this.prisma.category.update({
+      where: { id },
+      data: { imageUrl },
+      select: { id: true, slug: true, imageUrl: true },
+    });
+    await this.audit.log({
+      actorId: actor.id,
+      action: 'admin.category.image',
+      entity: 'category',
+      entityId: id,
+      metadata: { slug: category.slug, imageUrl: imageUrl ?? undefined },
+      ip,
+    });
+    return updated;
   }
 
   /** Staff-only user management helpers used by later phases. */

@@ -52,14 +52,14 @@ const LEGACY_TEACHER_EMAILS = [
 const TEACHER_EMAIL = 'moalimuu@somali-th.com';
 
 const CATEGORIES = [
-  { slug: 'forex-basics', name: 'Forex Basics', icon: 'chart-line', sortOrder: 1, description: 'Forex markets from zero — currency pairs, leverage, orders and your first trades.' },
-  { slug: 'smart-money-ict', name: 'Smart Money and ICT', icon: 'brain', sortOrder: 2, description: 'Smart money concepts, liquidity, order flow and institutional-style market analysis.' },
-  { slug: 'supply-demand', name: 'Supply and Demand', icon: 'trend-up', sortOrder: 3, description: 'Supply and demand zones — how institutions leave footprints you can trade.' },
-  { slug: 'fundamental-analysis', name: 'Fundamental Analysis', icon: 'chart-bar', sortOrder: 4, description: 'Economic news, central banks and the data that moves currency markets.' },
-  { slug: 'risk-management-psychology', name: 'Risk Management and Psychology', icon: 'shield', sortOrder: 5, description: 'Position sizing, trading plans, psychology and surviving losing streaks.' },
-  { slug: 'trading-plans-systems', name: 'Trading Plans and Systems', icon: 'clipboard', sortOrder: 6, description: 'Complete trading systems — rules, routines and step-by-step strategies.' },
-  { slug: 'prop-firms', name: 'Prop Firms', icon: 'bank', sortOrder: 7, description: 'Prop firm challenges, rules and how to pass evaluations.' },
-  { slug: 'brokers-platforms', name: 'Brokers and Platforms', icon: 'monitor', sortOrder: 8, description: 'Choosing brokers and platforms — MT4/MT5, cTrader and what to look for.' },
+  { slug: 'forex-basics', name: 'Forex Basics', icon: 'chart-line', sortOrder: 1, description: 'Forex markets from zero — currency pairs, leverage, orders and your first trades.', imageUrl: '/img/cat/forex-basics.webp' },
+  { slug: 'smart-money-ict', name: 'Smart Money and ICT', icon: 'brain', sortOrder: 2, description: 'Smart money concepts, liquidity, order flow and institutional-style market analysis.', imageUrl: '/img/cat/smart-money-ict.webp' },
+  { slug: 'supply-demand', name: 'Supply and Demand', icon: 'trend-up', sortOrder: 3, description: 'Supply and demand zones — how institutions leave footprints you can trade.', imageUrl: '/img/cat/supply-demand.webp' },
+  { slug: 'fundamental-analysis', name: 'Fundamental Analysis', icon: 'chart-bar', sortOrder: 4, description: 'Economic news, central banks and the data that moves currency markets.', imageUrl: '/img/cat/fundamental-analysis.webp' },
+  { slug: 'risk-management-psychology', name: 'Risk Management and Psychology', icon: 'shield', sortOrder: 5, description: 'Position sizing, trading plans, psychology and surviving losing streaks.', imageUrl: '/img/cat/risk-management-psychology.webp' },
+  { slug: 'trading-plans-systems', name: 'Trading Plans and Systems', icon: 'clipboard', sortOrder: 6, description: 'Complete trading systems — rules, routines and step-by-step strategies.', imageUrl: '/img/cat/trading-plans-systems.webp' },
+  { slug: 'prop-firms', name: 'Prop Firms', icon: 'bank', sortOrder: 7, description: 'Prop firm challenges, rules and how to pass evaluations.', imageUrl: '/img/cat/prop-firms.webp' },
+  { slug: 'brokers-platforms', name: 'Brokers and Platforms', icon: 'monitor', sortOrder: 8, description: 'Choosing brokers and platforms — MT4/MT5, cTrader and what to look for.', imageUrl: '/img/cat/brokers-platforms.webp' },
 ];
 
 // Maps each Moalimuu course slug to a platform category + display metadata.
@@ -202,7 +202,7 @@ async function main() {
   for (const c of CATEGORIES) {
     const row = await prisma.category.upsert({
       where: { slug: c.slug },
-      update: { name: c.name, description: c.description, icon: c.icon, sortOrder: c.sortOrder },
+      update: { name: c.name, description: c.description, icon: c.icon, imageUrl: c.imageUrl, sortOrder: c.sortOrder },
       create: c,
     });
     catMap.set(c.slug, row.id);
@@ -258,6 +258,7 @@ async function main() {
       isSample: false, // real Moalimuu course content
       categoryId: catMap.get(meta.category)!,
       teacherId: teacherUser.id,
+      imageUrl: `/img/course/${course.slug}.webp`,
       approvalNote: 'Owner approval — real Moalimuu catalogue (docs/content/moalimuu-inventory.md)',
     };
     await prisma.course.upsert({

@@ -55,6 +55,12 @@ class ReviewCourseDto {
   note?: string;
 }
 
+class ImageUrlDto {
+  // Self-hosted path only (e.g. /img/course/x.webp) or null to clear.
+  @IsOptional() @IsString() @MaxLength(500)
+  imageUrl?: string | null;
+}
+
 /** Admin area — ADMIN and SUPER_ADMIN only (RolesGuard bypass for SUPER_ADMIN). */
 @ApiTags('admin')
 @Controller('admin')
@@ -105,6 +111,11 @@ export class AdminController {
     return this.admin.listCourses(status);
   }
 
+  @Get('categories')
+  categories() {
+    return this.admin.listCategories();
+  }
+
   @Post('courses/:id/review')
   reviewCourse(
     @Param('id') id: string,
@@ -113,6 +124,26 @@ export class AdminController {
     @Req() req: Request,
   ) {
     return this.admin.reviewCourse(id, dto.action, dto.note, actor, clientIp(req));
+  }
+
+  @Patch('courses/:id/image')
+  setCourseImage(
+    @Param('id') id: string,
+    @Body() dto: ImageUrlDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.admin.setCourseImage(id, dto.imageUrl ?? null, actor, clientIp(req));
+  }
+
+  @Patch('categories/:id/image')
+  setCategoryImage(
+    @Param('id') id: string,
+    @Body() dto: ImageUrlDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.admin.setCategoryImage(id, dto.imageUrl ?? null, actor, clientIp(req));
   }
 
   @Patch('users/:id/role')
