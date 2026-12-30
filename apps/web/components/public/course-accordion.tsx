@@ -5,6 +5,7 @@ import { CaretDown, CheckCircle, FileText, Play } from '@phosphor-icons/react';
 import { t, tc, type Locale } from '@sth/shared';
 import type { CurriculumModule } from '@/lib/catalog-api';
 import { youtubeId } from './lesson-play';
+import { LessonPreviewButton } from './lesson-preview-button';
 
 function fmtDur(sec?: number | null, min?: number) {
   if (sec) {
@@ -95,9 +96,7 @@ export function CourseAccordion({
                         )}
                         <span className="min-w-0 flex-1 truncate text-sm text-ink">{l.title}</span>
                         {l.preview && (
-                          <span className="shrink-0 rounded-full bg-tint-green px-2 py-0.5 text-[10px] font-bold uppercase text-green-text">
-                            {t(locale, 'pub.preview')}
-                          </span>
+                          <LessonPreviewButton lesson={l} locale={locale} />
                         )}
                         <span className="shrink-0 text-xs text-muted">{fmtDur(l.durationSec, l.durationMin)}</span>
                       </li>

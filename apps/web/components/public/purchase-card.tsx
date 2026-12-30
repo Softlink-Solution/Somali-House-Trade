@@ -28,7 +28,12 @@ export function PurchaseCard({
 }) {
   const [copied, setCopied] = useState(false);
   const playable = lessons.filter((l) => l.videoUrl && youtubeId(l.videoUrl));
-  const first = playable[0];
+  // Free courses can preview every playable lesson; paid courses only the
+  // lessons explicitly flagged as previews.
+  const previewLessons = priceCents === 0
+    ? playable
+    : lessons.filter((l) => l.preview && l.videoUrl && youtubeId(l.videoUrl));
+  const first = previewLessons[0];
 
   const share = async () => {
     try {
@@ -52,12 +57,12 @@ export function PurchaseCard({
               <p className="line-clamp-2 max-w-[90%] text-sm font-semibold text-white/90">{first.title}</p>
             </div>
             <div className="absolute inset-x-0 bottom-0 p-3">
-              <PreviewModal lessons={lessons} locale={locale} triggerLabel={t(locale, 'pub.preview_this')} />
+              <PreviewModal lessons={previewLessons} locale={locale} triggerLabel={t(locale, 'pub.preview_this')} />
             </div>
           </>
         ) : (
           <div className="flex h-full items-center justify-center p-4">
-            <PreviewModal lessons={lessons} locale={locale} />
+            <PreviewModal lessons={previewLessons} locale={locale} />
           </div>
         )}
       </div>
