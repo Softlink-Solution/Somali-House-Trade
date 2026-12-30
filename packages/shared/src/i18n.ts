@@ -71,6 +71,7 @@ const en: Dict = {
   'auth.reset_done': 'Password updated — you can sign in now.',
   'auth.reset_invalid': 'This reset link is invalid or has expired.',
   'auth.verify_email': 'Verifying your email…',
+  'auth.verify_title': 'Verify your email',
   'auth.verified': 'Email verified — you can sign in now.',
   'auth.verify_invalid': 'This verification link is invalid or has expired.',
   'auth.invite_title': 'Accept your invitation',
@@ -91,8 +92,10 @@ const en: Dict = {
   'auth.back_dashboard': 'Back to dashboard',
   'auth.or_divider': 'or continue with',
   'auth.benefit1': 'Learn forex trading from real practitioners',
-  'auth.benefit2': 'Pay easily with Zaad, eDahab, M-Pesa or Binance',
-  'auth.benefit3': 'Track your progress and earn certificates',
+  'auth.benefit2': 'Study structured lessons at your own pace',
+  'auth.benefit3': 'Get help from teachers and the community',
+  'auth.brand_heading': 'Learn trading with real Somali practitioners',
+  'auth.back_site': 'Back to website',
   'auth.password_confirm': 'Confirm password',
 
   // App shell (UI spec)
@@ -583,6 +586,7 @@ const so: Dict = {
   'auth.reset_done': 'Erayga sirta ah waa la bedelay — weli waad soo gali kartaa.',
   'auth.reset_invalid': 'Link-gii bedelka waa khaldan ama way dhamaatay.',
   'auth.verify_email': 'Waa la xaqiijinayaa email-kaaga…',
+  'auth.verify_title': 'Xaqiiji email-kaaga',
   'auth.verified': 'Email-ka waa la xaqiijiyay — weli waad soo gali kartaa.',
   'auth.verify_invalid': 'Link-gii xaqiijinta waa khaldan ama way dhamaatay.',
   'auth.invite_title': 'Qaado casuumaaddaada',
@@ -603,8 +607,10 @@ const so: Dict = {
   'auth.back_dashboard': 'Ku noqo dashboard-ka',
   'auth.or_divider': 'ama ku sii wad',
   'auth.benefit1': 'Baro forex trading oo ka timid khabiirada dhab ah',
-  'auth.benefit2': 'Isticmaal Zaad, eDahab, M-Pesa ama Binance si aad u bixin karto',
-  'auth.benefit3': 'La soco horumarkaaga oo helo shahaadooyin',
+  'auth.benefit2': 'Baro lessonade habaysan xilliga aad jeceshay',
+  'auth.benefit3': 'Hel caawimaad macallimiin iyo bulshada',
+  'auth.brand_heading': 'Baro ganacsiga khabiirada dhabta ah ee Soomaali ah',
+  'auth.back_site': 'Ku noqo website-ka',
   'auth.password_confirm': 'Xaqiiji erayga sirta ah',
 
   // App shell (UI spec)

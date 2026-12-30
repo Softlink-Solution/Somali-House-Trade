@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { api, ApiError, API_BASE } from '@/lib/api';
 import { tr, readLocale, type Locale } from '@/lib/i18n';
 import { AuthShell, AUTH_BUTTON, AUTH_INPUT, AUTH_LABEL, AUTH_LINK, AUTH_SOCIAL } from '@/components/auth-shell';
+import { OtpInput } from '@/components/ui/otp-input';
 
 type Providers = { google: boolean; discord: boolean };
 
@@ -71,7 +72,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell locale={locale} onLocale={switchLocale}>
-      <h1 className="font-heading text-2xl font-bold text-ink">{tr('auth.signin', locale)}</h1>
+      <h1 className="font-heading text-[26px] font-bold tracking-tight text-ink">{tr('auth.signin', locale)}</h1>
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         {!twoFactorToken && (
@@ -102,23 +103,19 @@ export default function LoginPage() {
         {twoFactorToken && (
           <>
             <p className="text-sm text-muted">{tr('auth.twofactor_hint', locale)}</p>
-            <label className={AUTH_LABEL}>
-              {tr('auth.twofactor', locale)}
-              <input
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                className={AUTH_INPUT}
-              />
-            </label>
+            <p className={AUTH_LABEL}>{tr('auth.twofactor', locale)}</p>
+            <OtpInput
+              length={6}
+              value={code}
+              onChange={setCode}
+              aria-label={tr('auth.twofactor', locale)}
+            />
           </>
         )}
 
         {error && <p className="text-sm text-red-text">{error}</p>}
 
-        <button type="submit" disabled={busy} className={AUTH_BUTTON}>
+        <button type="submit" disabled={busy || (!!twoFactorToken && code.length < 6)} className={AUTH_BUTTON}>
           {busy ? '…' : twoFactorToken ? tr('auth.verify', locale) : tr('auth.submit.signin', locale)}
         </button>
       </form>

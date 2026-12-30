@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { tr, readLocale, setLocale, type Locale } from '@/lib/i18n';
-import { AuthShell, AUTH_BUTTON, AUTH_INPUT, AUTH_LABEL, AUTH_LINK } from '@/components/auth-shell';
+import { AuthShell, AUTH_BUTTON, AUTH_LABEL, AUTH_LINK } from '@/components/auth-shell';
+import { OtpInput } from '@/components/ui/otp-input';
 
 interface Me {
   user: {
@@ -104,7 +105,7 @@ export default function SecurityPage() {
       <Link href="/dashboard" className={`mb-4 inline-block text-sm ${AUTH_LINK}`}>
         {tr('auth.back_dashboard', locale)}
       </Link>
-      <h1 className="font-heading text-2xl font-bold text-ink">
+      <h1 className="font-heading text-[26px] font-bold tracking-tight text-ink">
         {tr('auth.security_2fa', locale)}
       </h1>
       <p className="mt-3">
@@ -147,18 +148,15 @@ export default function SecurityPage() {
           <img src={setup.qrDataUrl} alt={tr('auth.qr_alt', locale)} className="h-44 w-44 rounded-lg border" />
           <p className="text-xs text-muted">{tr('auth.manual_key', locale)}</p>
           <code className="block rounded bg-shell px-3 py-2 font-mono text-sm text-ink">{setup.secret}</code>
-          <label className={AUTH_LABEL}>
-            {tr('auth.twofactor', locale)}
-            <input
-              inputMode="numeric"
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              className={AUTH_INPUT}
-            />
-          </label>
+          <p className={AUTH_LABEL}>{tr('auth.twofactor', locale)}</p>
+          <OtpInput
+            length={6}
+            value={code}
+            onChange={setCode}
+            aria-label={tr('auth.twofactor', locale)}
+          />
           {error && <p className="text-sm text-red-text">{error}</p>}
-          <button type="submit" disabled={busy} className={AUTH_BUTTON}>
+          <button type="submit" disabled={busy || code.length < 6} className={AUTH_BUTTON}>
             {tr('auth.enable_2fa', locale)}
           </button>
         </form>
@@ -166,20 +164,17 @@ export default function SecurityPage() {
 
       {me.twoFactorEnabled && !setup && (
         <form onSubmit={disable} className="mt-6 space-y-4 border-t border-border pt-6">
-          <label className={AUTH_LABEL}>
-            {tr('auth.twofactor', locale)}
-            <input
-              inputMode="numeric"
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              className={AUTH_INPUT}
-            />
-          </label>
+          <p className={AUTH_LABEL}>{tr('auth.twofactor', locale)}</p>
+          <OtpInput
+            length={6}
+            value={code}
+            onChange={setCode}
+            aria-label={tr('auth.twofactor', locale)}
+          />
           {error && <p className="text-sm text-red-text">{error}</p>}
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || code.length < 6}
             className="flex h-11 w-full items-center justify-center rounded-lg border border-red/30 px-4 text-[15px] font-semibold text-red-text transition hover:bg-red/5 disabled:opacity-50"
           >
             {tr('auth.disable_2fa', locale)}

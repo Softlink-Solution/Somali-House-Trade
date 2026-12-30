@@ -57,7 +57,7 @@ const SIZES = ONLY ? ALL_SIZES.filter((s) => ONLY.includes(s.name)) : ALL_SIZES;
       .waitForSelector('h1, .recharts-surface', { timeout: 60000 })
       .catch(() => console.log(`[${size.name}] WARN: chart/main selector timeout`));
     await new Promise((r) => setTimeout(r, 2500));
-    const file = path.join(OUT, `${TARGET.replace(/\//g, '_') || 'root'}-${size.name}.png`);
+    const file = path.join(OUT, `${TARGET.replace(/[^a-zA-Z0-9]+/g, '_') || 'root'}-${size.name}.png`);
     await page.screenshot({ path: file, fullPage: true });
     console.log(`[${size.name}] saved ${file}`);
     await page.close();

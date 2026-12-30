@@ -53,7 +53,7 @@ export default function RegisterPage() {
 
   return (
     <AuthShell locale={locale} onLocale={switchLocale}>
-      <h1 className="font-heading text-2xl font-bold text-ink">{tr('auth.signup', locale)}</h1>
+      <h1 className="font-heading text-[26px] font-bold tracking-tight text-ink">{tr('auth.signup', locale)}</h1>
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <label className={AUTH_LABEL}>

@@ -29,7 +29,7 @@ function ForgotForm() {
 
   return (
     <AuthShell locale={locale} onLocale={setLocale}>
-      <h1 className="font-heading text-2xl font-bold text-ink">
+      <h1 className="font-heading text-[26px] font-bold tracking-tight text-ink">
         {tr('auth.forgot', locale)}
       </h1>
       {sent ? (
