@@ -32,6 +32,27 @@
   --color-background: var(--color-canvas);
   --color-foreground: var(--color-ink);
 
+  /* shadcn semantic tokens mapped onto the brand palette */
+  --color-primary: var(--color-blue);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-shell);
+  --color-secondary-foreground: var(--color-ink);
+  --color-accent: var(--color-tint-blue);
+  --color-accent-foreground: var(--color-navy);
+  --color-destructive: var(--color-red);
+  --color-destructive-foreground: #ffffff;
+  --color-muted-foreground: #667085;
+  --color-card-foreground: var(--color-ink);
+  --color-popover: #ffffff;
+  --color-popover-foreground: var(--color-ink);
+  --color-input: var(--color-border);
+  --color-ring: var(--color-blue);
+
+  /* Radius scale: cards 20px, inputs 12px, controls pill */
+  --radius-card: 20px;
+  --radius-input: 12px;
+  --radius-pill: 9999px;
+
   --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
