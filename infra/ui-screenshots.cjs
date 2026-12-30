@@ -13,12 +13,14 @@ const EMAIL = process.argv[3] || 'nazirfxone@gmail.com';
 const PASSWORD = process.argv[4] || 'Hacksom-1212';
 const OUT = path.join(__dirname, '..', 'ui-shots');
 
-const SIZES = [
+const ALL_SIZES = [
   { name: '1920', width: 1920, height: 1080 },
   { name: '1440', width: 1440, height: 900 },
   { name: '768', width: 768, height: 1024 },
   { name: '390', width: 390, height: 844 },
 ];
+const ONLY = process.env.SHOT_SIZES ? process.env.SHOT_SIZES.split(',') : null;
+const SIZES = ONLY ? ALL_SIZES.filter((s) => ONLY.includes(s.name)) : ALL_SIZES;
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

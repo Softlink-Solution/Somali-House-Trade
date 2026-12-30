@@ -13,6 +13,7 @@ import { EmailModule } from './email/email.module';
 import { AuthModule } from './auth/auth.module';
 import { AdminModule } from './admin/admin.module';
 import { AreasModule } from './areas/areas.module';
+import { CatalogModule } from './catalog/catalog.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 
 @Module({
@@ -30,6 +31,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     AuthModule,
     AdminModule,
     AreasModule,
+    CatalogModule,
     WebhooksModule,
     HealthModule,
     RealtimeModule,

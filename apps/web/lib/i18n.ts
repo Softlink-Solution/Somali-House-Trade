@@ -1,6 +1,6 @@
-import { t, resolveLocale, LOCALES, type Locale } from '@sth/shared';
+import { t, ti, resolveLocale, LOCALES, type Locale } from '@sth/shared';
 
-export { t, LOCALES };
+export { t, ti, LOCALES };
 export type { Locale };
 
 const COOKIE = 'sth_locale';

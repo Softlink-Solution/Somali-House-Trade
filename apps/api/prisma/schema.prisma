@@ -27,6 +27,19 @@ enum TokenType {
   PASSWORD_RESET
 }
 
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum CourseStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+}
+
 model User {
   id               String         @id @default(cuid())
   email            String         @unique
@@ -47,6 +60,7 @@ model User {
   teacherProfile TeacherProfile?
   sentInvites    Invitation[]   @relation("InvitedBy")
   auditLogs      AuditLog[]     @relation("Actor")
+  courses        Course[]       @relation("CourseTeacher")
 }
 
 model OAuthAccount {
@@ -109,9 +123,53 @@ model TeacherProfile {
   userId    String         @unique
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   bio       String?
+  headline  String?
+  avatarUrl String?
   status    TeacherStatus  @default(ACTIVE)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
+}
+
+// ── Catalogue (docs/PLAN.md section 5) ────────────────────────────────
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  icon        String? // lucide icon name used on the public site
+  sortOrder   Int      @default(0)
+  courses     Course[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Course {
+  id           String       @id @default(cuid())
+  slug         String       @unique
+  title        String
+  summary      String // one-line card description
+  description  String // long-form detail page body
+  priceCents   Int // USD cents; 0 = free
+  level        CourseLevel  @default(BEGINNER)
+  language     String       @default("so") // "so" | "en"
+  status       CourseStatus @default(DRAFT)
+  outcomes     String[] // bullet list shown on the detail page
+  // [{ title, lessons: [{ title, durationMin, preview }] }] — full module
+  // tables arrive with the learning phase (PLAN.md section 3).
+  curriculum   Json?
+  studentsCount Int         @default(0) // denormalised for sorting/stats
+  ratingAvg    Float? // reviews land in a later phase
+  categoryId   String
+  category     Category     @relation(fields: [categoryId], references: [id])
+  teacherId    String // User.id of the owning teacher
+  teacher      User         @relation("CourseTeacher", fields: [teacherId], references: [id])
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  publishedAt  DateTime?
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([teacherId])
 }
 
 model AuditLog {
