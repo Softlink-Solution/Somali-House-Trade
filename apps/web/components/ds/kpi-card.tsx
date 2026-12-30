@@ -32,8 +32,18 @@ const TONES = {
   red: 'bg-red/10 text-red',
 };
 
+const SPARK_COLORS = {
+  blue: '#0178D7',
+  green: '#12B76A',
+  gold: '#DC8E06',
+  navy: '#001C53',
+  red: '#F04438',
+};
+
 export function KpiCard({ label, value, delta, deltaLabel, icon: IconCmp, data, tone = 'blue', className }: KpiCardProps) {
   const up = (delta ?? 0) >= 0;
+  const gid = `spark-${tone}-${label.replace(/[^a-z0-9]+/gi, '-')}`;
+  const color = SPARK_COLORS[tone];
   return (
     <div className={cn('group relative overflow-hidden rounded-(--radius-card) border border-border bg-card p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-menu', className)}>
       <div className="flex items-start justify-between gap-3">
@@ -54,13 +64,13 @@ export function KpiCard({ label, value, delta, deltaLabel, icon: IconCmp, data, 
         ) : <span />}
         <svg viewBox="0 0 120 36" className="h-9 w-28 overflow-visible" preserveAspectRatio="none" aria-hidden>
           <defs>
-            <linearGradient id={`spark-${label}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={tone === 'green' ? '#12B76A' : tone === 'gold' ? '#DC8E06' : tone === 'navy' ? '#001C53' : '#0178D7'} stopOpacity="0.25" />
-              <stop offset="100%" stopColor={tone === 'green' ? '#12B76A' : tone === 'gold' ? '#DC8E06' : tone === 'navy' ? '#001C53' : '#0178D7'} stopOpacity="0" />
+            <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity="0.25" />
+              <stop offset="100%" stopColor={color} stopOpacity="0" />
             </linearGradient>
           </defs>
-          <polygon points={`0,36 ${sparkPoints(data)} 120,36`} fill={`url(#spark-${label})`} />
-          <polyline points={sparkPoints(data)} fill="none" stroke={tone === 'green' ? '#12B76A' : tone === 'gold' ? '#DC8E06' : tone === 'navy' ? '#001C53' : '#0178D7'} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          <polygon points={`0,36 ${sparkPoints(data)} 120,36`} fill={`url(#${gid})`} />
+          <polyline points={sparkPoints(data)} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
       </div>
     </div>

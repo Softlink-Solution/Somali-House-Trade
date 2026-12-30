@@ -42,7 +42,7 @@ function FileUpload({ accept, multiple, maxSizeMB = 500, value = [], onChange, d
         onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}
         className={cn(
           'flex w-full flex-col items-center justify-center gap-2 rounded-(--radius-card) border-2 border-dashed px-6 py-10 text-center transition-all',
-          dragging ? 'border-blue bg-tint-blue' : 'border-border bg-card hover:border-blue/50 hover:bg-shell/50',
+          dragging ? 'border-blue bg-tint-blue' : 'border-input bg-card hover:border-blue/50 hover:bg-shell/50',
           disabled && 'pointer-events-none opacity-50',
         )}
       >

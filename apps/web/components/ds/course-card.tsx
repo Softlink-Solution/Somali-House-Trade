@@ -1,6 +1,6 @@
 'use client';
 
-import { PlayCircle, Student, Clock, BookOpen, Star } from '@phosphor-icons/react';
+import { PlayCircle, Student, Clock, BookOpen } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
@@ -31,8 +31,9 @@ export function CourseCardShowcase({ title, subtitle, teacher, teacherInitials, 
       <div className={cn('relative flex h-44 items-end overflow-hidden bg-gradient-to-br p-4', COVERS[cover % COVERS.length])}>
         {/* decorative mesh */}
         <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(70% 90% at 80% 10%, rgba(255,255,255,0.28), transparent 55%), radial-gradient(50% 70% at 10% 90%, rgba(220,142,6,0.35), transparent 60%)' }} />
-        {/* trade glyph watermark */}
-        <span className="pointer-events-none absolute -right-3 -top-4 font-heading text-[110px] font-black leading-none text-white/10 select-none">ص</span>
+        {/* emblem watermark */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/emblem.png" alt="" aria-hidden className="pointer-events-none absolute -right-4 -top-5 h-28 w-28 object-contain opacity-[0.14] select-none" />
         <div className="relative flex w-full items-center justify-between">
           <Badge variant="gold" className="backdrop-blur">{level}</Badge>
           <span className="flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
@@ -54,7 +55,6 @@ export function CourseCardShowcase({ title, subtitle, teacher, teacherInitials, 
               <span className="inline-flex items-center gap-1"><Student className="h-3.5 w-3.5" /> Trade School</span>
             </p>
           </div>
-          <span className="flex items-center gap-1 text-sm font-bold text-gold-text"><Star className="h-4 w-4" weight="fill" /> 4.9</span>
         </div>
         <div className="mt-4 flex items-center justify-between">
           <span className="num font-heading text-xl font-bold text-ink">{price}</span>

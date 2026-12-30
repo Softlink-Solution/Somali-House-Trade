@@ -39,7 +39,8 @@ Log "=== dev-stack-prod starting (pid $PID, user $env:USERNAME, skipBuild=$SkipB
 $stopped = New-Object System.Collections.Generic.List[string]
 $procs = Get-CimInstance Win32_Process | Where-Object {
     $_.CommandLine -and
-    $_.CommandLine.Contains($ProjectName) -and
+    ($_.CommandLine.Contains($ProjectName) -or
+     $_.CommandLine -match 'dist[\\/]main\.js|dist[\\/]worker\.js|next\s+start|pnpm.*(exec|filter).*next') -and
     $_.Name -match '^(node|pnpm|tsx|turbo|cmd|conhost|esbuild|next)\w*\.exe$' -and
     $_.ProcessId -ne $PID
 }
@@ -59,7 +60,11 @@ foreach ($port in 3000, 3001, 3100) {
     $listeners = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
     foreach ($c in $listeners) {
         $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$($c.OwningProcess)" -ErrorAction SilentlyContinue
-        if ($owner -and $owner.CommandLine -and $owner.CommandLine.Contains($ProjectName)) {
+        $isProject = $owner -and $owner.CommandLine -and (
+            $owner.CommandLine.Contains($ProjectName) -or
+            $owner.CommandLine -match 'dist[\\/]main\.js|dist[\\/]worker\.js|next\s+start|pnpm.*(exec|filter).*next'
+        )
+        if ($isProject) {
             try {
                 Stop-Process -Id $owner.ProcessId -Force -ErrorAction Stop
                 Log "stopped pid $($owner.ProcessId) ($($owner.Name)) holding port $port"

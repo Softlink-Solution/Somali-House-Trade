@@ -66,7 +66,7 @@ function OtpInput({ length = 6, value, onChange, disabled, ...props }: OtpInputP
           onFocus={(e) => e.target.select()}
           className={cn(
             'h-14 w-11 rounded-(--radius-input) border bg-card text-center font-heading text-xl font-bold text-ink caret-blue transition-all focus-visible:border-blue focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue/15 sm:h-14 sm:w-12',
-            ch ? 'border-blue/50' : 'border-border',
+            ch ? 'border-blue/50' : 'border-input',
           )}
         />
       ))}

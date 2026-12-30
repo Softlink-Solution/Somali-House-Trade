@@ -27,8 +27,9 @@ export function SidebarDemo({ collapsed = false }: { collapsed?: boolean }) {
     <aside className={cn('flex h-full flex-col border-r border-border bg-card', collapsed ? 'w-[72px]' : 'w-[248px]')}>
       {/* logo */}
       <div className={cn('flex h-16 items-center gap-3 border-b border-border px-4', collapsed && 'justify-center px-0')}>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
-          <span className="font-heading text-sm font-black">ص</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-navy">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/emblem.png" alt="" className="h-7 w-7 object-contain" />
         </span>
         {!collapsed && (
           <div className="min-w-0">

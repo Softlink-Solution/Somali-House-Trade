@@ -571,7 +571,8 @@ export default function DesignSystemPage() {
           <div className="overflow-hidden rounded-(--radius-card) border border-border bg-card shadow-menu">
             {/* mini topbar */}
             <div className="flex h-14 items-center gap-3 border-b border-border px-4">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy text-white"><span className="font-heading text-xs font-black">ص</span></span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/emblem.png" alt="" className="h-8 w-8 rounded-lg object-contain" />
               <span className="text-sm font-bold text-ink">Overview</span>
               <Badge variant="gold" className="ml-1">Sample data</Badge>
               <div className="flex-1" />

@@ -1,11 +1,12 @@
 import {
-  Ship, ShoppingCart, Wallet, Truck, Megaphone, Rocket,
-  GraduationCap, type LucideIcon,
-} from 'lucide-react';
+  Sailboat, ShoppingCart, Wallet, Truck, Megaphone, Rocket,
+  GraduationCap,
+} from '@phosphor-icons/react/dist/ssr';
+import type { Icon } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 
-const ICONS: Record<string, LucideIcon> = {
-  ship: Ship,
+const ICONS: Record<string, Icon> = {
+  ship: Sailboat,
   'shopping-cart': ShoppingCart,
   wallet: Wallet,
   truck: Truck,
@@ -14,10 +15,10 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const GRADIENTS = [
-  'from-[#001C53] to-[#01337a]',
-  'from-[#0178D7] to-[#01579e]',
-  'from-[#0b3d91] to-[#0178D7]',
-  'from-[#012a5c] to-[#0a4d9e]',
+  'from-[#001C53] via-[#01337a] to-[#0178D7]',
+  'from-[#0178D7] via-[#01579e] to-[#001C53]',
+  'from-[#0b3d91] via-[#0178D7] to-[#DC8E06]',
+  'from-[#012a5c] via-[#0a4d9e] to-[#7cc4ff]',
 ];
 
 function hash(s: string): number {
@@ -26,7 +27,7 @@ function hash(s: string): number {
   return h;
 }
 
-/** Decorative course cover — gradient + category icon until real artwork lands. */
+/** Decorative course cover — branded gradient art until real artwork lands. */
 export function CourseCover({
   slug,
   icon,
@@ -38,18 +39,36 @@ export function CourseCover({
   className?: string;
   iconClassName?: string;
 }) {
-  const Icon = (icon && ICONS[icon]) || GraduationCap;
+  const IconCmp = (icon && ICONS[icon]) || GraduationCap;
   const gradient = GRADIENTS[hash(slug) % GRADIENTS.length];
   return (
     <div className={cn('relative flex items-center justify-center overflow-hidden bg-gradient-to-br', gradient, className)}>
+      {/* mesh washes */}
       <div
-        className="absolute inset-0 opacity-[0.12]"
+        className="absolute inset-0 opacity-60"
         style={{
-          backgroundImage:
-            'radial-gradient(circle at 20% 20%, #fff 0%, transparent 40%), radial-gradient(circle at 80% 80%, #DC8E06 0%, transparent 35%)',
+          background:
+            'radial-gradient(60% 80% at 85% 10%, rgba(255,255,255,0.22), transparent 55%), radial-gradient(50% 70% at 10% 90%, rgba(220,142,6,0.35), transparent 60%)',
         }}
       />
-      <Icon className={cn('h-12 w-12 text-white/80', iconClassName)} strokeWidth={1.5} />
+      {/* fine grid texture */}
+      <div
+        className="absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+      {/* emblem watermark */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/emblem.png"
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute -bottom-6 -right-4 h-32 w-32 object-contain opacity-[0.12] select-none"
+      />
+      <IconCmp className={cn('relative h-12 w-12 text-white/85', iconClassName)} weight="duotone" />
     </div>
   );
 }

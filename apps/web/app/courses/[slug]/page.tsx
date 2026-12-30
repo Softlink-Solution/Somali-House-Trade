@@ -1,15 +1,17 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  ArrowLeft, Award, BookOpen, CheckCircle2, Clock, PlayCircle,
-  ShoppingCart, Star, Users,
-} from 'lucide-react';
-import { t, ti, type Locale } from '@/lib/i18n';
+  ArrowLeft, SealCheck, BookOpen, CheckCircle, Clock, PlayCircle,
+  ShoppingCart, Users,
+} from '@phosphor-icons/react/dist/ssr';
+import { t, ti } from '@/lib/i18n';
 import { pageLocale, getCourse } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CatalogError } from '@/components/public/catalog-error';
 import { CourseCover } from '@/components/public/course-cover';
 import { formatPrice } from '@/lib/format-price';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -17,6 +19,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const course = await getCourse(slug);
   return { title: course?.title ?? 'Course' };
 }
+
+const LEVEL_TONE: Record<string, string> = {
+  BEGINNER: 'bg-tint-green text-green-text',
+  INTERMEDIATE: 'bg-tint-blue text-blue',
+  ADVANCED: 'bg-tint-gold text-gold-text',
+};
 
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -34,168 +42,197 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const modules = course.curriculum ?? [];
   const totalLessons = modules.reduce((s, m) => s + m.lessons.length, 0);
   const totalMinutes = modules.reduce((s, m) => s + m.lessons.reduce((a, l) => a + l.durationMin, 0), 0);
-  const previewCount = modules.reduce((s, m) => s + m.lessons.filter((l) => l.preview).length, 0);
+  const hours = Math.round((totalMinutes / 60) * 10) / 10;
+
+  const meta = [
+    { icon: BookOpen, text: ti(locale, 'pub.lessons', { n: String(totalLessons) }) },
+    { icon: Clock, text: `${hours}h` },
+    { icon: SealCheck, text: t(locale, `pub.level_${course.level}`) },
+    ...(!course.isSample ? [{ icon: Users, text: `${course.studentsCount.toLocaleString(locale === 'so' ? 'so-SO' : 'en-US')} ${t(locale, 'pub.students_label')}` }] : []),
+  ];
 
   return (
     <PublicShell locale={locale}>
-      <div className="mx-auto max-w-7xl px-4 py-8 min-[768px]:px-6">
-        <Link href="/courses" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
-          <ArrowLeft className="h-4 w-4" /> {t(locale, 'pub.back_to_courses')}
-        </Link>
+      {/* ============ IMMERSIVE HEADER ============ */}
+      <section className="relative overflow-hidden bg-navy text-white">
+        <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(50% 90% at 10% 0%, rgba(1,120,215,0.5), transparent 60%), radial-gradient(40% 80% at 90% 100%, rgba(220,142,6,0.3), transparent 60%)' }} />
+        <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-8 min-[768px]:px-6 min-[768px]:pt-10">
+          <Link href="/courses" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 transition-colors hover:text-white">
+            <ArrowLeft className="h-4 w-4" weight="bold" /> {t(locale, 'pub.back_to_courses')}
+          </Link>
 
-        <div className="mt-6 grid grid-cols-1 gap-8 min-[1024px]:grid-cols-[1fr_340px]">
+          <div className="mt-6 grid grid-cols-1 items-end gap-8 min-[1024px]:grid-cols-[1.4fr_1fr]">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="gold">{course.category.name}</Badge>
+                <Badge variant="outline" className="border-white/25 bg-white/10 text-white">{course.language.toUpperCase()}</Badge>
+                <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-bold', LEVEL_TONE[course.level])}>{t(locale, `pub.level_${course.level}`)}</span>
+                {course.isSample && <Badge variant="gold">{t(locale, 'pub.sample_badge')}</Badge>}
+              </div>
+              <h1 className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight min-[768px]:text-4xl min-[1024px]:text-[42px]">
+                {course.title}
+              </h1>
+              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/75 min-[768px]:text-base">{course.summary}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
+                {meta.map((m, i) => (
+                  <span key={i} className="flex items-center gap-1.5">
+                    <m.icon className="h-4 w-4 text-gold" weight="duotone" /> {m.text}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* cover card */}
+            <div className="overflow-hidden rounded-(--radius-card) border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.35)]">
+              <CourseCover slug={course.slug} icon={course.category.icon} className="aspect-[16/9]" iconClassName="h-14 w-14" />
+            </div>
+          </div>
+        </div>
+        <svg className="relative block w-full text-surface" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden>
+          <path d="M0,20 C240,40 480,0 720,20 C960,40 1200,0 1440,20 L1440,40 L0,40 Z" fill="currentColor" />
+        </svg>
+      </section>
+
+      {/* ============ BODY ============ */}
+      <div className="mx-auto max-w-7xl px-4 py-10 min-[768px]:px-6">
+        <div className="grid grid-cols-1 gap-10 min-[1024px]:grid-cols-[1fr_360px]">
           {/* Main column */}
           <div className="min-w-0">
-            <CourseCover slug={course.slug} icon={course.category.icon} className="aspect-[21/9] rounded-2xl" iconClassName="h-16 w-16" />
+            <Tabs defaultValue="overview">
+              <TabsList className="w-full justify-start overflow-x-auto">
+                <TabsTrigger value="overview">{t(locale, 'pub.tab_overview')}</TabsTrigger>
+                <TabsTrigger value="curriculum">{t(locale, 'pub.tab_curriculum')}</TabsTrigger>
+                <TabsTrigger value="teacher">{t(locale, 'pub.tab_teacher')}</TabsTrigger>
+              </TabsList>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-medium">
-              <span className="rounded-full bg-shell px-2.5 py-1 text-blue">{course.category.name}</span>
-              <span className="rounded-full bg-shell px-2.5 py-1 text-muted uppercase">{course.language.toUpperCase()}</span>
-              <span className="rounded-full bg-shell px-2.5 py-1 text-muted">
-                {t(locale, `pub.level_${course.level}`)}
-              </span>
-              {course.isSample && (
-                <span className="rounded-full bg-tint-gold px-2.5 py-1 font-semibold text-gold-text">
-                  {t(locale, 'pub.sample_badge')}
-                </span>
-              )}
-            </div>
+              {/* OVERVIEW */}
+              <TabsContent value="overview" className="mt-6 space-y-10">
+                <section>
+                  <h2 className="font-heading text-xl font-bold tracking-tight text-ink">{t(locale, 'pub.about_course')}</h2>
+                  <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-muted">{course.description}</p>
+                </section>
 
-            <h1 className="mt-3 font-heading text-2xl font-bold leading-tight text-ink min-[768px]:text-3xl">
-              {course.title}
-            </h1>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted">{course.summary}</p>
+                {course.outcomes.length > 0 && (
+                  <section>
+                    <h2 className="font-heading text-xl font-bold tracking-tight text-ink">{t(locale, 'pub.outcomes')}</h2>
+                    <ul className="mt-4 grid grid-cols-1 gap-3 min-[640px]:grid-cols-2">
+                      {course.outcomes.map((o, i) => (
+                        <li key={i} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 text-sm font-medium text-ink shadow-card">
+                          <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-green-text" weight="duotone" />
+                          {o}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </TabsContent>
 
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted">
-              {!course.isSample && (
-                <span className="flex items-center gap-1.5">
-                  <Users className="h-4 w-4 text-blue" />
-                  {course.studentsCount.toLocaleString(locale === 'so' ? 'so-SO' : 'en-US')} {t(locale, 'pub.students_label')}
-                </span>
-              )}
-              <span className="flex items-center gap-1.5">
-                <BookOpen className="h-4 w-4 text-blue" />
-                {ti(locale, 'pub.lessons', { n: String(totalLessons) })} · {ti(locale, 'pub.modules', { n: String(modules.length) })}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-blue" />
-                {Math.round(totalMinutes / 60 * 10) / 10}h
-              </span>
-            </div>
+              {/* CURRICULUM */}
+              <TabsContent value="curriculum" className="mt-6">
+                {modules.length === 0 ? (
+                  <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted">{t(locale, 'pub.no_results')}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {modules.map((m, mi) => (
+                      <details key={mi} className="group rounded-(--radius-card) border border-border bg-card open:shadow-card" open={mi === 0}>
+                        <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint-blue font-heading text-sm font-bold text-blue">{mi + 1}</span>
+                          <span className="text-sm font-bold text-ink">{m.title}</span>
+                          <span className="ml-auto text-xs font-medium text-muted">
+                            {ti(locale, 'pub.lessons', { n: String(m.lessons.length) })}
+                          </span>
+                          <span className="text-muted transition-transform group-open:rotate-180">▾</span>
+                        </summary>
+                        <ul className="border-t border-border">
+                          {m.lessons.map((l, li) => (
+                            <li key={li} className="flex items-center gap-3 border-b border-border/60 px-5 py-3 last:border-0">
+                              {l.preview ? (
+                                <PlayCircle className="h-5 w-5 shrink-0 text-green-text" weight="fill" />
+                              ) : (
+                                <Clock className="h-4 w-4 shrink-0 text-muted" weight="duotone" />
+                              )}
+                              <span className="min-w-0 flex-1 truncate text-sm text-ink">{l.title}</span>
+                              {l.preview && (
+                                <span className="rounded-full bg-tint-green px-2.5 py-0.5 text-[10px] font-bold uppercase text-green-text">
+                                  {t(locale, 'pub.preview')}
+                                </span>
+                              )}
+                              <span className="text-xs text-muted">{l.durationMin}{t(locale, 'pub.minutes')}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
 
-            {/* About */}
-            <section className="mt-10">
-              <h2 className="font-heading text-xl font-bold text-ink">{t(locale, 'pub.about_course')}</h2>
-              <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-muted">{course.description}</p>
-            </section>
-
-            {/* Outcomes */}
-            {course.outcomes.length > 0 && (
-              <section className="mt-10">
-                <h2 className="font-heading text-xl font-bold text-ink">{t(locale, 'pub.outcomes')}</h2>
-                <ul className="mt-4 grid grid-cols-1 gap-3 min-[640px]:grid-cols-2">
-                  {course.outcomes.map((o, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-sm text-ink">
-                      <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-green-text" />
-                      {o}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {/* Curriculum */}
-            {modules.length > 0 && (
-              <section className="mt-10">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="font-heading text-xl font-bold text-ink">{t(locale, 'pub.curriculum')}</h2>
-                  {previewCount > 0 && (
-                    <span className="text-xs font-medium text-muted">
-                      {previewCount} {t(locale, 'pub.preview').toLowerCase()}
+              {/* TEACHER */}
+              <TabsContent value="teacher" className="mt-6">
+                <div className="rounded-(--radius-card) border border-border bg-card p-6 shadow-card">
+                  <h2 className="font-heading text-lg font-bold text-ink">{t(locale, 'pub.about_teacher')}</h2>
+                  <div className="mt-5 flex items-start gap-4">
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy font-heading text-2xl font-bold text-white shadow-card">
+                      {course.teacher.name.charAt(0)}
                     </span>
-                  )}
+                    <div className="min-w-0">
+                      <Link href={`/teachers/${course.teacher.id}`} className="font-heading text-lg font-bold text-ink transition-colors hover:text-blue">
+                        {course.teacher.name}
+                      </Link>
+                      {course.teacher.headline && (
+                        <p className="mt-1 text-sm text-muted">{course.teacher.headline}</p>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-4 space-y-3">
-                  {modules.map((m, mi) => (
-                    <details key={mi} className="group rounded-xl border border-border bg-card open:shadow-card" open={mi === 0}>
-                      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5">
-                        <BookOpen className="h-4.5 w-4.5 shrink-0 text-blue" />
-                        <span className="text-sm font-semibold text-ink">
-                          {mi + 1}. {m.title}
-                        </span>
-                        <span className="ml-auto text-xs text-muted">
-                          {ti(locale, 'pub.lessons', { n: String(m.lessons.length) })}
-                        </span>
-                        <span className="text-muted transition-transform group-open:rotate-180">▾</span>
-                      </summary>
-                      <ul className="border-t border-border">
-                        {m.lessons.map((l, li) => (
-                          <li
-                            key={li}
-                            className="flex items-center gap-3 border-b border-border/60 px-4 py-2.5 last:border-0"
-                          >
-                            {l.preview ? (
-                              <PlayCircle className="h-4 w-4 shrink-0 text-green-text" />
-                            ) : (
-                              <Clock className="h-4 w-4 shrink-0 text-muted" />
-                            )}
-                            <span className="min-w-0 flex-1 truncate text-sm text-ink">{l.title}</span>
-                            {l.preview && (
-                              <span className="rounded-full bg-tint-green px-2 py-0.5 text-[10px] font-semibold uppercase text-green-text">
-                                {t(locale, 'pub.preview')}
-                              </span>
-                            )}
-                            <span className="text-xs text-muted">{l.durationMin}{t(locale, 'pub.minutes')}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Teacher */}
-            <section className="mt-10 rounded-xl border border-border bg-card p-5">
-              <h2 className="font-heading text-lg font-bold text-ink">{t(locale, 'pub.about_teacher')}</h2>
-              <div className="mt-4 flex items-start gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-navy font-heading text-xl font-bold text-white">
-                  {course.teacher.name.charAt(0)}
-                </span>
-                <div className="min-w-0">
-                  <Link href={`/teachers/${course.teacher.id}`} className="font-heading text-base font-semibold text-ink hover:text-blue">
-                    {course.teacher.name}
-                  </Link>
-                  {course.teacher.headline && (
-                    <p className="mt-0.5 text-sm text-muted">{course.teacher.headline}</p>
-                  )}
-                </div>
-              </div>
-            </section>
+              </TabsContent>
+            </Tabs>
           </div>
 
-          {/* Buy card */}
+          {/* ============ PURCHASE CARD ============ */}
           <aside className="min-[1024px]:sticky min-[1024px]:top-24 min-[1024px]:self-start">
-            <div className="rounded-xl border border-border bg-card p-5 shadow-card">
-              <p className="font-heading text-3xl font-bold text-navy">{formatPrice(course.priceCents, locale)}</p>
-              <Link
-                href="/register"
-                className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-blue px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue/90"
-              >
-                <ShoppingCart className="h-4 w-4" /> {t(locale, 'pub.buy_now')}
-              </Link>
-              <p className="mt-3 text-center text-xs leading-relaxed text-muted">{t(locale, 'pub.buy_note')}</p>
-              <ul className="mt-4 space-y-2 border-t border-border pt-4 text-sm text-muted">
-                <li className="flex items-center gap-2"><Award className="h-4 w-4 text-blue" /> {t(locale, 'pub.how_3_t')}</li>
-                <li className="flex items-center gap-2"><Clock className="h-4 w-4 text-blue" /> {Math.round(totalMinutes / 60 * 10) / 10}h</li>
-                {!course.isSample && (
-                  <li className="flex items-center gap-2"><Users className="h-4 w-4 text-blue" /> {course.studentsCount.toLocaleString(locale === 'so' ? 'so-SO' : 'en-US')} {t(locale, 'pub.students_label')}</li>
-                )}
-              </ul>
+            <div className="overflow-hidden rounded-(--radius-card) border border-border bg-card shadow-menu">
+              <div className="bg-navy p-5 text-white">
+                <p className="num mt-1 font-heading text-4xl font-extrabold tracking-tight">{formatPrice(course.priceCents, locale)}</p>
+              </div>
+              <div className="p-5">
+                <Link
+                  href="/register"
+                  className="flex h-12 items-center justify-center gap-2 rounded-(--radius-pill) bg-blue text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(1,120,215,0.4)] transition-all hover:bg-blue/90"
+                >
+                  <ShoppingCart className="h-5 w-5" weight="duotone" /> {t(locale, 'pub.buy_now')}
+                </Link>
+                <p className="mt-3 text-center text-xs leading-relaxed text-muted">{t(locale, 'pub.buy_note')}</p>
+                <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-ink">
+                  <li className="flex items-center gap-2.5"><SealCheck className="h-4.5 w-4.5 text-blue" weight="duotone" /> {t(locale, 'pub.how_3_t')}</li>
+                  <li className="flex items-center gap-2.5"><Clock className="h-4.5 w-4.5 text-blue" weight="duotone" /> {hours}h · {ti(locale, 'pub.modules', { n: String(modules.length) })}</li>
+                  {!course.isSample && (
+                    <li className="flex items-center gap-2.5"><Users className="h-4.5 w-4.5 text-blue" weight="duotone" /> {course.studentsCount.toLocaleString(locale === 'so' ? 'so-SO' : 'en-US')} {t(locale, 'pub.students_label')}</li>
+                  )}
+                </ul>
+              </div>
             </div>
           </aside>
         </div>
       </div>
+
+      {/* ============ MOBILE BOTTOM BAR ============ */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 py-3 shadow-menu backdrop-blur min-[1024px]:hidden" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+        <div className="flex items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="num font-heading text-xl font-extrabold text-ink">{formatPrice(course.priceCents, locale)}</p>
+            <p className="truncate text-[11px] text-muted">{course.title}</p>
+          </div>
+          <Link
+            href="/register"
+            className="flex h-11 shrink-0 items-center gap-2 rounded-(--radius-pill) bg-blue px-6 text-sm font-bold text-white shadow-[0_4px_14px_rgba(1,120,215,0.4)]"
+          >
+            <ShoppingCart className="h-4 w-4" weight="duotone" /> {t(locale, 'pub.buy_now')}
+          </Link>
+        </div>
+      </div>
+      {/* spacer so bottom bar doesn't cover footer */}
+      <div className="h-20 min-[1024px]:hidden" />
     </PublicShell>
   );
 }

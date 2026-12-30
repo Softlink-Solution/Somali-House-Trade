@@ -25,7 +25,7 @@ function DatePicker({ value, onChange, placeholder = 'Pick a date', disabled, cl
           variant="outline"
           disabled={disabled}
           className={cn(
-            'h-12 w-full justify-start gap-2.5 rounded-(--radius-input) border-border bg-card px-4 text-[15px] font-normal text-ink shadow-[inset_0_1px_2px_rgba(11,18,32,0.04)] hover:bg-shell',
+            'h-12 w-full justify-start gap-2.5 rounded-(--radius-input) border-input bg-card px-4 text-[15px] font-normal text-ink shadow-[inset_0_1px_2px_rgba(11,18,32,0.04)] hover:bg-shell',
             !value && 'text-muted-foreground/70',
             className,
           )}

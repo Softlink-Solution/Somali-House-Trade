@@ -113,6 +113,7 @@ const en: Dict = {
   'menu.collapse': 'Collapse sidebar',
   'menu.expand': 'Expand sidebar',
   'menu.open': 'Open menu',
+  'menu.close': 'Close menu',
   'sample.badge': 'Sample data',
 
   // Dashboard widgets
@@ -347,7 +348,12 @@ const en: Dict = {
   'pub.footer_refunds': 'Refund policy',
   'pub.footer_tagline': 'Practical trade skills from local experts — learn, earn and grow your business.',
   'pub.footer_rights': 'All rights reserved.',
-  'pub.footer_made': 'Made for Somali traders',
+  'pub.footer_made': 'Made for Somali traders',  
+  'pub.payments_title': 'Trusted payment methods',
+  'pub.tab_overview': 'Overview',
+  'pub.tab_curriculum': 'Curriculum',
+  'pub.tab_teacher': 'Teacher',
+  'pub.what_learn': 'What you will learn',
   'pub.hero_badge': 'Learn from people who trade for a living',
   'pub.hero_title': 'Trade skills that pay for themselves',
   'pub.hero_sub': 'Practical courses on importing, e-commerce, mobile money and business growth — taught by Somali traders, in Somali and English.',
@@ -567,6 +573,7 @@ const so: Dict = {
   'menu.collapse': 'Yaree sidebar-ka',
   'menu.expand': 'Weynsi sidebar-ka',
   'menu.open': 'Fur menu-ga',
+  'menu.close': 'Xir menu-ga',
   'sample.badge': 'Xog tijaabo',
 
   // Dashboard widgets
@@ -802,6 +809,11 @@ const so: Dict = {
   'pub.footer_tagline': 'Xirfado ganacsi oo habnololeed — baro oo kor u qaad ganacsigaaga.',
   'pub.footer_rights': 'Dhammaan xuquuqda way dhowran.',
   'pub.footer_made': 'La sameeyay ganacsatada vicuunka',
+  'pub.payments_title': 'Habka lacag-bixinta ee la aaminsanyahay',
+  'pub.tab_overview': 'Guudmarka',
+  'pub.tab_curriculum': 'Manhajadda',
+  'pub.tab_teacher': 'Macallin',
+  'pub.what_learn': 'Waxaad baran doontaa',
   'pub.hero_badge': 'Ka baro dadka ganacsadanoliga ah',
   'pub.hero_title': 'Xirfado ganacsi oo lacag-resta u ah',
   'pub.hero_sub': 'Kooxaha habnololeed ee soo dejinta iyo kor-u-qaadista ganacsiga — Somali ama Ingiriis.',
