@@ -1,5 +1,5 @@
 const puppeteer = require('puppeteer');
-const PAGES = ['/', '/courses/zaad-edahab-mobile-money-business', '/admin'];
+const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ['/', '/courses/zaad-edahab-mobile-money-business', '/admin'];
 const SIZES = [{ n: '1440', w: 1440, h: 900 }, { n: '390', w: 390, h: 844 }];
 (async () => {
   const exe = `${process.env.USERPROFILE}\\AppData\\Local\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe`;

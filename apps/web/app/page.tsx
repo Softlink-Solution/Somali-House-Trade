@@ -206,7 +206,10 @@ export default async function HomePage() {
                     </span>
                   </div>
                   {big && (
-                    <div className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-tint-blue blur-2xl" aria-hidden />
+                    <>
+                      <Icon weight="duotone" className="pointer-events-none absolute -bottom-8 -right-8 h-44 w-44 text-navy/[0.07] transition-transform duration-300 group-hover:scale-110 group-hover:text-navy/[0.12]" aria-hidden />
+                      <div className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-tint-blue blur-2xl" aria-hidden />
+                    </>
                   )}
                 </Link>
               );

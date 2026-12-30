@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  ArrowLeft, SealCheck, BookOpen, CheckCircle, Clock, PlayCircle,
-  ShoppingCart, Users,
+  ArrowLeft, BellRinging, SealCheck, BookOpen, CheckCircle, Clock, PlayCircle,
+  Users,
 } from '@phosphor-icons/react/dist/ssr';
 import { t, ti, tc } from '@/lib/i18n';
 import { pageLocale, getCourse } from '@/lib/catalog-api';
@@ -200,7 +200,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                   href="/register"
                   className="flex h-12 items-center justify-center gap-2 rounded-(--radius-pill) bg-blue text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(1,120,215,0.4)] transition-all hover:bg-blue/90"
                 >
-                  <ShoppingCart className="h-5 w-5" weight="duotone" /> {t(locale, 'pub.buy_now')}
+                  <BellRinging className="h-5 w-5" weight="duotone" /> {t(locale, 'pub.get_notified')}
                 </Link>
                 <p className="mt-3 text-center text-xs leading-relaxed text-muted">{t(locale, 'pub.buy_note')}</p>
                 <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-ink">
@@ -227,7 +227,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             href="/register"
             className="flex h-11 shrink-0 items-center gap-2 rounded-(--radius-pill) bg-blue px-6 text-sm font-bold text-white shadow-[0_4px_14px_rgba(1,120,215,0.4)]"
           >
-            <ShoppingCart className="h-4 w-4" weight="duotone" /> {t(locale, 'pub.buy_now')}
+            <BellRinging className="h-4 w-4" weight="duotone" /> {t(locale, 'pub.get_notified')}
           </Link>
         </div>
       </div>

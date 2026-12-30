@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import { CircleNotch, WarningCircle, ArrowClockwise } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
