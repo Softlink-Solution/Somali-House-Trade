@@ -241,7 +241,8 @@ async function main() {
       priceCents: 0, // no prices published on moalimuufx.com — listed as free
       level: meta.level,
       language: 'so',
-      // pendingApproval: PENDING_REVIEW on create; an existing status is
+      // Owner approved publishing the real Moalimuu catalogue (2026-12-30).
+      // pendingApproval: PUBLISHED on create; an existing status is
       // preserved on re-run so reseeding never unpublishes an approved course.
       outcomes: meta.outcomes,
       curriculum,
@@ -249,11 +250,17 @@ async function main() {
       isSample: false, // real Moalimuu course content
       categoryId: catMap.get(meta.category)!,
       teacherId: teacherUser.id,
+      approvalNote: 'Owner approval — real Moalimuu catalogue (docs/content/moalimuu-inventory.md)',
     };
     await prisma.course.upsert({
       where: { slug: course.slug },
-      update: data,
-      create: { slug: course.slug, ...data, status: CourseStatus.PENDING_REVIEW },
+      update: { ...data, approvalNote: undefined },
+      create: {
+        slug: course.slug,
+        ...data,
+        status: CourseStatus.PUBLISHED,
+        publishedAt: new Date(),
+      },
     });
     console.log(`  ✓ ${course.slug} — ${course.lessons.length} lessons`);
   }
