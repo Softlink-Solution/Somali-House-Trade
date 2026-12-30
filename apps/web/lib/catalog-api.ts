@@ -67,32 +67,48 @@ export type CoursePage = {
   pageSize: number;
 };
 
-async function apiFetch<T>(path: string): Promise<T | null> {
+type ApiResult<T> = { data: T | null; failed: boolean };
+
+async function apiFetch<T>(path: string): Promise<ApiResult<T>> {
   try {
     const res = await fetch(`${API_URL}/api${path}`, {
       next: { revalidate: 60 },
     });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
+    if (res.status === 404) return { data: null, failed: false };
+    if (!res.ok) return { data: null, failed: true };
+    return { data: (await res.json()) as T, failed: false };
   } catch {
-    return null;
+    return { data: null, failed: true };
   }
 }
 
-export const getCategories = () => apiFetch<Category[]>('/catalog/categories');
+export async function getCategories() {
+  return (await apiFetch<Category[]>('/catalog/categories')).data;
+}
 
-export function getCourses(q: CourseQuery) {
+export async function getCourses(q: CourseQuery) {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(q)) {
     if (v !== undefined && v !== '') params.set(k, String(v));
   }
   const qs = params.toString();
-  return apiFetch<CoursePage>(`/catalog/courses${qs ? `?${qs}` : ''}`);
+  return (await apiFetch<CoursePage>(`/catalog/courses${qs ? `?${qs}` : ''}`)).data;
 }
 
-export const getCourse = (slug: string) => apiFetch<CourseDetail>(`/catalog/courses/${slug}`);
-export const getTeachers = () => apiFetch<Teacher[]>('/catalog/teachers');
-export const getTeacher = (id: string) => apiFetch<TeacherDetail>(`/catalog/teachers/${id}`);
+/** undefined = API unreachable; null = genuinely not found. */
+export async function getCourse(slug: string): Promise<CourseDetail | null | undefined> {
+  const r = await apiFetch<CourseDetail>(`/catalog/courses/${slug}`);
+  return r.failed ? undefined : r.data;
+}
+
+export async function getTeachers() {
+  return (await apiFetch<Teacher[]>('/catalog/teachers')).data;
+}
+
+export async function getTeacher(id: string): Promise<TeacherDetail | null | undefined> {
+  const r = await apiFetch<TeacherDetail>(`/catalog/teachers/${id}`);
+  return r.failed ? undefined : r.data;
+}
 
 /** Locale from the sth_locale cookie (set by the EN/SO switcher). */
 export async function pageLocale(): Promise<'en' | 'so'> {

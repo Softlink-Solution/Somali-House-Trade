@@ -7,6 +7,7 @@ import {
 import { t, ti, type Locale } from '@/lib/i18n';
 import { pageLocale, getCourse } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
+import { CatalogError } from '@/components/public/catalog-error';
 import { CourseCover } from '@/components/public/course-cover';
 import { formatPrice } from '@/components/public/course-card';
 import { cn } from '@/lib/utils';
@@ -21,6 +22,13 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const locale = await pageLocale();
   const course = await getCourse(slug);
+  if (course === undefined) {
+    return (
+      <PublicShell locale={locale}>
+        <CatalogError locale={locale} backHref="/courses" />
+      </PublicShell>
+    );
+  }
   if (!course) notFound();
 
   const modules = course.curriculum ?? [];

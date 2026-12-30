@@ -4,6 +4,7 @@ import { ArrowLeft, GraduationCap } from 'lucide-react';
 import { t, ti, type Locale } from '@/lib/i18n';
 import { pageLocale, getTeacher } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
+import { CatalogError } from '@/components/public/catalog-error';
 import { CourseCard } from '@/components/public/course-card';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -16,6 +17,13 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const locale = await pageLocale();
   const teacher = await getTeacher(id);
+  if (teacher === undefined) {
+    return (
+      <PublicShell locale={locale}>
+        <CatalogError locale={locale} backHref="/teachers" />
+      </PublicShell>
+    );
+  }
   if (!teacher) notFound();
 
   const totalCourses = teacher.courseGroups.reduce((s, g) => s + g.courses.length, 0);
