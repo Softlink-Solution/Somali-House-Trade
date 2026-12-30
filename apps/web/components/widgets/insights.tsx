@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight, BadgeDollarSign, CheckCircle2, Headset } from 'lucide-react';
 import { tr, readLocale } from '@/lib/i18n';
-import { WidgetCard } from './widget-card';
+import { WidgetCard, WidgetEmpty } from './widget-card';
 import { INSIGHTS, type InsightItem } from '@/lib/sample-data';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +17,9 @@ const TINTS = {
 /** Insights panel: "Insights" chip + attention rules (spec §5). */
 export function InsightsPanel({ items = INSIGHTS }: { items?: InsightItem[] }) {
   const locale = readLocale();
+  if (!items.length) {
+    return <WidgetCard><WidgetEmpty /></WidgetCard>;
+  }
   return (
     <WidgetCard>
       <div className="mb-2 flex items-center gap-2">

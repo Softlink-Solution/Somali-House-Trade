@@ -2,7 +2,7 @@
 
 import { studentProgress } from '@/lib/sample-data';
 import { tr, readLocale } from '@/lib/i18n';
-import { WidgetCard } from './widget-card';
+import { WidgetCard, WidgetEmpty } from './widget-card';
 
 const R = 52;
 const CIRC = 2 * Math.PI * R;
@@ -11,6 +11,7 @@ const CIRC = 2 * Math.PI * R;
 export function ProgressRing({ title }: { title: string }) {
   const locale = readLocale();
   const { pct, done, total } = studentProgress();
+  if (!total) return <WidgetCard title={title}><WidgetEmpty /></WidgetCard>;
   const offset = CIRC * (1 - pct / 100);
   return (
     <WidgetCard title={title}>

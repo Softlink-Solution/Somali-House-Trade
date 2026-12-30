@@ -100,16 +100,18 @@ export function KpiCard({ kpi, dot, sample }: { kpi: KpiDatum; dot: number; samp
             {Math.abs(kpi.trendPct)}% {tr('kpi.trend_since', locale)}
           </span>
         )}
-        <svg viewBox="0 0 96 30" className="ml-auto h-8 w-14 shrink-0 overflow-visible min-[1024px]:w-24" preserveAspectRatio="none" aria-hidden>
-          <defs>
-            <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={tone.line} stopOpacity="0.25" />
-              <stop offset="100%" stopColor={tone.line} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <polygon points={`0,30 ${pts} 96,30`} fill={`url(#${gid})`} />
-          <polyline points={pts} fill="none" stroke={tone.line} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        </svg>
+        {kpi.trendPct !== null && (
+          <svg viewBox="0 0 96 30" className="ml-auto h-8 w-14 shrink-0 overflow-visible min-[1024px]:w-24" preserveAspectRatio="none" aria-hidden>
+            <defs>
+              <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={tone.line} stopOpacity="0.25" />
+                <stop offset="100%" stopColor={tone.line} stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <polygon points={`0,30 ${pts} 96,30`} fill={`url(#${gid})`} />
+            <polyline points={pts} fill="none" stroke={tone.line} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          </svg>
+        )}
       </div>
     </WidgetCard>
   );

@@ -734,6 +734,11 @@ export function AppShell({
                 </div>
               </header>
               <ul className="flex-1 space-y-1 overflow-y-auto p-3">
+                {NOTIFICATIONS.length === 0 && (
+                  <li className="flex min-h-32 items-center justify-center text-sm text-muted">
+                    {tr('common.empty', locale)}
+                  </li>
+                )}
                 {NOTIFICATIONS.map((n) => (
                   <li
                     key={n.id}

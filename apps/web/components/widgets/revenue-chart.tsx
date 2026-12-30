@@ -15,7 +15,7 @@ const SHARE_COLORS: Record<string, string> = {
 };
 
 function fmtK(v: number): string {
-  return `$${(v / 1000).toFixed(1)}K`;
+  return v === 0 ? '$0' : `$${(v / 1000).toFixed(1)}K`;
 }
 
 /** Total revenue: headline value + thin daily bars + gateway share bar (spec §5). */
@@ -76,6 +76,7 @@ export function RevenueChart({
       )}
 
       {/* Gateway share: 6px segmented bar + legend */}
+      {gws.length > 0 && (
       <div className="mt-3">
         <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-shell">
           {gws.map((g) => (
@@ -96,6 +97,7 @@ export function RevenueChart({
           ))}
         </div>
       </div>
+      )}
     </WidgetCard>
   );
 }
