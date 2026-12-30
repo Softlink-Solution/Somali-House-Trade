@@ -101,17 +101,17 @@ $webOut    = Join-Path $LogDir 'prod-web.log'
 Log 'starting api (node dist/main.js)...'
 $api = Start-Process -FilePath 'node' -ArgumentList 'dist/main.js' `
     -WorkingDirectory $ApiDir -WindowStyle Hidden `
-    -RedirectStandardOutput $apiOut -RedirectStandardError $apiOut -PassThru
+    -RedirectStandardOutput $apiOut -RedirectStandardError (Join-Path $LogDir 'prod-api.err.log') -PassThru
 
 Log 'starting worker (node dist/worker.js)...'
 $worker = Start-Process -FilePath 'node' -ArgumentList 'dist/worker.js' `
     -WorkingDirectory $ApiDir -WindowStyle Hidden `
-    -RedirectStandardOutput $workerOut -RedirectStandardError $workerOut -PassThru
+    -RedirectStandardOutput $workerOut -RedirectStandardError (Join-Path $LogDir 'prod-worker.err.log') -PassThru
 
 Log 'starting web (next start -p 3000)...'
 $web = Start-Process -FilePath 'pnpm.cmd' -ArgumentList 'exec','next','start','-p','3000' `
     -WorkingDirectory $WebDir -WindowStyle Hidden `
-    -RedirectStandardOutput $webOut -RedirectStandardError $webOut -PassThru
+    -RedirectStandardOutput $webOut -RedirectStandardError (Join-Path $LogDir 'prod-web.err.log') -PassThru
 
 Log "pids: api=$($api.Id) worker=$($worker.Id) web=$($web.Id)"
 
