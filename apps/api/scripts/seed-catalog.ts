@@ -41,7 +41,15 @@ const LEGACY_COURSE_SLUGS = [
 ];
 // Display-only seed teachers — real teachers onboard via invitation.
 // The passwordHash: null guard means a real account can never be deleted here.
-const LEGACY_TEACHER_EMAILS = ['teacher@sth.local', 'hodan@sth.local', 'cabdi@sth.local'];
+const LEGACY_TEACHER_EMAILS = [
+  'teacher@sth.local',
+  'hodan@sth.local',
+  'cabdi@sth.local',
+  'moalimuu@sth.local', // superseded by the real teacher account below
+];
+
+// Real teacher account — password is set manually, never by the seed.
+const TEACHER_EMAIL = 'moalimuu@somali-th.com';
 
 const CATEGORIES = [
   { slug: 'forex-basics', name: 'Forex Basics', icon: 'chart-line', sortOrder: 1, description: 'Forex markets from zero — currency pairs, leverage, orders and your first trades.' },
@@ -201,10 +209,10 @@ async function main() {
   }
 
   const teacherUser = await prisma.user.upsert({
-    where: { email: MOALIMUU_TEACHER.email },
+    where: { email: TEACHER_EMAIL },
     update: { name: MOALIMUU_TEACHER.name, role: 'TEACHER', emailVerifiedAt: new Date() },
     create: {
-      email: MOALIMUU_TEACHER.email,
+      email: TEACHER_EMAIL,
       name: MOALIMUU_TEACHER.name,
       role: 'TEACHER',
       emailVerifiedAt: new Date(),
