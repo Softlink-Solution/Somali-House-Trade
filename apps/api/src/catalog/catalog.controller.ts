@@ -107,7 +107,9 @@ export class CatalogController {
         },
       },
     });
-    return cats.map((c) => ({
+    // Categories with no published course stay hidden until content lands.
+    const visible = cats.filter((c) => c._count.courses > 0);
+    return visible.map((c) => ({
       id: c.id,
       slug: c.slug,
       name: c.name,

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { notFound } from 'next/navigation';
 import {
   ArrowRight, Bank, ChartLineUp, CheckCircle, CreditCard, DeviceMobile,
-  GraduationCap, Handshake, MagnifyingGlass, Package, Sparkle, Storefront,
+  GraduationCap, Handshake, MagnifyingGlass, Package, Sparkle,
   UserCircle, Wallet, WarningCircle, Users, BookOpen, TrendUp, CurrencyDollar,
 } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
@@ -63,13 +63,13 @@ const CHART_DATA = [
 ];
 
 const TABLE_ROWS = [
-  { id: 'ORD-1042', customer: 'Fartun Ali', course: 'Import-Export Basics for Somali Traders', gateway: 'Zaad', amount: '$29.00', status: 'Paid' },
-  { id: 'ORD-1041', customer: 'Ahmed Nur', course: 'E-commerce in Hargeisa', gateway: 'eDahab', amount: '$49.00', status: 'Pending' },
-  { id: 'ORD-1040', customer: 'Yusuf Osman', course: 'Bookkeeping for Shops', gateway: 'M-Pesa', amount: '$19.00', status: 'Paid' },
-  { id: 'ORD-1039', customer: 'Hodan Warsame', course: 'Freight Forwarding Essentials', gateway: 'Zaad', amount: '$39.00', status: 'Refunded' },
+  { id: 'ORD-1042', customer: 'Fartun Ali', course: 'Forex Beginner Course', gateway: 'Zaad', amount: '$29.00', status: 'Paid' },
+  { id: 'ORD-1041', customer: 'Ahmed Nur', course: 'The Trading System', gateway: 'eDahab', amount: '$49.00', status: 'Pending' },
+  { id: 'ORD-1040', customer: 'Yusuf Osman', course: 'Risk Management and Trading Plan', gateway: 'M-Pesa', amount: '$19.00', status: 'Paid' },
+  { id: 'ORD-1039', customer: 'Hodan Warsame', course: 'Advanced Forex Course', gateway: 'Zaad', amount: '$39.00', status: 'Refunded' },
 ];
 
-const ICONS = [Bank, ChartLineUp, CheckCircle, CreditCard, DeviceMobile, GraduationCap, Handshake, Package, Sparkle, Storefront, UserCircle, Wallet];
+const ICONS = [Bank, ChartLineUp, CheckCircle, CreditCard, DeviceMobile, GraduationCap, Handshake, Package, Sparkle, TrendUp, UserCircle, Wallet];
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -185,7 +185,7 @@ export default function DesignSystemPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-muted">Body — Inter 16px / 1.6</p>
-                <p className="text-base leading-relaxed text-ink">Practical courses on importing, e-commerce, mobile money and business growth — taught by Somali traders, in Somali and English, on any device.</p>
+                <p className="text-base leading-relaxed text-ink">Forex trading courses from MoalimuuFx — technical analysis, smart money concepts and risk management, in Somali and English.</p>
                 <p className="mt-3 text-xs font-semibold text-muted">Small / meta — 13–14px muted</p>
                 <p className="mt-1 text-sm text-muted">12 modules · 48 lessons · 6h 20m · Beginner friendly</p>
                 <p className="mt-3 text-xs font-semibold text-muted">Numbers — tabular</p>
@@ -244,9 +244,9 @@ export default function DesignSystemPage() {
                 <Select>
                   <SelectTrigger><SelectValue placeholder="Choose a category" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="import">Import &amp; Export</SelectItem>
-                    <SelectItem value="ecom">E-commerce</SelectItem>
-                    <SelectItem value="finance">Finance</SelectItem>
+                    <SelectItem value="forex">Forex Basics</SelectItem>
+                    <SelectItem value="ict">Smart Money and ICT</SelectItem>
+                    <SelectItem value="risk">Risk Management</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -307,21 +307,21 @@ export default function DesignSystemPage() {
 
           <div className="mt-8 grid gap-5 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-3">
             <CourseCardShowcase
-              title="Import-Export Basics for Somali Traders"
-              subtitle="Landed cost, freight forwarding and customs clearance — from Dubai to Hargeisa."
-              teacher="Mohamed Ali" teacherInitials="MA" level="Beginner" lessons={24} duration="6h 20m" price="$29"
+              title="Forex Beginner Course"
+              subtitle="What forex is and how a full beginner course is structured — in Somali."
+              teacher="MoalimuuFx" teacherInitials="MF" level="Beginner" lessons={24} duration="6h 20m" price="$29"
               cover={0}
             />
             <CourseCardShowcase
-              title="E-commerce: Salla & Facebook Selling"
-              subtitle="Store setup, product photography, pricing and delivery across Somalia."
-              teacher="Amina Yusuf" teacherInitials="AY" level="Intermediate" lessons={32} duration="8h 05m" price="$39"
+              title="Advanced Forex Course"
+              subtitle="Smart money, supply and demand, order flow and a full trading strategy."
+              teacher="MoalimuuFx" teacherInitials="MF" level="Intermediate" lessons={32} duration="8h 05m" price="$39"
               cover={1}
             />
             <CourseCardShowcase
-              title="Bookkeeping for Small Shops"
-              subtitle="Track sales, expenses and profit using simple tools — no accounting degree needed."
-              teacher="Hodan Warsame" teacherInitials="HW" level="Beginner" lessons={18} duration="4h 40m" price="Free"
+              title="Risk Management and Trading Plan"
+              subtitle="Trading plans, trade management, routines and risk control."
+              teacher="MoalimuuFx" teacherInitials="MF" level="Beginner" lessons={18} duration="4h 40m" price="Free"
               cover={2}
             />
           </div>
@@ -505,7 +505,7 @@ export default function DesignSystemPage() {
                   <SheetDescription>Slide-over panel for secondary tasks — keeps context visible.</SheetDescription>
                 </SheetHeader>
                 <div className="flex-1 space-y-4 overflow-y-auto p-5">
-                  <div className="space-y-1.5"><Label>Course title</Label><Input defaultValue="Import-Export Basics" /></div>
+                  <div className="space-y-1.5"><Label>Course title</Label><Input defaultValue="Forex Beginner Course" /></div>
                   <div className="space-y-1.5"><Label>Price (USD)</Label><Input defaultValue="29" inputMode="decimal" /></div>
                   <div className="flex items-center justify-between rounded-xl border border-border p-3.5">
                     <div><p className="text-sm font-semibold text-ink">Publish course</p><p className="text-xs text-muted">Visible in the public catalogue</p></div>

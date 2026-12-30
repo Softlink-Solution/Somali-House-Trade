@@ -54,6 +54,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         ))}
       </div>
       <div className="border-t border-white/10">
+        <p className="mx-auto max-w-7xl px-4 pt-5 text-[11px] leading-relaxed text-white/50 min-[768px]:px-6">
+          {t(locale, 'pub.risk_disclaimer')}
+        </p>
+      </div>
+      <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-white/60 min-[768px]:flex-row min-[768px]:px-6">
           <p>© {new Date().getFullYear()} {BRAND.name}. {t(locale, 'pub.footer_rights')}</p>
           <p>{t(locale, 'pub.footer_made')}</p>

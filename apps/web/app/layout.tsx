@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     default: 'Somali Trade House',
     template: '%s | Somali Trade House',
   },
-  description: 'The House of Somali Traders — courses, trading knowledge and community.',
+  description: 'Forex trading courses from MoalimuuFx — technical analysis, smart money concepts, risk management and trading psychology, in Somali and English.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },

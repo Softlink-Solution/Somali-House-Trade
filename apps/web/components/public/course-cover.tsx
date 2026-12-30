@@ -1,17 +1,19 @@
 import {
-  Sailboat, ShoppingCart, Wallet, Truck, Megaphone, Rocket,
-  GraduationCap,
+  ChartLineUp, Brain, TrendUp, ChartBar, ShieldCheck, ClipboardText,
+  Bank, Monitor, GraduationCap,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 
 const ICONS: Record<string, Icon> = {
-  ship: Sailboat,
-  'shopping-cart': ShoppingCart,
-  wallet: Wallet,
-  truck: Truck,
-  megaphone: Megaphone,
-  rocket: Rocket,
+  'chart-line': ChartLineUp,
+  brain: Brain,
+  'trend-up': TrendUp,
+  'chart-bar': ChartBar,
+  shield: ShieldCheck,
+  clipboard: ClipboardText,
+  bank: Bank,
+  monitor: Monitor,
 };
 
 const GRADIENTS = [

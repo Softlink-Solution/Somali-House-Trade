@@ -144,12 +144,12 @@ export interface Transaction {
 }
 
 export const TRANSACTIONS: Transaction[] = [
-  { id: 'TXN-1042', customer: 'Fartun Ali', course: 'Import-Export Basics', gateway: 'Zaad', amount: 45, status: 'paid', date: '2026-12-28' },
-  { id: 'TXN-1041', customer: 'Mohamed Hassan', course: 'E-commerce in Hargeisa', gateway: 'eDahab', amount: 60, status: 'paid', date: '2026-12-28' },
-  { id: 'TXN-1040', customer: 'Amina Omar', course: 'Bookkeeping for Traders', gateway: 'M-Pesa', amount: 35, status: 'pending', date: '2026-12-27' },
-  { id: 'TXN-1039', customer: 'Yusuf Duale', course: 'Import-Export Basics', gateway: 'Zaad', amount: 45, status: 'paid', date: '2026-12-27' },
-  { id: 'TXN-1038', customer: 'Hodan Warsame', course: 'Digital Marketing', gateway: 'Binance', amount: 50, status: 'failed', date: '2026-12-26' },
-  { id: 'TXN-1037', customer: 'Abdi Nur', course: 'Contract Law Essentials', gateway: 'eDahab', amount: 40, status: 'refunded', date: '2026-12-25' },
+  { id: 'TXN-1042', customer: 'Fartun Ali', course: 'Forex Beginner Course', gateway: 'Zaad', amount: 45, status: 'paid', date: '2026-12-28' },
+  { id: 'TXN-1041', customer: 'Mohamed Hassan', course: 'Advanced Forex Course', gateway: 'eDahab', amount: 60, status: 'paid', date: '2026-12-28' },
+  { id: 'TXN-1040', customer: 'Amina Omar', course: 'Risk Management and Trading Plan', gateway: 'M-Pesa', amount: 35, status: 'pending', date: '2026-12-27' },
+  { id: 'TXN-1039', customer: 'Yusuf Duale', course: 'Forex Beginner Course', gateway: 'Zaad', amount: 45, status: 'paid', date: '2026-12-27' },
+  { id: 'TXN-1038', customer: 'Hodan Warsame', course: 'The Trading System', gateway: 'Binance', amount: 50, status: 'failed', date: '2026-12-26' },
+  { id: 'TXN-1037', customer: 'Abdi Nur', course: 'Fundamental Analysis', gateway: 'eDahab', amount: 40, status: 'refunded', date: '2026-12-25' },
 ];
 
 // ── Course approvals ─────────────────────────────────────────────────────
@@ -163,10 +163,10 @@ export interface Approval {
 }
 
 export const APPROVALS: Approval[] = [
-  { id: 'CRS-118', course: 'Freight Forwarding Fundamentals', teacher: 'Ifrah Mohamud', submitted: '2026-12-26', lessons: 12, status: 'pending' },
-  { id: 'CRS-117', course: 'SME Tax Compliance', teacher: 'Khalid Aden', submitted: '2026-12-25', lessons: 9, status: 'pending' },
-  { id: 'CRS-116', course: 'Cross-Border Payments', teacher: 'Ifrah Mohamud', submitted: '2026-12-23', lessons: 14, status: 'changes' },
-  { id: 'CRS-115', course: 'Supplier Negotiation', teacher: 'Deeqa Farah', submitted: '2026-12-21', lessons: 8, status: 'approved' },
+  { id: 'CRS-118', course: 'The Trading System', teacher: 'Moalimuu', submitted: '2026-12-26', lessons: 17, status: 'pending' },
+  { id: 'CRS-117', course: 'Live Webinars (Public Zoom Webinars)', teacher: 'Moalimuu', submitted: '2026-12-25', lessons: 39, status: 'pending' },
+  { id: 'CRS-116', course: 'Live Mentorship Webinars', teacher: 'Moalimuu', submitted: '2026-12-23', lessons: 11, status: 'changes' },
+  { id: 'CRS-115', course: 'Risk Management And Trading Plan', teacher: 'Moalimuu', submitted: '2026-12-21', lessons: 5, status: 'approved' },
 ];
 
 // ── Notifications ────────────────────────────────────────────────────────
@@ -259,7 +259,7 @@ export function supportKpis(): KpiDatum[] {
 export function teacherKpis(): KpiDatum[] {
   return [
     { id: 'students', labelKey: 'kpi.my_students', value: 64, trendPct: 5, goodWhenUp: true },
-    { id: 'courses', labelKey: 'kpi.my_courses', value: 5, trendPct: 0, goodWhenUp: true },
+    { id: 'courses', labelKey: 'kpi.my_courses', value: 7, trendPct: 0, goodWhenUp: true },
     { id: 'score', labelKey: 'kpi.avg_score', value: 4.6, suffix: '/5', trendPct: 3, goodWhenUp: true },
   ];
 }
@@ -361,10 +361,10 @@ export interface GradingItem {
 }
 
 export const GRADING_QUEUE: GradingItem[] = [
-  { id: 'SUB-301', student: 'Fartun Ali', course: 'Import-Export Basics', kind: 'assignment', submitted: '2026-12-28' },
-  { id: 'SUB-300', student: 'Mohamed Hassan', course: 'E-commerce in Hargeisa', kind: 'quiz', submitted: '2026-12-28' },
-  { id: 'SUB-299', student: 'Amina Omar', course: 'Bookkeeping for Traders', kind: 'exam', submitted: '2026-12-27' },
-  { id: 'SUB-298', student: 'Yusuf Duale', course: 'Import-Export Basics', kind: 'quiz', submitted: '2026-12-27' },
+  { id: 'SUB-301', student: 'Fartun Ali', course: 'Forex Beginner Course', kind: 'assignment', submitted: '2026-12-28' },
+  { id: 'SUB-300', student: 'Mohamed Hassan', course: 'Advanced Forex Course', kind: 'quiz', submitted: '2026-12-28' },
+  { id: 'SUB-299', student: 'Amina Omar', course: 'Risk Management and Trading Plan', kind: 'exam', submitted: '2026-12-27' },
+  { id: 'SUB-298', student: 'Yusuf Duale', course: 'Forex Beginner Course', kind: 'quiz', submitted: '2026-12-27' },
 ];
 
 // ── Teacher: recent messages ─────────────────────────────────────────────
@@ -391,9 +391,9 @@ export interface LearningItem {
 }
 
 export const CONTINUE_LEARNING: LearningItem[] = [
-  { id: 'l1', courseKey: 'course.import_export', progress: 62, lessonKey: 'learn.l1' },
-  { id: 'l2', courseKey: 'course.ecommerce', progress: 35, lessonKey: 'learn.l2' },
-  { id: 'l3', courseKey: 'course.bookkeeping', progress: 88, lessonKey: 'learn.l3' },
+  { id: 'l1', courseKey: 'course.forex_basics', progress: 62, lessonKey: 'learn.l1' },
+  { id: 'l2', courseKey: 'course.advanced_forex', progress: 35, lessonKey: 'learn.l2' },
+  { id: 'l3', courseKey: 'course.risk_management', progress: 88, lessonKey: 'learn.l3' },
 ];
 
 // ── Student: progress ring ───────────────────────────────────────────────
@@ -410,8 +410,8 @@ export interface ExamItem {
 }
 
 export const UPCOMING_EXAMS: ExamItem[] = [
-  { id: 'e1', courseKey: 'course.import_export', date: '2027-01-04', durationMin: 60 },
-  { id: 'e2', courseKey: 'course.ecommerce', date: '2027-01-11', durationMin: 45 },
+  { id: 'e1', courseKey: 'course.forex_basics', date: '2027-01-04', durationMin: 60 },
+  { id: 'e2', courseKey: 'course.advanced_forex', date: '2027-01-11', durationMin: 45 },
 ];
 
 // ── Student: teacher chat ────────────────────────────────────────────────

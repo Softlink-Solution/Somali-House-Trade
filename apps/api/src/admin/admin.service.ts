@@ -146,6 +146,68 @@ export class AdminService {
     });
   }
 
+  /** Catalogue review queue — pending content awaiting written approval. */
+  async listCourses(status?: string) {
+    const items = await this.prisma.course.findMany({
+      where: status ? { status: status as never } : {},
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        status: true,
+        approvalNote: true,
+        priceCents: true,
+        curriculum: true,
+        createdAt: true,
+        teacher: { select: { name: true, email: true } },
+      },
+    });
+    return items.map((c) => {
+      const modules = Array.isArray(c.curriculum) ? (c.curriculum as { lessons?: unknown[] }[]) : [];
+      const lessonCount = modules.reduce((s, m) => s + (m.lessons?.length ?? 0), 0);
+      const { curriculum: _c, ...rest } = c;
+      return { ...rest, lessonCount };
+    });
+  }
+
+  /**
+   * Approve or reject a pending course. Approving requires a note recording
+   * the teacher's written approval; the note is stored on the course and in
+   * the audit log.
+   */
+  async reviewCourse(
+    id: string,
+    action: 'approve' | 'reject',
+    note: string | undefined,
+    actor: AuthUser,
+    ip?: string,
+  ) {
+    const course = await this.prisma.course.findUnique({ where: { id } });
+    if (!course) throw new BadRequestException('Course not found');
+    const trimmed = note?.trim() ?? '';
+    if (action === 'approve' && !trimmed) {
+      throw new BadRequestException('Written approval note is required to publish');
+    }
+    const updated = await this.prisma.course.update({
+      where: { id },
+      data:
+        action === 'approve'
+          ? { status: 'PUBLISHED', approvalNote: trimmed, publishedAt: new Date() }
+          : { status: 'REJECTED', approvalNote: trimmed || null },
+    });
+    await this.audit.log({
+      actorId: actor.id,
+      action: action === 'approve' ? 'admin.course.approved' : 'admin.course.rejected',
+      entity: 'course',
+      entityId: id,
+      metadata: { slug: course.slug, approvalNote: trimmed || undefined },
+      ip,
+    });
+    return { id: updated.id, slug: updated.slug, status: updated.status };
+  }
+
   /** Staff-only user management helpers used by later phases. */
   async setUserRole(targetId: string, role: Role, actor: AuthUser, ip?: string) {
     if (role === 'SUPER_ADMIN') {

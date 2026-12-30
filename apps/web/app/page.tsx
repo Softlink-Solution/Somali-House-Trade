@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import {
   ArrowRight, ArrowUpRight, BookOpen, ChatsCircle,
-  GraduationCap, SealCheck, Sailboat, ShoppingCart, Wallet, Truck, Megaphone,
-  Rocket, DeviceMobile
+  GraduationCap, SealCheck, ChartLineUp, Brain, TrendUp, ChartBar,
+  ShieldCheck, ClipboardText, Bank, Monitor, DeviceMobile, Rocket
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { t, tc } from '@/lib/i18n';
@@ -17,12 +17,14 @@ import { cn } from '@/lib/utils';
 export const metadata = { title: 'Home' };
 
 const CAT_ICONS: Record<string, Icon> = {
-  ship: Sailboat,
-  'shopping-cart': ShoppingCart,
-  wallet: Wallet,
-  truck: Truck,
-  megaphone: Megaphone,
-  rocket: Rocket,
+  'chart-line': ChartLineUp,
+  brain: Brain,
+  'trend-up': TrendUp,
+  'chart-bar': ChartBar,
+  shield: ShieldCheck,
+  clipboard: ClipboardText,
+  bank: Bank,
+  monitor: Monitor,
 };
 
 const HOW_STEPS = [
@@ -68,7 +70,7 @@ function HeroVisual({ course, locale, stats }: { course?: CourseCardData; locale
         </Link>
       ) : (
         <div className="relative overflow-hidden rounded-(--radius-card) border border-border bg-card shadow-menu">
-          <CourseCover slug="hero" icon="rocket" className="aspect-[16/10]" iconClassName="h-14 w-14" />
+          <CourseCover slug="hero" icon="chart-line" className="aspect-[16/10]" iconClassName="h-14 w-14" />
           <div className="p-5">
             <div className="h-4 w-2/3 animate-pulse rounded bg-shell" />
             <div className="mt-2 h-3 w-full animate-pulse rounded bg-shell" />

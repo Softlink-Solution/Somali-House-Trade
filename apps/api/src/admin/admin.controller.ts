@@ -47,6 +47,14 @@ class SetRoleDto {
   role!: Role;
 }
 
+class ReviewCourseDto {
+  @IsIn(['approve', 'reject'])
+  action!: 'approve' | 'reject';
+
+  @IsOptional() @IsString() @MaxLength(2000)
+  note?: string;
+}
+
 /** Admin area — ADMIN and SUPER_ADMIN only (RolesGuard bypass for SUPER_ADMIN). */
 @ApiTags('admin')
 @Controller('admin')
@@ -90,6 +98,21 @@ export class AdminController {
     @Req() req: Request,
   ) {
     return this.admin.revokeInvitation(id, actor, clientIp(req));
+  }
+
+  @Get('courses')
+  courses(@Query('status') status?: string) {
+    return this.admin.listCourses(status);
+  }
+
+  @Post('courses/:id/review')
+  reviewCourse(
+    @Param('id') id: string,
+    @Body() dto: ReviewCourseDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.admin.reviewCourse(id, dto.action, dto.note, actor, clientIp(req));
   }
 
   @Patch('users/:id/role')

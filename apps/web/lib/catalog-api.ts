@@ -27,7 +27,14 @@ export type CourseCardData = {
   teacher: { id: string; name: string; headline: string | null; avatarUrl: string | null };
 };
 
-export type CurriculumLesson = { title: string; durationMin: number; preview: boolean };
+export type CurriculumLesson = {
+  title: string;
+  durationMin: number;
+  durationSec?: number | null;
+  preview: boolean;
+  videoUrl?: string | null;  // official YouTube watch URL — embedded on click only
+  sourceUrl?: string | null; // lesson page on the source site
+};
 export type CurriculumModule = { title: string; lessons: CurriculumLesson[] };
 
 export type CourseDetail = CourseCardData & {

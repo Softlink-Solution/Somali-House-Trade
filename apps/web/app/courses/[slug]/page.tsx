@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  ArrowLeft, BellRinging, SealCheck, BookOpen, CheckCircle, Clock, PlayCircle,
-  Users,
+  ArrowLeft, ArrowSquareOut, BellRinging, SealCheck, BookOpen, CheckCircle, Clock, PlayCircle,
+  Users, Warning,
 } from '@phosphor-icons/react/dist/ssr';
+import { LessonPlay } from '@/components/public/lesson-play';
 import { t, ti, tc } from '@/lib/i18n';
 import { pageLocale, getCourse } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
@@ -43,6 +44,17 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const totalLessons = modules.reduce((s, m) => s + m.lessons.length, 0);
   const totalMinutes = modules.reduce((s, m) => s + m.lessons.reduce((a, l) => a + l.durationMin, 0), 0);
   const hours = Math.round((totalMinutes / 60) * 10) / 10;
+
+  const fmtDuration = (l: { durationMin: number; durationSec?: number | null }) => {
+    if (l.durationSec) {
+      const s = l.durationSec;
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
+    }
+    return l.durationMin > 0 ? `${l.durationMin}${t(locale, 'pub.minutes')}` : '—';
+  };
 
   const meta = [
     { icon: BookOpen, text: tc(locale, 'pub.lessons', totalLessons) },
@@ -107,6 +119,10 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
 
               {/* OVERVIEW */}
               <TabsContent value="overview" className="mt-6 space-y-10">
+                <div className="flex items-start gap-3 rounded-(--radius-card) border border-gold/40 bg-tint-gold p-4">
+                  <Warning className="mt-0.5 h-5 w-5 shrink-0 text-gold-text" weight="duotone" />
+                  <p className="text-[13px] leading-relaxed text-ink/80">{t(locale, 'pub.risk_disclaimer')}</p>
+                </div>
                 <section>
                   <h2 className="font-heading text-xl font-bold tracking-tight text-ink">{t(locale, 'pub.about_course')}</h2>
                   <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-muted">{course.description}</p>
@@ -144,22 +160,29 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                           <span className="text-muted transition-transform group-open:rotate-180">▾</span>
                         </summary>
                         <ul className="border-t border-border">
-                          {m.lessons.map((l, li) => (
-                            <li key={li} className="flex items-center gap-3 border-b border-border/60 px-5 py-3 last:border-0">
-                              {l.preview ? (
-                                <PlayCircle className="h-5 w-5 shrink-0 text-green-text" weight="fill" />
-                              ) : (
+                          {m.lessons.map((l, li) =>
+                            l.videoUrl ? (
+                              <li key={li} className="border-b border-border/60 last:border-0">
+                                <LessonPlay videoUrl={l.videoUrl} title={l.title} locale={locale} />
+                              </li>
+                            ) : (
+                              <li key={li} className="flex items-center gap-3 border-b border-border/60 px-5 py-3 last:border-0">
                                 <Clock className="h-4 w-4 shrink-0 text-muted" weight="duotone" />
-                              )}
-                              <span className="min-w-0 flex-1 truncate text-sm text-ink">{l.title}</span>
-                              {l.preview && (
-                                <span className="rounded-full bg-tint-green px-2.5 py-0.5 text-[10px] font-bold uppercase text-green-text">
-                                  {t(locale, 'pub.preview')}
-                                </span>
-                              )}
-                              <span className="text-xs text-muted">{l.durationMin}{t(locale, 'pub.minutes')}</span>
-                            </li>
-                          ))}
+                                <span className="min-w-0 flex-1 truncate text-sm text-ink">{l.title}</span>
+                                {l.sourceUrl && (
+                                  <a
+                                    href={l.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-blue hover:underline"
+                                  >
+                                    {t(locale, 'pub.view_source')} <ArrowSquareOut className="h-3 w-3" />
+                                  </a>
+                                )}
+                                <span className="text-xs text-muted">{fmtDuration(l)}</span>
+                              </li>
+                            ),
+                          )}
                         </ul>
                       </details>
                     ))}
@@ -203,6 +226,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                   <BellRinging className="h-5 w-5" weight="duotone" /> {t(locale, 'pub.get_notified')}
                 </Link>
                 <p className="mt-3 text-center text-xs leading-relaxed text-muted">{t(locale, 'pub.buy_note')}</p>
+                <p className="mt-4 border-t border-border pt-4 text-[11px] leading-relaxed text-muted/80">{t(locale, 'pub.risk_disclaimer')}</p>
                 <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-ink">
                   <li className="flex items-center gap-2.5"><SealCheck className="h-4.5 w-4.5 text-blue" weight="duotone" /> {t(locale, 'pub.how_3_t')}</li>
                   <li className="flex items-center gap-2.5"><Clock className="h-4.5 w-4.5 text-blue" weight="duotone" /> {hours}h · {tc(locale, 'pub.modules', modules.length)}</li>
