@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ClipboardCheck, FileBarChart, MessageSquare } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Image as ImageIcon, MessageSquare } from 'lucide-react';
 import { AppShell } from '@/components/app-shell';
 import { FadeUp, KPI_SPAN, RoleGrid, SampleBadge } from '@/components/role-dashboard';
 import { KpiCard } from '@/components/widgets/kpi-card';
@@ -13,10 +13,10 @@ import { teacherKpis, USE_SAMPLE_DATA } from '@/lib/sample-data';
 import { tr, readLocale, type Locale } from '@/lib/i18n';
 
 const TEACHER_ACTIONS = [
-  { icon: ClipboardCheck, labelKey: 'quick.grade', href: '#grading' },
-  { icon: MessageSquare, labelKey: 'quick.message', href: '#messages' },
-  { icon: FileBarChart, labelKey: 'top.new_report', href: '#reports' },
-  { icon: FileBarChart, labelKey: 'quick.exam', href: '#courses' },
+  { icon: ClipboardCheck, labelKey: 'quick.grade', href: '/teacher#grading' },
+  { icon: MessageSquare, labelKey: 'quick.message', href: '/teacher#messages' },
+  { icon: ImageIcon, labelKey: 'page.teacher_images', href: '/teacher/images' },
+  { icon: BookOpen, labelKey: 'nav.courses', href: '/courses' },
 ];
 
 function TeacherGrid() {
@@ -31,12 +31,12 @@ function TeacherGrid() {
           <KpiCard kpi={k} dot={i} />
         </FadeUp>
       ))}
-      <FadeUp index={3} className="col-span-12 min-w-0 min-[1280px]:col-span-3 min-[1280px]:row-span-2">
+      <FadeUp index={3} id="messages" className="col-span-12 min-w-0 min-[1280px]:col-span-3 min-[1280px]:row-span-2">
         <MessagesCard title={tr('widget.messages', locale)} />
       </FadeUp>
 
       {/* Row 2: grading queue inside cols 1-9 (10-12 held by messages) */}
-      <FadeUp index={4} className="col-span-12 min-w-0 min-[1280px]:col-span-9">
+      <FadeUp index={4} id="grading" className="col-span-12 min-w-0 min-[1280px]:col-span-9">
         <GradingQueue title={tr('widget.grading', locale)} />
       </FadeUp>
 

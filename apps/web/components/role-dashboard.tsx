@@ -11,15 +11,18 @@ export function FadeUp({
   children,
   index,
   className,
+  id,
 }: {
   children: React.ReactNode;
   index: number;
   className?: string;
+  id?: string;
 }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={cn('h-full', className)}
+      id={id}
+      className={cn('h-full scroll-mt-24', className)}
       initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, delay: reduce ? 0 : index * 0.04, ease: 'easeOut' }}
