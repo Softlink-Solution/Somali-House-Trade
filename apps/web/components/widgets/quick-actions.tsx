@@ -1,16 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, Download, FileBarChart, UserPlus } from 'lucide-react';
+import { BookOpen, GraduationCap, Image as ImageIcon, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { tr, readLocale } from '@/lib/i18n';
 import { WidgetCard } from './widget-card';
 
 const DEFAULT_ACTIONS = [
-  { icon: BookOpen, labelKey: 'top.add_course', href: '/admin' },
-  { icon: UserPlus, labelKey: 'quick.invite', href: '/admin#users' },
-  { icon: FileBarChart, labelKey: 'top.new_report', href: '#reports' },
-  { icon: Download, labelKey: 'quick.export', href: '#reports' },
+  { icon: ImageIcon, labelKey: 'page.admin_images', href: '/admin/images' },
+  { icon: BookOpen, labelKey: 'nav.courses', href: '/courses' },
+  { icon: GraduationCap, labelKey: 'nav.teachers', href: '/teachers' },
+  { icon: ShieldCheck, labelKey: 'nav.security', href: '/security' },
 ] as const;
 
 export interface QuickAction {

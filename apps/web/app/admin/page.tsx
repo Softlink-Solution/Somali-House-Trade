@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
 import { AppShell, usePeriod, useShellUser } from '@/components/app-shell';
+import { FadeUp } from '@/components/role-dashboard';
 import { Badge } from '@/components/ui/badge';
 import { KpiCard } from '@/components/widgets/kpi-card';
 import { RevenueChart } from '@/components/widgets/revenue-chart';
@@ -24,31 +24,8 @@ import {
   USE_SAMPLE_DATA,
 } from '@/lib/sample-data';
 import { tr, readLocale } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import type { Locale } from '@/lib/i18n';
-
-function FadeUp({
-  children,
-  index,
-  className,
-}: {
-  children: React.ReactNode;
-  index: number;
-  className?: string;
-}) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      className={cn('h-full', className)}
-      initial={reduce ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, delay: reduce ? 0 : index * 0.04, ease: 'easeOut' }}
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 const KPI_SPAN = 'col-span-12 min-w-0 min-[768px]:col-span-4 min-[1280px]:col-span-3';
 const TX_SPAN = 'col-span-12 min-w-0';
@@ -81,7 +58,7 @@ function AdminGrid() {
         <FadeUp index={3} className="col-span-12 min-w-0 min-[1280px]:col-span-3 min-[1280px]:row-span-2">
           <InsightsPanel items={insights} />
         </FadeUp>
-        <FadeUp index={4} className="col-span-12 min-w-0 min-[1280px]:col-span-9">
+        <FadeUp index={4} id="approvals" className="col-span-12 min-w-0 min-[1280px]:col-span-9">
           <div className="grid h-full grid-cols-1 gap-2 min-[768px]:grid-cols-2">
             <PerformanceChart title={tr('widget.performance', locale)} />
             <ApprovalsTable title={tr('appr.title', locale)} />
@@ -134,11 +111,11 @@ function AdminGrid() {
 
       {/* Row 4: tables get full width; approvals + quick actions share a row */}
       {isSuper && (
-        <FadeUp index={8} className={TX_SPAN}>
+        <FadeUp index={8} id="transactions" className={TX_SPAN}>
           <TransactionsTable title={tr('tx.title', locale)} />
         </FadeUp>
       )}
-      <FadeUp index={9} className={APPR_SPAN}>
+      <FadeUp index={9} id="approvals" className={APPR_SPAN}>
         <ApprovalsTable title={tr('appr.title', locale)} />
       </FadeUp>
       <FadeUp index={10} className={QA_SPAN}>

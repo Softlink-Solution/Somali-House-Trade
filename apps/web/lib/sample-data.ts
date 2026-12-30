@@ -220,7 +220,7 @@ export const INSIGHTS: InsightItem[] = USE_SAMPLE_DATA ? [
     line1Key: 'insight.revenue.l1',
     line2Key: 'insight.revenue.l2',
     linkKey: 'insight.revenue.link',
-    href: '/finance',
+    href: '/admin#transactions',
   },
   {
     id: 'approvals',
@@ -230,7 +230,7 @@ export const INSIGHTS: InsightItem[] = USE_SAMPLE_DATA ? [
     line1Key: 'insight.approvals.l1',
     line2Key: 'insight.approvals.l2',
     linkKey: 'insight.approvals.link',
-    href: '#approvals',
+    href: '/admin#approvals',
   },
   {
     id: 'support',
@@ -240,7 +240,7 @@ export const INSIGHTS: InsightItem[] = USE_SAMPLE_DATA ? [
     line1Key: 'insight.support.l1',
     line2Key: 'insight.support.l2',
     linkKey: 'insight.support.link',
-    href: '/support',
+    href: '/contact',
   },
 ] : [];
 
