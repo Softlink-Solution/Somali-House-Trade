@@ -22,22 +22,19 @@ function mulberry32(seed: number) {
   };
 }
 
-const V = 800;
-const H = 620;
-const PAD_T = 26;
-const PAD_B = 26;
-const plotH = () => H - PAD_T - PAD_B;
-const yOf = (level: number) => PAD_T + (1 - level) * plotH();
-
-// price levels (0 = bottom, 1 = top)
-const RANGE_LOW = 0.38;   // equal lows / liquidity pool
+// ---- trade levels (0 = bottom, 1 = top of the price scale) ----------
+const RANGE_LOW = 0.38;   // equal lows — the liquidity pool
 const RANGE_HIGH = 0.60;  // range high
 const BOS_REACH = 0.80;   // break-of-structure reach
 const ZONE_LO = 0.55;     // demand zone bottom
 const ZONE_HI = 0.63;     // demand zone top
-const ENTRY_L = 0.60;
-const SL_L = 0.50;
-const TP_L = 0.885;
+const ENTRY_L = 0.56;     // entry inside the zone
+const SL_L = 0.21;        // stop loss below the sweep low (0.235)
+const TP_L = 0.885;       // target
+const SWEEP_L = 0.235;    // sweep wick low
+
+const L_MIN = 0.2;
+const L_MAX = 0.93;
 
 function buildCandles(n: number): Candle[] {
   const rand = mulberry32(20260214);
@@ -57,8 +54,8 @@ function buildCandles(n: number): Candle[] {
     out.push({ o, c, h: Math.max(o, c) + 0.012 + rand() * 0.01, l: isLow ? RANGE_LOW : Math.min(o, c) - 0.01 - rand() * 0.015 });
   }
 
-  // 2 — the sweep: wick below the lows, close back inside
-  out.push({ o: 0.47, c: 0.52, h: 0.54, l: 0.235 });
+  // 2 — the sweep: wick below the equal lows, close back inside
+  out.push({ o: 0.47, c: 0.52, h: 0.545, l: SWEEP_L });
 
   // 3 — break of structure: strong leg above the range high
   const bosCount = bEnd - rEnd - 1;
@@ -69,7 +66,7 @@ function buildCandles(n: number): Candle[] {
     out.push({ o, c, h: c + 0.008, l: Math.min(o, c) - 0.006 });
   }
 
-  // 4 — pullback into the demand zone
+  // 4 — pullback into the demand zone, closing at the entry level
   const pullCount = pEnd - bEnd;
   for (let i = 0; i < pullCount; i++) {
     const f = i / Math.max(1, pullCount - 1);
@@ -78,20 +75,20 @@ function buildCandles(n: number): Candle[] {
     out.push({ o, c, h: Math.max(o, c) + 0.01, l: Math.min(o, c) - 0.008 - (i === pullCount - 1 ? 0.012 : 0) });
   }
 
-  // 5 — target hit, then hold
+  // 5 — target hit on the final candle, then hold
   const tgtCount = n - pEnd;
   for (let i = 0; i < tgtCount; i++) {
+    const last = i === tgtCount - 1;
     const f = i / Math.max(1, tgtCount - 1);
-    const c = ENTRY_L + f * (TP_L - ENTRY_L) * (i < tgtCount - 2 ? 1 : 0.4) + j(0.004);
-    const o = i === 0 ? out[out.length - 1].c : out[out.length - 1].c;
-    const cc = Math.min(TP_L + 0.004, Math.max(ENTRY_L - 0.01, c));
-    out.push({ o, c: cc, h: Math.max(o, cc) + 0.006, l: Math.min(o, cc) - 0.006 });
+    const targetC = last ? TP_L : ENTRY_L + f * (TP_L - ENTRY_L) * 0.85 + j(0.005);
+    const o = out[out.length - 1].c;
+    const c = Math.min(TP_L + 0.003, Math.max(ENTRY_L - 0.01, targetC));
+    out.push({ o, c, h: last ? TP_L + 0.006 : Math.max(o, c) + 0.006, l: Math.min(o, c) - 0.006 });
   }
 
   return out.slice(0, n);
 }
 
-/* stage reveal counts per candle total */
 function stageCounts(n: number): number[] {
   const rEnd = Math.round(n * 0.35);
   const bEnd = Math.round(n * 0.62);
@@ -124,10 +121,47 @@ function useTween(target: number, duration = 900) {
   return val;
 }
 
+/* ------------------------------------------------------------------ */
+/* chart                                                               */
+/* ------------------------------------------------------------------ */
+
+interface Geo {
+  W: number; H: number;
+  padL: number; padR: number; padT: number; padB: number;
+  plotW: number; plotH: number;
+  fs: number; fsTag: number;
+}
+
+function geo(compact: boolean): Geo {
+  if (compact) {
+    return { W: 400, H: 430, padL: 14, padR: 58, padT: 22, padB: 20, plotW: 328, plotH: 388, fs: 17, fsTag: 19 };
+  }
+  return { W: 800, H: 620, padL: 20, padR: 172, padT: 26, padB: 26, plotW: 608, plotH: 568, fs: 14, fsTag: 15 };
+}
+
+/** Right-margin price-axis tag. */
+function AxisTag({ g, y, color, text }: { g: Geo; y: number; color: string; text: string }) {
+  const tw = g.fsTag * text.length * 0.62 + 18;
+  const w = Math.min(tw, g.padR - 16);
+  const x = g.W - w - 8;
+  return (
+    <g>
+      <rect x={g.W - w - 8} y={y - g.fsTag * 0.85} width={w} height={g.fsTag * 1.7} rx={g.fsTag * 0.35}
+        fill={color} fillOpacity="0.14" stroke={color} strokeOpacity="0.65" strokeWidth="1.2" />
+      <text x={g.W - w / 2 - 8} y={y + g.fsTag * 0.38} textAnchor="middle" fontSize={g.fsTag} fontWeight="800"
+        fontFamily="ui-monospace, monospace" fill={color} letterSpacing="0.5">
+        {text.toUpperCase()}
+      </text>
+      {/* connector to the axis */}
+      <line x1={g.W - g.padR} y1={y} x2={g.W - w - 10} y2={y} stroke={color} strokeOpacity="0.4" strokeWidth="1" />
+    </g>
+  );
+}
+
 /**
  * "One trade setup" story chart. Plays once through five stages;
- * four tabs jump between stages; Replay restarts. ~40 candles on
- * desktop, 25 on mobile (square). Reduced motion: finished chart.
+ * four tabs jump stages; Replay restarts. ~40 candles desktop,
+ * 25 mobile. Reduced motion: finished annotated chart.
  */
 export function TradeStory({ locale }: { locale: Locale }) {
   const reduce = useReducedMotion();
@@ -143,32 +177,29 @@ export function TradeStory({ locale }: { locale: Locale }) {
     return () => mq.removeEventListener('change', f);
   }, []);
 
+  const g = useMemo(() => geo(compact), [compact]);
   const n = compact ? 25 : 40;
   const candles = useMemo(() => buildCandles(n), [n]);
   const counts = useMemo(() => stageCounts(n), [n]);
-  const targetCount = counts[stage - 1];
-  const shown = useTween(targetCount, 1000);
+  const shown = useTween(counts[stage - 1], 1000);
   const visible = Math.floor(shown);
 
-  // autoplay the story once
   useEffect(() => {
     if (!auto || reduce || stage >= 5) return;
     const id = setTimeout(() => setStage((s) => Math.min(5, s + 1)), 2300);
     return () => clearTimeout(id);
   }, [auto, reduce, stage]);
 
-  const jump = (s: number) => {
-    setStage(s);
-    setAuto(false);
-  };
-  const replay = () => {
-    setStage(1);
-    setAuto(true);
-  };
+  const jump = (s: number) => { setStage(s); setAuto(false); };
+  const replay = () => { setStage(1); setAuto(true); };
 
-  const cw = (V - 90) / n; // candle slot width inside plot (right margin for labels)
-  const xOf = (i: number) => 20 + i * cw + cw / 2;
-  const bodyW = Math.max(5, cw * 0.55);
+  const yOf = (level: number) => {
+    const t = Math.min(1, Math.max(0, (level - L_MIN) / (L_MAX - L_MIN)));
+    return g.padT + (1 - t) * g.plotH;
+  };
+  const cw = g.plotW / n;
+  const xOf = (i: number) => g.padL + i * cw + cw / 2;
+  const bodyW = Math.max(compact ? 5 : 7, cw * 0.55);
 
   const zoneY1 = yOf(ZONE_HI);
   const zoneY2 = yOf(ZONE_LO);
@@ -177,108 +208,100 @@ export function TradeStory({ locale }: { locale: Locale }) {
   const tpY = yOf(TP_L);
   const liqY = yOf(RANGE_LOW);
   const bosY = yOf(RANGE_HIGH);
+  const sweepY = yOf(SWEEP_L);
+  const sweepIdx = Math.round(n * 0.35);
+  const sweepX = xOf(sweepIdx);
 
-  const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+  const axisX = g.W - g.padR;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* chart panel */}
       <div className={cn('relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/15 bg-gradient-to-b from-[#0a2f6e] via-navy to-[#001338] shadow-[0_30px_80px_rgba(0,18,60,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]', !compact && 'flex-1')}>
-        {/* outer glow */}
         <div
           className="pointer-events-none absolute -inset-px rounded-xl"
           style={{ boxShadow: '0 0 60px rgba(220,142,6,0.10), 0 0 120px rgba(1,120,215,0.12)' }}
           aria-hidden
         />
 
-        <svg viewBox={`0 0 ${V} ${H}`} className={cn('block w-full', compact ? 'aspect-square' : 'min-h-0 flex-1')} role="img" aria-label={t(locale, 'pub.chart_example')}>
-          {/* gridlines */}
+        <svg viewBox={`0 0 ${g.W} ${g.H}`} className={cn('block w-full', compact ? 'aspect-square' : 'min-h-0 flex-1')} role="img" aria-label={t(locale, 'pub.chart_example')} preserveAspectRatio="xMidYMid meet">
+          {/* gridlines + axis */}
           {[0.2, 0.4, 0.6, 0.8].map((f) => {
-            const y = PAD_T + f * plotH();
-            return (
-              <g key={f}>
-                <line x1="20" y1={y} x2={V - 70} y2={y} stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
-                <text x={V - 12} y={y - 4} textAnchor="end" fontSize="10" fontFamily={mono} fill="rgba(255,255,255,0.35)">
-                  {(1.0712 + f * 0.026).toFixed(4)}
-                </text>
-              </g>
-            );
+            const y = g.padT + f * g.plotH;
+            return <line key={f} x1={g.padL} y1={y} x2={axisX} y2={y} stroke="rgba(255,255,255,0.07)" strokeWidth="1" />;
           })}
+          <line x1={axisX} y1={g.padT} x2={axisX} y2={g.H - g.padB} stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
 
-          {/* ---- annotations (cumulative on desktop, current-only on mobile) ---- */}
-          {!compact && stage >= 1 && (
+          {/* ---- annotations ---- */}
+          {/* Liquidity — shown from stage 1 */}
+          {stage >= 1 && (
             <g>
-              <line x1="20" y1={liqY} x2={V - 70} y2={liqY} stroke="rgba(220,142,6,0.55)" strokeWidth="1" strokeDasharray="4 5" />
-              <text x={V - 76} y={liqY - 6} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#DC8E06" letterSpacing="1">
-                {t(locale, 'pub.lbl_liquidity').toUpperCase()}
-              </text>
-            </g>
-          )}
-          {compact && stage === 1 && (
-            <g>
-              <line x1="20" y1={liqY} x2={V - 70} y2={liqY} stroke="rgba(220,142,6,0.55)" strokeWidth="1" strokeDasharray="4 5" />
-              <text x={V - 76} y={liqY - 6} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#DC8E06" letterSpacing="1">
-                {t(locale, 'pub.lbl_liquidity').toUpperCase()}
-              </text>
-            </g>
-          )}
-          {!compact && stage >= 2 && (
-            <g>
-              <text x={xOf(Math.min(visible - 1, n - 1)) + 8} y={yOf(0.30) - 10} fontSize="11" fontWeight="700" fontFamily={mono} fill="#F87171" letterSpacing="1">
-                {t(locale, 'pub.lbl_sweep').toUpperCase()}
-              </text>
-            </g>
-          )}
-          {compact && stage === 2 && (
-            <text x={xOf(Math.min(visible - 1, n - 1)) + 8} y={yOf(0.30) - 10} fontSize="11" fontWeight="700" fontFamily={mono} fill="#F87171" letterSpacing="1">
-              {t(locale, 'pub.lbl_sweep').toUpperCase()}
-            </text>
-          )}
-          {!compact && stage >= 3 && (
-            <g>
-              <line x1="20" y1={bosY} x2={V - 70} y2={bosY} stroke="rgba(52,211,153,0.5)" strokeWidth="1" strokeDasharray="4 5" />
-              <text x={V - 76} y={bosY - 6} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#34D399" letterSpacing="1">
-                {t(locale, 'pub.lbl_bos').toUpperCase()}
-              </text>
-            </g>
-          )}
-          {compact && stage === 3 && (
-            <g>
-              <line x1="20" y1={bosY} x2={V - 70} y2={bosY} stroke="rgba(52,211,153,0.5)" strokeWidth="1" strokeDasharray="4 5" />
-              <text x={V - 76} y={bosY - 6} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#34D399" letterSpacing="1">
-                {t(locale, 'pub.lbl_bos').toUpperCase()}
-              </text>
-            </g>
-          )}
-
-          {/* demand zone + trade levels (stage >= 4) */}
-          {(stage >= 4) && (
-            <g>
-              <rect x="20" y={zoneY1} width={V - 90} height={zoneY2 - zoneY1} fill="rgba(1,120,215,0.10)" stroke="rgba(1,120,215,0.45)" strokeWidth="1" />
-              {!compact && (
-                <>
-                  <line x1="20" y1={entryY} x2={V - 70} y2={entryY} stroke="#34D399" strokeWidth="1.5" strokeDasharray="6 4" />
-                  <line x1="20" y1={slY} x2={V - 70} y2={slY} stroke="#F87171" strokeWidth="1.5" strokeDasharray="6 4" />
-                  <line x1="20" y1={tpY} x2={V - 70} y2={tpY} stroke="#DC8E06" strokeWidth="1.5" strokeDasharray="6 4" />
-                  <text x={V - 76} y={entryY - 5} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#34D399" letterSpacing="1">{t(locale, 'pub.lbl_entry').toUpperCase()}</text>
-                  <text x={V - 76} y={slY - 5} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#F87171" letterSpacing="1">{t(locale, 'pub.lbl_stop').toUpperCase()}</text>
-                  <text x={V - 76} y={tpY - 5} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#DC8E06" letterSpacing="1">{t(locale, 'pub.lbl_target').toUpperCase()}</text>
-                </>
+              <line x1={g.padL} y1={liqY} x2={axisX} y2={liqY} stroke="rgba(220,142,6,0.55)" strokeWidth="1" strokeDasharray="4 5" />
+              {compact ? (
+                <text x={axisX - 8} y={liqY - 8} textAnchor="end" fontSize={g.fs} fontWeight="700" fontFamily="ui-monospace, monospace" fill="#DC8E06" letterSpacing="1">
+                  {t(locale, 'pub.lbl_liquidity').toUpperCase()}
+                </text>
+              ) : (
+                <AxisTag g={g} y={liqY} color="#DC8E06" text={t(locale, 'pub.lbl_liquidity')} />
               )}
-              {compact && (
-                <text x={V - 76} y={zoneY1 - 6} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#60A5FA" letterSpacing="1">
+            </g>
+          )}
+
+          {/* Sweep — stage 2; label sits beside the wick, off the candles */}
+          {stage >= 2 && (
+            <g>
+              <circle cx={sweepX} cy={sweepY} r={compact ? 6 : 8} fill="none" stroke="#F87171" strokeWidth="2" opacity="0.9" />
+              {compact ? (
+                <text x={axisX - 8} y={sweepY - 8} textAnchor="end" fontSize={g.fs} fontWeight="700" fontFamily="ui-monospace, monospace" fill="#F87171" letterSpacing="1">
+                  {t(locale, 'pub.lbl_sweep').toUpperCase()}
+                </text>
+              ) : (
+                <text x={Math.min(sweepX + 14, axisX - 120)} y={sweepY + g.fs * 0.4} fontSize={g.fs} fontWeight="700" fontFamily="ui-monospace, monospace" fill="#F87171" letterSpacing="1">
+                  {t(locale, 'pub.lbl_sweep').toUpperCase()}
+                </text>
+              )}
+            </g>
+          )}
+
+          {/* Break of structure — stage 3 */}
+          {stage >= 3 && (
+            <g>
+              <line x1={g.padL} y1={bosY} x2={axisX} y2={bosY} stroke="rgba(52,211,153,0.5)" strokeWidth="1" strokeDasharray="4 5" />
+              {compact ? (
+                <text x={axisX - 8} y={bosY - 8} textAnchor="end" fontSize={g.fs} fontWeight="700" fontFamily="ui-monospace, monospace" fill="#34D399" letterSpacing="1">
+                  {t(locale, 'pub.lbl_bos').toUpperCase()}
+                </text>
+              ) : (
+                <AxisTag g={g} y={bosY} color="#34D399" text={t(locale, 'pub.lbl_bos')} />
+              )}
+            </g>
+          )}
+
+          {/* demand zone + trade levels — stage 4+ */}
+          {stage >= 4 && (
+            <g>
+              <rect x={g.padL} y={zoneY1} width={axisX - g.padL} height={zoneY2 - zoneY1}
+                fill="rgba(1,120,215,0.10)" stroke="rgba(1,120,215,0.45)" strokeWidth="1" />
+              <line x1={g.padL} y1={entryY} x2={axisX} y2={entryY} stroke="#34D399" strokeWidth="1.5" strokeDasharray="6 4" />
+              <line x1={g.padL} y1={slY} x2={axisX} y2={slY} stroke="#F87171" strokeWidth="1.5" strokeDasharray="6 4" />
+              <line x1={g.padL} y1={tpY} x2={axisX} y2={tpY} stroke="#DC8E06" strokeWidth="1.5" strokeDasharray="6 4" />
+              {compact ? (
+                <text x={axisX - 8} y={entryY - 8} textAnchor="end" fontSize={g.fs} fontWeight="700" fontFamily="ui-monospace, monospace" fill="#60A5FA" letterSpacing="1">
                   {t(locale, 'pub.lbl_entry').toUpperCase()}
                 </text>
+              ) : (
+                <>
+                  <AxisTag g={g} y={entryY} color="#34D399" text={t(locale, 'pub.lbl_entry')} />
+                  <AxisTag g={g} y={slY} color="#F87171" text={t(locale, 'pub.lbl_stop')} />
+                  <AxisTag g={g} y={tpY} color="#DC8E06" text={t(locale, 'pub.lbl_target')} />
+                </>
               )}
             </g>
           )}
           {compact && stage === 5 && (
-            <g>
-              <line x1="20" y1={tpY} x2={V - 70} y2={tpY} stroke="#DC8E06" strokeWidth="1.5" strokeDasharray="6 4" />
-              <text x={V - 76} y={tpY - 5} textAnchor="end" fontSize="11" fontWeight="700" fontFamily={mono} fill="#DC8E06" letterSpacing="1">
-                {t(locale, 'pub.lbl_target').toUpperCase()}
-              </text>
-            </g>
+            <text x={axisX - 8} y={tpY - 8} textAnchor="end" fontSize={g.fs} fontWeight="700" fontFamily="ui-monospace, monospace" fill="#DC8E06" letterSpacing="1">
+              {t(locale, 'pub.lbl_target').toUpperCase()}
+            </text>
           )}
 
           {/* candles */}
@@ -295,21 +318,16 @@ export function TradeStory({ locale }: { locale: Locale }) {
               const top = Math.min(yO, yC);
               const bh = Math.max(3, Math.abs(yC - yO));
               return (
-                <motion.g
-                  key={i}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.25, delay: Math.min(0.5, (i % 12) * 0.02) }}
-                >
-                  <line x1={x} y1={yH} x2={x} y2={yL} stroke={col} strokeWidth="1.6" opacity="0.9" />
-                  <rect x={x - bodyW / 2} y={top} width={bodyW} height={bh} fill={col} opacity="0.9" rx="1" />
+                <motion.g key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, delay: Math.min(0.5, (i % 12) * 0.02) }}>
+                  <line x1={x} y1={yH} x2={x} y2={yL} stroke={col} strokeWidth={compact ? 1.4 : 1.8} opacity="0.95" />
+                  <rect x={x - bodyW / 2} y={top} width={bodyW} height={bh} fill={col} opacity="0.95" rx="1" />
                 </motion.g>
               );
             })}
           </g>
         </svg>
 
-        {/* chrome: illustrative tag + replay */}
+        {/* chrome */}
         <div className="absolute left-3 top-3 rounded-sm border border-white/15 bg-navy/80 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-white/60 backdrop-blur-sm">
           {t(locale, 'pub.chart_example')}
         </div>
@@ -337,12 +355,8 @@ export function TradeStory({ locale }: { locale: Locale }) {
               role="tab"
               aria-selected={stage === s}
               onClick={() => jump(s)}
-              className={cn(
-                'rounded-md border px-2 py-2 text-left transition-colors sm:px-3',
-                active
-                  ? 'border-gold/60 bg-gold/10'
-                  : 'border-white/12 bg-white/[0.03] hover:border-white/30',
-              )}
+              className={cn('rounded-md border px-2 py-2 text-left transition-colors sm:px-3',
+                active ? 'border-gold/60 bg-gold/10' : 'border-white/12 bg-white/[0.03] hover:border-white/30')}
             >
               <span className={cn('block font-mono text-[10px] font-bold', active ? 'text-gold' : 'text-white/40')}>
                 {String(s).padStart(2, '0')}

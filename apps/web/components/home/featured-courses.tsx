@@ -61,7 +61,7 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
         </div>
 
         {selected ? (
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+          <div className={cn('mt-10 grid grid-cols-1 gap-8 lg:gap-12', filtered.length > 1 && 'lg:grid-cols-[1.25fr_1fr]')}>
             {/* large stage */}
             <Link
               href={`/courses/${selected.slug}`}
@@ -100,7 +100,8 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
               </div>
             </Link>
 
-            {/* compact selectable index */}
+            {/* compact selectable index — hidden when only one course matches */}
+            {filtered.length > 1 && (
             <div className="flex flex-col divide-y divide-white/10 border-y border-white/10">
               {filtered.map((c, i) => {
                 const active = c.id === selected.id;
@@ -150,6 +151,7 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
                 <p className="py-10 text-center text-sm text-white/50">{t(locale, 'pub.no_results')}</p>
               )}
             </div>
+            )}
           </div>
         ) : (
           <p className="mt-10 text-sm text-white/50">{t(locale, 'pub.no_results')}</p>
