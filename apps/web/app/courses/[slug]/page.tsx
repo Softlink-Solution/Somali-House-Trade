@@ -177,6 +177,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
           {/* right card — first on mobile (preview first), right column on desktop, overlaps hero */}
           <aside className="order-first min-[1024px]:order-last min-[1024px]:sticky min-[1024px]:top-24 min-[1024px]:-mt-56 min-[1024px]:self-start">
             <PurchaseCard
+              slug={course.slug}
               priceCents={course.priceCents}
               lessons={allLessons}
               totalLessons={totalLessons}
@@ -335,12 +336,21 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             <p className="num font-heading text-xl font-extrabold text-ink">{course.priceCents === 0 ? t(locale, 'pub.free') : `$${(course.priceCents / 100).toFixed(0)}`}</p>
             <p className="truncate text-[11px] text-muted">{course.title}</p>
           </div>
-          <Link
-            href="/register"
-            className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-blue px-6 text-sm font-bold text-white shadow-[0_4px_14px_rgba(1,120,215,0.4)]"
-          >
-            <BellRinging className="h-4 w-4" weight="duotone" /> {t(locale, 'pub.get_notified')}
-          </Link>
+          {course.priceCents === 0 ? (
+            <Link
+              href={`/learn/${course.slug}`}
+              className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-blue px-6 text-sm font-bold text-white shadow-[0_4px_14px_rgba(1,120,215,0.4)]"
+            >
+              <BookOpen className="h-4 w-4" weight="duotone" /> {t(locale, 'learn.enroll_now')}
+            </Link>
+          ) : (
+            <Link
+              href="/register"
+              className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-blue px-6 text-sm font-bold text-white shadow-[0_4px_14px_rgba(1,120,215,0.4)]"
+            >
+              <BellRinging className="h-4 w-4" weight="duotone" /> {t(locale, 'pub.get_notified')}
+            </Link>
+          )}
         </div>
       </div>
       <div className="h-20 min-[1024px]:hidden" />

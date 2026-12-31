@@ -62,6 +62,9 @@ model User {
   auditLogs      AuditLog[]     @relation("Actor")
   courses        Course[]       @relation("CourseTeacher")
   savedReports   SavedReport[]
+  enrollments    Enrollment[]
+  attempts       Attempt[]
+  certificates   Certificate[]
 }
 
 model OAuthAccount {
@@ -175,6 +178,134 @@ model Course {
   @@index([status, publishedAt])
   @@index([categoryId])
   @@index([teacherId])
+
+  modules      Module[]
+  enrollments  Enrollment[]
+  exams        Exam[]
+  certificates Certificate[]
+}
+
+// ── Learning (Phase 3) ────────────────────────────────────────────────
+model Module {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title     String
+  sortOrder Int      @default(0)
+  lessons   Lesson[]
+
+  @@index([courseId, sortOrder])
+}
+
+enum LessonKind {
+  VIDEO
+  PDF
+  TEXT
+  QUIZ
+}
+
+model Lesson {
+  id          String      @id @default(cuid())
+  moduleId    String
+  module      Module      @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title       String
+  kind        LessonKind  @default(VIDEO)
+  durationMin Int?
+  videoUrl    String? // YouTube URL or provider ID — never self-hosted video
+  content     String? // TEXT lessons / PDF description
+  assetKey    String? // private file key in S3 (PDFs, downloads)
+  isPreview   Boolean     @default(false)
+  sortOrder   Int         @default(0)
+  progress    LessonProgress[]
+
+  @@index([moduleId, sortOrder])
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  REFUNDED
+}
+
+model Enrollment {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId    String
+  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  status      EnrollmentStatus @default(ACTIVE)
+  source      String           @default("manual") // manual | purchase:<orderId> | invite
+  enrolledAt  DateTime         @default(now())
+  completedAt DateTime?
+  progress    LessonProgress[]
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id           String     @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lessonId     String
+  lesson       Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  positionSec  Int        @default(0) // last playback position (video)
+  completedAt  DateTime?
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([enrollmentId, lessonId])
+}
+
+model Exam {
+  id         String   @id @default(cuid())
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title      String
+  passScore  Int      @default(70) // percent
+  questions  Question[]
+  attempts   Attempt[]
+
+  @@index([courseId])
+}
+
+model Question {
+  id            String  @id @default(cuid())
+  examId        String
+  exam          Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  text          String
+  options       Json    // string[]
+  correctIndex  Int
+  sortOrder     Int     @default(0)
+
+  @@index([examId, sortOrder])
+}
+
+model Attempt {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examId      String
+  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  score       Int? // percent, null while in progress
+  passed      Boolean?
+  answers     Json? // { questionId: chosenIndex }
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+
+  @@index([userId, examId])
+}
+
+model Certificate {
+  id         String    @id @default(cuid())
+  certNo     String    @unique // public verification ID
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId   String
+  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  issuedAt   DateTime  @default(now())
+  revokedAt  DateTime?
+
+  @@unique([userId, courseId])
 }
 
 model AuditLog {
