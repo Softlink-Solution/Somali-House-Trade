@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import type { Role, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -146,6 +147,42 @@ export class AdminService {
     });
   }
 
+  /** Certificate registry — list for admin review. */
+  async listCertificates() {
+    return this.prisma.certificate.findMany({
+      orderBy: { issuedAt: 'desc' },
+      take: 200,
+      select: {
+        id: true, certNo: true, studentName: true, courseTitle: true,
+        teacherName: true, courseSlug: true, issuedAt: true,
+        revokedAt: true, revokedReason: true,
+        user: { select: { email: true } },
+      },
+    });
+  }
+
+  /** Revoke a certificate with a mandatory reason (audited). */
+  async revokeCertificate(id: string, reason: string, actor: AuthUser, ip?: string) {
+    const cert = await this.prisma.certificate.findUnique({ where: { id } });
+    if (!cert) throw new NotFoundException('Certificate not found');
+    if (cert.revokedAt) throw new BadRequestException('Certificate already revoked');
+    const trimmed = reason.trim();
+    if (!trimmed) throw new BadRequestException('A revocation reason is required');
+    const updated = await this.prisma.certificate.update({
+      where: { id },
+      data: { revokedAt: new Date(), revokedReason: trimmed, revokedById: actor.id },
+    });
+    await this.audit.log({
+      actorId: actor.id,
+      action: 'admin.certificate.revoked',
+      entity: 'certificate',
+      entityId: id,
+      metadata: { certNo: cert.certNo, reason: trimmed },
+      ip,
+    });
+    return updated;
+  }
+
   /** Catalogue review queue — pending content awaiting written approval. */
   async listCourses(status?: string) {
     const items = await this.prisma.course.findMany({
@@ -160,16 +197,33 @@ export class AdminService {
         approvalNote: true,
         priceCents: true,
         imageUrl: true,
+        description: true,
+        summary: true,
         curriculum: true,
         createdAt: true,
         teacher: { select: { name: true, email: true } },
+        modules: {
+          orderBy: { sortOrder: 'asc' },
+          select: {
+            id: true, title: true, sortOrder: true,
+            lessons: {
+              orderBy: { sortOrder: 'asc' },
+              select: { id: true, title: true, kind: true, durationMin: true, isPreview: true },
+            },
+          },
+        },
+        exams: {
+          orderBy: { id: 'asc' },
+          select: {
+            id: true, title: true, isBank: true, passScore: true,
+            _count: { select: { questions: true } },
+          },
+        },
       },
     });
     return items.map((c) => {
-      const modules = Array.isArray(c.curriculum) ? (c.curriculum as { lessons?: unknown[] }[]) : [];
-      const lessonCount = modules.reduce((s, m) => s + (m.lessons?.length ?? 0), 0);
       const { curriculum: _c, ...rest } = c;
-      return { ...rest, lessonCount };
+      return rest;
     });
   }
 
@@ -187,6 +241,11 @@ export class AdminService {
   ) {
     const course = await this.prisma.course.findUnique({ where: { id } });
     if (!course) throw new BadRequestException('Course not found');
+    // Review actions apply only to courses awaiting review — a published
+    // course is unpublished explicitly, never silently re-reviewed.
+    if (course.status !== 'PENDING_REVIEW') {
+      throw new BadRequestException(`Course is ${course.status}, not pending review`);
+    }
     const trimmed = note?.trim() ?? '';
     if (action === 'approve' && !trimmed) {
       throw new BadRequestException('Written approval note is required to publish');
@@ -204,6 +263,31 @@ export class AdminService {
       entity: 'course',
       entityId: id,
       metadata: { slug: course.slug, approvalNote: trimmed || undefined },
+      ip,
+    });
+    return { id: updated.id, slug: updated.slug, status: updated.status };
+  }
+
+  /**
+   * Unpublish a live course → DRAFT. Hidden from the public catalogue and
+   * new enrolments; enrolled students keep access and certificates.
+   */
+  async unpublishCourse(id: string, actor: AuthUser, ip?: string) {
+    const course = await this.prisma.course.findUnique({ where: { id } });
+    if (!course) throw new BadRequestException('Course not found');
+    if (course.status !== 'PUBLISHED') {
+      throw new BadRequestException(`Course is ${course.status}, not published`);
+    }
+    const updated = await this.prisma.course.update({
+      where: { id },
+      data: { status: 'DRAFT' },
+    });
+    await this.audit.log({
+      actorId: actor.id,
+      action: 'admin.course.unpublished',
+      entity: 'course',
+      entityId: id,
+      metadata: { slug: course.slug, title: course.title },
       ip,
     });
     return { id: updated.id, slug: updated.slug, status: updated.status };

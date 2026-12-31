@@ -257,13 +257,17 @@ model LessonProgress {
 }
 
 model Exam {
-  id         String   @id @default(cuid())
-  courseId   String
-  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  title      String
-  passScore  Int      @default(70) // percent
-  questions  Question[]
-  attempts   Attempt[]
+  id            String   @id @default(cuid())
+  courseId      String
+  course        Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title         String
+  passScore     Int      @default(70) // percent
+  maxAttempts   Int      @default(3) // server-enforced
+  cooldownHours Int      @default(24) // hours between attempts
+  timeLimitMin  Int? // server-enforced timer; null = untimed
+  isBank        Boolean  @default(false) // question bank — not assigned to students
+  questions     Question[]
+  attempts      Attempt[]
 
   @@index([courseId])
 }
@@ -285,7 +289,9 @@ model Attempt {
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   examId      String
-  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  // Restrict: an exam with attempts can never be deleted, so past
+  // results (score/passed/answers snapshot) are always preserved.
+  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Restrict)
   score       Int? // percent, null while in progress
   passed      Boolean?
   answers     Json? // { questionId: chosenIndex }
@@ -296,14 +302,21 @@ model Attempt {
 }
 
 model Certificate {
-  id         String    @id @default(cuid())
-  certNo     String    @unique // public verification ID
-  userId     String
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courseId   String
-  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  issuedAt   DateTime  @default(now())
-  revokedAt  DateTime?
+  id            String    @id @default(cuid())
+  certNo        String    @unique // public verification ID (random, unguessable)
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId      String
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  // Snapshot fields — stored as they were at issue time; never updated.
+  studentName   String    @default("")
+  courseTitle   String    @default("")
+  teacherName   String    @default("")
+  courseSlug    String    @default("")
+  issuedAt      DateTime  @default(now())
+  revokedAt     DateTime?
+  revokedReason String?
+  revokedById   String?
 
   @@unique([userId, courseId])
 }

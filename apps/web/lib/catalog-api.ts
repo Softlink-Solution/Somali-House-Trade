@@ -47,10 +47,27 @@ export type CurriculumLesson = {
 };
 export type CurriculumModule = { title: string; lessons: CurriculumLesson[] };
 
+/** Real module/lesson rows from the course builder (Phase 3). */
+export type BuilderModule = {
+  id: string;
+  title: string;
+  sortOrder: number;
+  lessons: {
+    id: string;
+    title: string;
+    kind: 'VIDEO' | 'PDF' | 'TEXT' | 'QUIZ';
+    durationMin: number | null;
+    videoUrl: string | null;
+    isPreview: boolean;
+    sortOrder: number;
+  }[];
+};
+
 export type CourseDetail = CourseCardData & {
   description: string;
   outcomes: string[];
   curriculum: CurriculumModule[] | null;
+  modules?: BuilderModule[];
 };
 
 export type Teacher = {

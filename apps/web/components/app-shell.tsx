@@ -4,11 +4,13 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Award,
   Bell,
   BookOpen,
   CheckCheck,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   CreditCard,
   FileBarChart,
   FileText,
@@ -126,7 +128,7 @@ function dashItems(home: string, role: string): NavDef[] {
 
 function mainNav(home: string, role: string): NavDef[] {
   const coursesHref =
-    role === 'STUDENT' ? '/learn#catalog' : role === 'TEACHER' ? '/teacher#courses' : '/courses';
+    role === 'STUDENT' ? '/learn#catalog' : role === 'TEACHER' ? '/teacher/courses' : '/courses';
   const items: NavDef[] = [
     { labelKey: 'nav.home', icon: Home, href: home },
     { labelKey: 'nav.courses', icon: BookOpen, href: coursesHref },
@@ -135,6 +137,10 @@ function mainNav(home: string, role: string): NavDef[] {
   ];
   if (['SUPER_ADMIN', 'ADMIN', 'FINANCE'].includes(role)) {
     items.push({ labelKey: 'nav.report_builder', icon: FileBarChart, href: '/reports' });
+  }
+  if (['SUPER_ADMIN', 'ADMIN'].includes(role)) {
+    items.push({ labelKey: 'wf.review_queue', icon: ClipboardCheck, href: '/admin/review' });
+    items.push({ labelKey: 'cert.admin_title', icon: Award, href: '/admin/certificates' });
   }
   return items;
 }

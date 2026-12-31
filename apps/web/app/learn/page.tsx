@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, GraduationCap, Lifebuoy, ShieldCheck } from '@phosphor-icons/react';
+import { Medal, ArrowRight, BookOpen, DownloadSimple, GraduationCap, Lifebuoy, ShieldCheck } from '@phosphor-icons/react';
 import { AppShell } from '@/components/app-shell';
 import { FadeUp, KPI_SPAN, RoleGrid, SampleBadge } from '@/components/role-dashboard';
 import { KpiCard } from '@/components/widgets/kpi-card';
@@ -12,7 +12,7 @@ import { ExamList } from '@/components/widgets/exam-list';
 import { ChatCard } from '@/components/widgets/chat-card';
 import { QuickActions } from '@/components/widgets/quick-actions';
 import { studentKpis, USE_SAMPLE_DATA } from '@/lib/sample-data';
-import { getMyCourses, type LearnCourseCard } from '@/lib/learn-api';
+import { certificatePdfUrl, getCertificates, getMyCourses, type Certificate, type LearnCourseCard } from '@/lib/learn-api';
 import { t, ti, tr, readLocale, type Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -87,10 +87,66 @@ function MyCourses({ locale }: { locale: Locale }) {
   );
 }
 
+function MyCertificates({ locale }: { locale: Locale }) {
+  const [certs, setCerts] = useState<Certificate[] | null>(null);
+
+  useEffect(() => {
+    getCertificates().then(setCerts).catch(() => setCerts([]));
+  }, []);
+
+  if (!certs || certs.length === 0) return null;
+
+  return (
+    <section className="mb-8">
+      <h2 className="mb-4 font-heading text-lg font-bold text-ink">{t(locale, 'cert.title')}</h2>
+      <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
+        {certs.map((c) => (
+          <div key={c.id} className="rounded-2xl border border-border bg-card p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint-gold text-gold">
+                  <Medal className="h-5 w-5" weight="duotone" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-heading text-[15px] font-bold text-ink">{c.courseTitle}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted">{c.studentName} · {c.teacherName}</p>
+                </div>
+              </div>
+              {c.revokedAt && (
+                <span className="shrink-0 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-bold text-red-700">
+                  {t(locale, 'cert.revoked')}
+                </span>
+              )}
+            </div>
+            <p className="mt-3 font-mono text-[11px] text-muted">{c.certNo}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <a
+                href={certificatePdfUrl(c.id, locale === 'so' ? 'so' : 'en')}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-blue px-3 text-xs font-bold text-white transition-colors hover:bg-blue/90"
+              >
+                <DownloadSimple className="h-3.5 w-3.5" /> {t(locale, locale === 'so' ? 'cert.download_so' : 'cert.download_en')}
+              </a>
+              <a
+                href={`/verify/${c.certNo}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-bold text-ink transition-colors hover:bg-surface"
+              >
+                {t(locale, 'cert.verify')}
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function LearnGrid({ locale }: { locale: Locale }) {
   return (
     <>
       <MyCourses locale={locale} />
+      <MyCertificates locale={locale} />
       <RoleGrid>
         {/* Row 1-2: KPIs 1-9, progress ring 10-12 spanning both rows */}
         {studentKpis().map((k, i) => (

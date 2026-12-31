@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Play, YoutubeLogo } from '@phosphor-icons/react';
 import { t, type Locale } from '@sth/shared';
+import { cn } from '@/lib/utils';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog';
@@ -30,10 +31,12 @@ export function PreviewModal({
   lessons,
   locale,
   triggerLabel,
+  triggerClassName,
 }: {
   lessons: CurriculumLesson[];
   locale: Locale;
   triggerLabel?: string;
+  triggerClassName?: string;
 }) {
   const playable = lessons.filter((l) => l.videoUrl && youtubeId(l.videoUrl));
   const [open, setOpen] = useState(false);
@@ -45,7 +48,7 @@ export function PreviewModal({
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setActive(null); }}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="w-full">
+        <Button variant="outline" className={cn('w-full', triggerClassName)}>
           <Play className="h-4 w-4" weight="fill" /> {triggerLabel ?? t(locale, 'pub.preview_this')}
         </Button>
       </DialogTrigger>

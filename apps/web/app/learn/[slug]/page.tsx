@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
-  ArrowLeft, ArrowSquareOut, CheckCircle, Circle, FileText, Lock,
+  ArrowLeft, ArrowSquareOut, CheckCircle, Circle, ClipboardText, FileText, Lock,
   MonitorPlay, Play, VideoCamera,
 } from '@phosphor-icons/react';
 import { t, ti, type Locale } from '@sth/shared';
@@ -12,8 +12,8 @@ import { AppShell } from '@/components/app-shell';
 import { EnrollButton } from '@/components/public/enroll-button';
 import { youtubeId } from '@/components/public/lesson-play';
 import {
-  getLearnCourse, markLesson,
-  type LearnCourseDetail, type LearnLesson,
+  getCourseExams, getLearnCourse, markLesson,
+  type CourseExam, type LearnCourseDetail, type LearnLesson,
 } from '@/lib/learn-api';
 import { readLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -88,6 +88,7 @@ function LearnPlayer({ slug }: { slug: string }) {
   const [error, setError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [exams, setExams] = useState<CourseExam[]>([]);
 
   useEffect(() => { setLocale(readLocale()); }, []);
 
@@ -103,6 +104,11 @@ function LearnPlayer({ slug }: { slug: string }) {
   }, [slug]);
 
   useEffect(load, [load]);
+
+  useEffect(() => {
+    if (!data?.enrolled || !data.course.id) return;
+    getCourseExams(data.course.id).then(setExams).catch(() => setExams([]));
+  }, [data?.enrolled, data?.course.id]);
 
   const lessons = useMemo(() => data?.modules.flatMap((m) => m.lessons) ?? [], [data]);
   const selected = lessons.find((l) => l.id === selectedId) ?? null;
@@ -159,6 +165,51 @@ function LearnPlayer({ slug }: { slug: string }) {
           <EnrollButton slug={slug} locale={locale} className="w-auto min-w-[180px]" />
         )}
       </div>
+
+      {data.enrolled && exams.length > 0 && (
+        <section className="rounded-2xl border border-border bg-card">
+          <div className="border-b border-border px-5 py-4">
+            <h2 className="font-heading text-base font-bold text-ink">{t(locale, 'ex.title')}</h2>
+            <p className="mt-0.5 text-[11px] text-muted">{t(locale, 'ex.required_for_completion')}</p>
+          </div>
+          <ul className="divide-y divide-border/60">
+            {exams.map((ex) => {
+              const status = ex.passed
+                ? { label: t(locale, 'ex.result_pass'), cls: 'bg-green-100 text-green-800' }
+                : ex.attemptsLeft <= 0
+                  ? { label: t(locale, 'ex.result_fail'), cls: 'bg-surface text-muted' }
+                  : ex.cooldownUntil
+                    ? { label: t(locale, 'ex.cooldown_wait').replace('{time}', new Date(ex.cooldownUntil).toLocaleString(locale === 'so' ? 'so-SO' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })), cls: 'bg-amber-100 text-amber-800' }
+                    : { label: ti(locale, 'ex.attempts_left', { n: String(ex.attemptsLeft) }), cls: 'bg-tint-blue text-blue' };
+              return (
+                <li key={ex.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                  <ClipboardText className="h-5 w-5 shrink-0 text-blue" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink">{ex.title}</p>
+                    <p className="text-[11px] text-muted">
+                      {ex.questionCount} {t(locale, 'ex.questions').toLowerCase()} · {t(locale, 'ex.pass_score')}: {ex.passScore}%
+                      {ex.bestScore != null && ` · ${t(locale, 'ex.score')}: ${ex.bestScore}%`}
+                      {ex.timeLimitMin != null && ` · ${ex.timeLimitMin} min`}
+                    </p>
+                  </div>
+                  <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-bold', status.cls)}>{status.label}</span>
+                  {!ex.passed && ex.attemptsLeft > 0 && !ex.cooldownUntil && (
+                    <Link
+                      href={`/learn/exams/${ex.id}`}
+                      className={cn(
+                        'flex h-9 items-center rounded-full px-4 text-xs font-bold transition-colors',
+                        ex.inProgressAttemptId ? 'border border-blue bg-tint-blue text-blue' : 'bg-blue text-white hover:bg-blue/90',
+                      )}
+                    >
+                      {ex.inProgressAttemptId ? t(locale, 'ex.resume') : t(locale, 'ex.start')}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-6 min-[1024px]:grid-cols-[minmax(0,1fr)_360px]">
         {/* player column */}

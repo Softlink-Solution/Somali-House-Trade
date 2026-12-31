@@ -38,13 +38,21 @@ export class TeacherController {
     });
   }
 
-  /** Own courses — for the image manager. */
+  /** Own courses — for the image manager and course builder. */
   @Get('courses')
   courses(@CurrentUser() user: AuthUser) {
     return this.prisma.course.findMany({
       where: { teacherId: user.id },
       orderBy: { createdAt: 'desc' },
-      select: { id: true, slug: true, title: true, imageUrl: true, status: true },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        imageUrl: true,
+        status: true,
+        priceCents: true,
+        modules: { select: { _count: { select: { lessons: true } } } },
+      },
     });
   }
 
