@@ -76,27 +76,14 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
                 iconClassName="h-16 w-16"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
-                  <span className="rounded-sm bg-gold px-2 py-1 text-navy">{selected.category.name}</span>
-                  <span className="rounded-sm border border-white/25 px-2 py-1 text-white/70">
-                    {t(locale, `pub.level_${selected.level}`)}
-                  </span>
-                  <span className="rounded-sm border border-white/25 px-2 py-1 text-white/70">{selected.language.toUpperCase()}</span>
-                </div>
-                <h3 className="mt-4 max-w-2xl font-heading text-2xl font-extrabold leading-tight tracking-tight transition-colors group-hover:text-gold sm:text-4xl">
-                  {selected.title}
-                </h3>
-                <p className="mt-3 max-w-xl line-clamp-2 text-sm leading-relaxed text-white/65">{selected.summary}</p>
-                <div className="mt-5 flex items-center justify-between gap-4">
-                  <span className="font-mono text-lg font-bold tabular-nums text-gold">
-                    {formatPrice(selected.priceCents, locale)}
-                  </span>
-                  <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 transition-colors group-hover:text-gold">
-                    {t(locale, 'pub.open_course')}
-                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" weight="bold" />
-                  </span>
-                </div>
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 p-6 sm:p-8">
+                <span className="font-mono text-lg font-bold tabular-nums text-gold">
+                  {formatPrice(selected.priceCents, locale)}
+                </span>
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 transition-colors group-hover:text-gold">
+                  {t(locale, 'pub.open_course')}
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" weight="bold" />
+                </span>
               </div>
             </Link>
 

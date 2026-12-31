@@ -1,13 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, GraduationCap } from '@phosphor-icons/react/dist/ssr';
-import { t, tc } from '@/lib/i18n';
-import { pageLocale, getTeacher } from '@/lib/catalog-api';
+import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
+import { t, type Locale } from '@/lib/i18n';
+import { pageLocale, getCourse, getTeacher, type CurriculumLesson } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CatalogError } from '@/components/public/catalog-error';
-import { CourseCard } from '@/components/public/course-card';
-import { EmptyState } from '@/components/ui/data-state';
-import { BookOpen } from '@phosphor-icons/react/dist/ssr';
+import { TeacherProfile } from '@/components/teachers/teacher-profile';
+import type { TeacherCourseEntry } from '@/components/teachers/teacher-course-card';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,9 +14,34 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: teacher?.name ?? 'Teacher' };
 }
 
-export default async function TeacherPage({ params }: { params: Promise<{ id: string }> }) {
+const YT_RE = /(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/;
+const yt = (url?: string | null) => !!url && YT_RE.test(url);
+
+function buildEntry(course: TeacherCourseEntry['course'], detail: Awaited<ReturnType<typeof getCourse>>): TeacherCourseEntry {
+  const modules = detail?.curriculum ?? [];
+  const lessons: CurriculumLesson[] = modules.flatMap((m) => m.lessons ?? []);
+  const playable = lessons.filter((l) => yt(l.videoUrl));
+  const previewLessons = course.priceCents === 0
+    ? playable
+    : lessons.filter((l) => l.preview && yt(l.videoUrl));
+  return {
+    course,
+    lessonCount: lessons.length,
+    durationSec: lessons.reduce((s, l) => s + (l.durationSec ?? (l.durationMin || 0) * 60), 0),
+    previewLessons,
+  };
+}
+
+export default async function TeacherPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
-  const locale = await pageLocale();
+  const sp = await searchParams;
+  const locale: Locale = await pageLocale();
   const teacher = await getTeacher(id);
   if (teacher === undefined) {
     return (
@@ -28,63 +52,38 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
   }
   if (!teacher) notFound();
 
-  const totalCourses = teacher.courseGroups.reduce((s, g) => s + g.courses.length, 0);
+  const flat = teacher.courseGroups.flatMap((g) => g.courses);
+  const details = await Promise.all(flat.map((c) => getCourse(c.slug)));
+  const courses = flat.map((c, i) => buildEntry(c, details[i]));
+
+  const initial = {
+    q: typeof sp.q === 'string' ? sp.q : undefined,
+    category: typeof sp.category === 'string' ? sp.category : undefined,
+    level: typeof sp.level === 'string' ? sp.level : undefined,
+    sort: typeof sp.sort === 'string' ? sp.sort : undefined,
+    view: typeof sp.view === 'string' ? sp.view : undefined,
+  };
 
   return (
     <PublicShell locale={locale}>
-      <div className="mx-auto max-w-7xl px-4 py-8 min-[768px]:px-6">
-        <Link href="/teachers" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink">
-          <ArrowLeft className="h-4 w-4" weight="bold" /> {t(locale, 'pub.nav_teachers')}
-        </Link>
-
-        {/* Profile card */}
-        <div className="relative mt-6 overflow-hidden rounded-(--radius-card) border border-border bg-card p-6 shadow-card min-[768px]:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-tint-blue blur-3xl" aria-hidden />
-          <div className="relative flex flex-col items-center gap-5 text-center min-[768px]:flex-row min-[768px]:items-start min-[768px]:text-left">
-            <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-navy font-heading text-4xl font-bold text-white shadow-menu">
-              {teacher.name.charAt(0)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <h1 className="font-heading text-2xl font-extrabold tracking-tight text-ink min-[768px]:text-3xl">{teacher.name}</h1>
-              {teacher.headline && <p className="mt-1.5 text-[15px] font-medium text-muted">{teacher.headline}</p>}
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-(--radius-pill) bg-tint-blue px-3.5 py-1.5 text-sm font-bold text-blue">
-                <GraduationCap className="h-4 w-4" weight="duotone" />
-                {tc(locale, 'pub.courses_count', totalCourses)}
-              </p>
-              {/* Bio renders in full — never clamped or faded. */}
-              {teacher.bio && <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-muted">{teacher.bio}</p>}
-            </div>
-          </div>
-        </div>
-
-        {teacher.courseGroups.length === 0 ? (
-          <div className="mt-10 rounded-(--radius-card) border border-border bg-card shadow-card">
-            <EmptyState
-              icon={<BookOpen className="h-7 w-7" weight="duotone" />}
-              title={t(locale, 'pub.no_results')}
-            />
-          </div>
-        ) : (
-          teacher.courseGroups.map((group) => (
-            <section key={group.category.slug} className="mt-12">
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="font-heading text-xl font-bold tracking-tight text-ink">{group.category.name}</h2>
-                <Link
-                  href={`/courses?category=${group.category.slug}`}
-                  className="hidden items-center gap-1 text-sm font-bold text-blue hover:underline min-[640px]:inline-flex"
-                >
-                  {t(locale, 'pub.view_all')} <ArrowUpRight className="h-4 w-4" weight="bold" />
-                </Link>
-              </div>
-              <div className="mt-5 grid grid-cols-1 gap-5 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
-                {group.courses.map((c) => (
-                  <CourseCard key={c.id} course={c} locale={locale} />
-                ))}
-              </div>
-            </section>
-          ))
-        )}
-      </div>
+      <Link
+        href="/teachers"
+        className="mx-auto flex max-w-[1440px] items-center gap-1.5 px-4 pt-5 text-sm font-semibold text-muted transition-colors hover:text-ink min-[768px]:px-6"
+      >
+        <ArrowLeft className="h-4 w-4" weight="bold" /> {t(locale, 'pub.nav_teachers')}
+      </Link>
+      <TeacherProfile
+        locale={locale}
+        teacher={{
+          id: teacher.id,
+          name: teacher.name,
+          headline: teacher.headline,
+          bio: teacher.bio,
+          avatarUrl: teacher.avatarUrl,
+        }}
+        courses={courses}
+        initial={initial}
+      />
     </PublicShell>
   );
 }
