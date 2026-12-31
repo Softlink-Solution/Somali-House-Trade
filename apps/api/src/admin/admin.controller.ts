@@ -146,6 +146,15 @@ export class AdminController {
     return this.admin.reviewCourse(id, dto.action, dto.note, actor, clientIp(req));
   }
 
+  @Post('courses/:id/unpublish')
+  unpublishCourse(
+    @Param('id') id: string,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.admin.unpublishCourse(id, actor, clientIp(req));
+  }
+
   @Patch('courses/:id/image')
   setCourseImage(
     @Param('id') id: string,

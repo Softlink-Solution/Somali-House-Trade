@@ -34,6 +34,9 @@ export interface BuilderCourse {
   slug: string;
   title: string;
   status: string;
+  approvalNote?: string | null;
+  imageUrl?: string | null;
+  description?: string | null;
 }
 
 export interface BuilderData {
@@ -54,6 +57,10 @@ export interface LessonInput {
 export const getTeacherCourses = () => api<TeacherCourse[]>('/teacher/courses');
 export const getBuilder = (courseId: string) =>
   api<BuilderData>(`/teacher/courses/${courseId}/builder`);
+export const submitCourse = (courseId: string) =>
+  api<{ id: string; slug: string; status: string }>(`/teacher/courses/${courseId}/submit`, {
+    method: 'POST',
+  });
 export const addModule = (courseId: string, title: string) =>
   api<BuilderModule>(`/teacher/courses/${courseId}/modules`, {
     method: 'POST',

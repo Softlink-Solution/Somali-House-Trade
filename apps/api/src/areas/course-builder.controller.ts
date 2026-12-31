@@ -9,8 +9,10 @@ import {
   Param,
   Patch,
   Post,
+  Req,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -25,6 +27,8 @@ import {
 } from 'class-validator';
 import { LessonKind, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { clientIp } from '../common/client-ip';
 import { CurrentUser, Roles, type AuthUser } from '../auth/decorators';
 
 const KINDS = ['VIDEO', 'PDF', 'TEXT', 'QUIZ'] as const;
@@ -120,13 +124,16 @@ const MODULE_SELECT = {
 @Controller('teacher')
 @Roles('TEACHER')
 export class CourseBuilderController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   /** Ownership check — teachers may only touch courses they own. */
   private async ownedCourse(user: AuthUser, courseId: string) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
-      select: { id: true, teacherId: true, title: true, slug: true, status: true },
+      select: { id: true, teacherId: true, title: true, slug: true, status: true, approvalNote: true, imageUrl: true, description: true },
     });
     if (!course || course.teacherId !== user.id) {
       throw new NotFoundException('Course not found');
@@ -170,6 +177,58 @@ export class CourseBuilderController {
       select: MODULE_SELECT,
     });
     return { course, modules };
+  }
+
+  /**
+   * Submit a course for admin review: DRAFT/REJECTED → PENDING_REVIEW.
+   * Requires a cover image, a description and at least one lesson.
+   * Teachers can never set PUBLISHED — only an admin can.
+   */
+  @Post('courses/:id/submit')
+  async submitForReview(@CurrentUser() user: AuthUser, @Param('id') id: string, @Req() req: Request) {
+    const course = await this.prisma.course.findUnique({
+      where: { id },
+      select: {
+        id: true, teacherId: true, slug: true, title: true, status: true,
+        imageUrl: true, description: true,
+        _count: { select: { modules: true } },
+      },
+    });
+    if (!course || course.teacherId !== user.id) throw new NotFoundException('Course not found');
+    if (course.status !== 'DRAFT' && course.status !== 'REJECTED') {
+      throw new BadRequestException({
+        code: 'INVALID_SUBMIT_STATE',
+        message: `Course cannot be submitted from status ${course.status}`,
+      });
+    }
+    const missing: string[] = [];
+    if (!course.imageUrl) missing.push('cover image');
+    if (!course.description?.trim()) missing.push('description');
+    const lessonCount = await this.prisma.lesson.count({
+      where: { module: { courseId: course.id } },
+    });
+    if (lessonCount === 0) missing.push('at least one lesson');
+    if (missing.length) {
+      throw new BadRequestException({
+        code: 'SUBMIT_REQUIREMENTS',
+        message: `Missing requirements: ${missing.join(', ')}`,
+      });
+    }
+
+    const updated = await this.prisma.course.update({
+      where: { id: course.id },
+      data: { status: 'PENDING_REVIEW', approvalNote: null },
+      select: { id: true, slug: true, status: true },
+    });
+    await this.audit.log({
+      actorId: user.id,
+      action: 'teacher.course.submitted',
+      entity: 'course',
+      entityId: course.id,
+      metadata: { slug: course.slug, title: course.title },
+      ip: clientIp(req),
+    });
+    return updated;
   }
 
   @Post('courses/:id/modules')

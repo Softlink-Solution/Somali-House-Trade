@@ -142,12 +142,12 @@ export class LearnController {
   async courseDetail(@CurrentUser() user: AuthUser, @Param('courseId') courseId: string) {
     const course = await this.prisma.course.findFirst({
       where: {
-        status: 'PUBLISHED',
         OR: [{ id: courseId }, { slug: courseId }],
       },
       select: {
         id: true,
         slug: true,
+        status: true,
         title: true,
         summary: true,
         description: true,
@@ -190,6 +190,11 @@ export class LearnController {
       where: { userId_courseId: { userId: user.id, courseId: course.id } },
       include: { progress: true },
     });
+
+    // Unpublished courses stay reachable for enrolled students only.
+    if (!enrollment && course.status !== 'PUBLISHED') {
+      throw new NotFoundException('Course not found');
+    }
 
     const progressByLesson = new Map(
       (enrollment?.progress ?? []).map((p) => [p.lessonId, p]),
@@ -290,13 +295,17 @@ export class LearnController {
   @Get('courses/:courseId/exams')
   async courseExams(@CurrentUser() user: AuthUser, @Param('courseId') courseId: string) {
     const course = await this.prisma.course.findFirst({
-      where: { status: 'PUBLISHED', OR: [{ id: courseId }, { slug: courseId }] },
-      select: { id: true },
+      where: { OR: [{ id: courseId }, { slug: courseId }] },
+      select: { id: true, status: true },
     });
     if (!course) throw new NotFoundException('Course not found');
     const enrollment = await this.prisma.enrollment.findUnique({
       where: { userId_courseId: { userId: user.id, courseId: course.id } },
     });
+    // Enrolled students keep exam access even if the course is unpublished.
+    if ((!enrollment || enrollment.status === 'REFUNDED') && course.status !== 'PUBLISHED') {
+      throw new NotFoundException('Course not found');
+    }
     if (!enrollment || enrollment.status === 'REFUNDED') {
       throw new BadRequestException('Not enrolled in this course');
     }

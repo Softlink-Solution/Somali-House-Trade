@@ -12,7 +12,7 @@ import { AppShell } from '@/components/app-shell';
 import { ApiError } from '@/lib/api';
 import {
   addLesson, addModule, createExam, deleteExam, deleteLesson, deleteModule,
-  getBuilder, getExams,
+  getBuilder, getExams, submitCourse,
   updateLesson, updateModule,
   type BuilderData, type BuilderLesson, type BuilderModule, type LessonInput,
   type TeacherExam,
@@ -211,6 +211,7 @@ export default function CourseBuilderPage() {
   const [examDialog, setExamDialog] = useState(false);
   const [examForm, setExamForm] = useState({ title: '', isBank: false });
   const [examBusy, setExamBusy] = useState(false);
+  const [submitBusy, setSubmitBusy] = useState(false);
 
   const reload = useCallback(() => {
     getBuilder(courseId).then(setData).catch((e) => setError(e instanceof ApiError ? e.message : 'err'));
@@ -293,6 +294,18 @@ export default function CourseBuilderPage() {
     }
   }
 
+  async function submitForReview() {
+    setSubmitBusy(true);
+    try {
+      await submitCourse(courseId);
+      reload();
+    } catch (e) {
+      alert(e instanceof ApiError ? e.message : t(locale, 'widget.load_error'));
+    } finally {
+      setSubmitBusy(false);
+    }
+  }
+
   async function removeExam(exam: TeacherExam) {
     try {
       await deleteExam(exam.id);
@@ -328,7 +341,19 @@ export default function CourseBuilderPage() {
               <ArrowLeft className="h-4 w-4" /> {t(locale, 'learn.my_courses')}
             </Link>
             <h1 className="truncate font-heading text-2xl font-bold tracking-tight text-ink">{data.course.title}</h1>
-            <Badge variant="outline" className="mt-2">{data.course.status}</Badge>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <Badge variant="outline">{data.course.status}</Badge>
+              {(data.course.status === 'DRAFT' || data.course.status === 'REJECTED') && (
+                <Button size="sm" onClick={submitForReview} disabled={submitBusy}>
+                  {t(locale, 'wf.submit')}
+                </Button>
+              )}
+            </div>
+            {data.course.status === 'REJECTED' && data.course.approvalNote && (
+              <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-semibold text-red-700">
+                {t(locale, 'wf.returned_reason')}: {data.course.approvalNote}
+              </p>
+            )}
           </div>
         </div>
 

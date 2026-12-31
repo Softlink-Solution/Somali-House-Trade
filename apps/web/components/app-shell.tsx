@@ -10,6 +10,7 @@ import {
   CheckCheck,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   CreditCard,
   FileBarChart,
   FileText,
@@ -138,6 +139,7 @@ function mainNav(home: string, role: string): NavDef[] {
     items.push({ labelKey: 'nav.report_builder', icon: FileBarChart, href: '/reports' });
   }
   if (['SUPER_ADMIN', 'ADMIN'].includes(role)) {
+    items.push({ labelKey: 'wf.review_queue', icon: ClipboardCheck, href: '/admin/review' });
     items.push({ labelKey: 'cert.admin_title', icon: Award, href: '/admin/certificates' });
   }
   return items;
