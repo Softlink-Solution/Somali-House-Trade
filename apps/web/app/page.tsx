@@ -64,7 +64,7 @@ export default async function HomePage() {
         locale={locale}
         stats={{ courses: totalCourses, teachers: teacherList.length, categories: cats.length }}
       />
-      <LearningPath locale={locale} />
+      <LearningPath locale={locale} coursesByCategory={coursesByCategory} />
       <CategoryIndex locale={locale} categories={cats} coursesByCategory={coursesByCategory} />
       <FeaturedCourses locale={locale} courses={featuredCourses} />
       <ProductStory locale={locale} sample={storySample} />
