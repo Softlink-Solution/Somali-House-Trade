@@ -61,6 +61,7 @@ model User {
   sentInvites    Invitation[]   @relation("InvitedBy")
   auditLogs      AuditLog[]     @relation("Actor")
   courses        Course[]       @relation("CourseTeacher")
+  savedReports   SavedReport[]
 }
 
 model OAuthAccount {
@@ -192,6 +193,18 @@ model AuditLog {
   @@index([createdAt])
 }
 
-// Remaining Phase 2+ models (categories, courses, modules, lessons,
-// enrolments, exams, orders, payments, chat, ...) land in their phases —
-// see docs/PLAN.md section 3.
+// Saved report-builder configurations (Phase 6 reports).
+model SavedReport {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  config    Json // { metric, dimensions, granularity, from?, to? }
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// Remaining Phase 3+ models (modules, lessons, enrolments, exams,
+// orders, payments, chat, ...) land in their phases — see docs/PLAN.md §3.

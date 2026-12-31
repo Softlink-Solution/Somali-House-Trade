@@ -127,13 +127,16 @@ function dashItems(home: string, role: string): NavDef[] {
 function mainNav(home: string, role: string): NavDef[] {
   const coursesHref =
     role === 'STUDENT' ? '/learn#catalog' : role === 'TEACHER' ? '/teacher#courses' : '/courses';
-  return [
+  const items: NavDef[] = [
     { labelKey: 'nav.home', icon: Home, href: home },
     { labelKey: 'nav.courses', icon: BookOpen, href: coursesHref },
     { labelKey: 'nav.notifications', icon: Bell, action: 'notifications' },
     { labelKey: 'nav.search', icon: Search, action: 'search', hint: 'Ctrl K' },
-    { labelKey: 'nav.report_builder', icon: FileBarChart, href: `${home}#reports` },
   ];
+  if (['SUPER_ADMIN', 'ADMIN', 'FINANCE'].includes(role)) {
+    items.push({ labelKey: 'nav.report_builder', icon: FileBarChart, href: '/reports' });
+  }
+  return items;
 }
 
 /** Exact match incl. hash — only one sidebar item is ever highlighted. */

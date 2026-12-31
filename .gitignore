@@ -35,3 +35,6 @@ test-results/
 *.json.pem
 cert.pem
 ui-shots/
+
+# Local QA secrets (TOTP seeds for test accounts)
+infra/.test-2fa.json

@@ -6,6 +6,47 @@
 const puppeteer = require('puppeteer');
 const path = require('path');
 const fs = require('fs');
+const { createRequire } = require('module');
+const apiRequire = createRequire(path.resolve(__dirname, '../apps/api/package.json'));
+const OTPAuth = apiRequire('otpauth');
+
+function totp(secretB32, label) {
+  const t = new OTPAuth.TOTP({
+    issuer: 'Somali Trade House',
+    label,
+    secret: OTPAuth.Secret.fromBase32(secretB32),
+  });
+  return t.generate();
+}
+
+async function apiLogin(page, email, password) {
+  const login = await page.evaluate(async (email, password) => {
+    const r = await fetch('http://localhost:3001/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, password }),
+    });
+    return { status: r.status, body: await r.json().catch(() => null) };
+  }, email, password);
+  if (login.body?.twoFactorRequired) {
+    const storePath = path.resolve(__dirname, '.test-2fa.json');
+    const store = fs.existsSync(storePath) ? JSON.parse(fs.readFileSync(storePath, 'utf8')) : {};
+    const secret = store[email.toLowerCase()];
+    if (!secret) return { status: login.status, body: { error: 'no stored 2FA secret' } };
+    const v = await page.evaluate(async (token, code) => {
+      const r = await fetch('http://localhost:3001/api/auth/2fa/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ twoFactorToken: token, code }),
+      });
+      return { status: r.status, body: await r.json().catch(() => null) };
+    }, login.body.twoFactorToken, totp(secret, email));
+    return { status: v.status, body: v.body };
+  }
+  return login;
+}
 
 let TARGET = process.argv[2] || '/admin';
 if (!TARGET.startsWith('/')) TARGET = '/' + TARGET.split(/[\\/]/).pop();
@@ -40,16 +81,8 @@ const SIZES = ONLY ? ALL_SIZES.filter((s) => ONLY.includes(s.name)) : ALL_SIZES;
     await page.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
     await page.goto('http://localhost:3000/login', { waitUntil: 'domcontentloaded', timeout: 90000 });
 
-    const login = await page.evaluate(async (email, password) => {
-      const r = await fetch('http://localhost:3001/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ email, password }),
-      });
-      return { status: r.status, body: await r.json().catch(() => null) };
-    }, EMAIL, PASSWORD);
-    console.log(`[${size.name}] login:`, login.status, login.body?.user?.role ?? JSON.stringify(login.body));
+    const login = await apiLogin(page, EMAIL, PASSWORD);
+    console.log(`[${size.name}] login:`, login.status, login.body?.user?.role ?? JSON.stringify(login.body).slice(0, 80));
 
     await page.goto(`http://localhost:3000${TARGET}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
     // Wait for auth + widgets to mount, then for mount animations to finish.
