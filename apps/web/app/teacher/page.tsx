@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BookOpen, ClipboardCheck, Image as ImageIcon, MessageSquare } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Image as ImageIcon, MessageSquare, PencilRuler } from 'lucide-react';
 import { AppShell } from '@/components/app-shell';
 import { FadeUp, KPI_SPAN, RoleGrid, SampleBadge } from '@/components/role-dashboard';
 import { KpiCard } from '@/components/widgets/kpi-card';
@@ -16,6 +16,7 @@ const TEACHER_ACTIONS = [
   { icon: ClipboardCheck, labelKey: 'quick.grade', href: '/teacher#grading' },
   { icon: MessageSquare, labelKey: 'quick.message', href: '/teacher#messages' },
   { icon: ImageIcon, labelKey: 'page.teacher_images', href: '/teacher/images' },
+  { icon: PencilRuler, labelKey: 'bld.title', href: '/teacher/courses' },
   { icon: BookOpen, labelKey: 'nav.courses', href: '/courses' },
 ];
 

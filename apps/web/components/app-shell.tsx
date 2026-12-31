@@ -126,7 +126,7 @@ function dashItems(home: string, role: string): NavDef[] {
 
 function mainNav(home: string, role: string): NavDef[] {
   const coursesHref =
-    role === 'STUDENT' ? '/learn#catalog' : role === 'TEACHER' ? '/teacher#courses' : '/courses';
+    role === 'STUDENT' ? '/learn#catalog' : role === 'TEACHER' ? '/teacher/courses' : '/courses';
   const items: NavDef[] = [
     { labelKey: 'nav.home', icon: Home, href: home },
     { labelKey: 'nav.courses', icon: BookOpen, href: coursesHref },

@@ -205,6 +205,26 @@ export class CatalogController {
         description: true,
         outcomes: true,
         curriculum: true,
+        modules: {
+          orderBy: { sortOrder: 'asc' },
+          select: {
+            id: true,
+            title: true,
+            sortOrder: true,
+            lessons: {
+              orderBy: { sortOrder: 'asc' },
+              select: {
+                id: true,
+                title: true,
+                kind: true,
+                durationMin: true,
+                videoUrl: true,
+                isPreview: true,
+                sortOrder: true,
+              },
+            },
+          },
+        },
       },
     });
     if (!course) throw new NotFoundException('Course not found');
@@ -213,6 +233,7 @@ export class CatalogController {
       description: course.description,
       outcomes: course.outcomes,
       curriculum: course.curriculum,
+      modules: course.modules,
     };
   }
 

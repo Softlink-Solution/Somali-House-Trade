@@ -6,7 +6,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { t, tc, ti, type Locale } from '@/lib/i18n';
 import { pageLocale, getCourse, getCategories, getCourses } from '@/lib/catalog-api';
-import type { CourseDetail, CurriculumLesson } from '@/lib/catalog-api';
+import type { CourseDetail, CurriculumLesson, CurriculumModule } from '@/lib/catalog-api';
 import { PublicShell } from '@/components/public/public-shell';
 import { CatalogError } from '@/components/public/catalog-error';
 import { CourseCover } from '@/components/public/course-cover';
@@ -91,7 +91,19 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   }
   if (!course) notFound();
 
-  const modules = course.curriculum ?? [];
+  // Prefer real builder modules; fall back to the legacy curriculum JSON.
+  const modules: CurriculumModule[] = course.modules?.length
+    ? course.modules.map((m) => ({
+        title: m.title,
+        lessons: m.lessons.map((l) => ({
+          title: l.title,
+          durationMin: l.durationMin ?? 0,
+          durationSec: l.durationMin != null ? l.durationMin * 60 : null,
+          preview: l.isPreview,
+          videoUrl: l.videoUrl,
+        })),
+      }))
+    : course.curriculum ?? [];
   const allLessons = modules.flatMap((m) => m.lessons);
   const totalLessons = allLessons.length;
   const totalMin = Math.round(totalSeconds(allLessons) / 60);
