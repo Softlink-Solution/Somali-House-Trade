@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Play } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { t, type Locale } from '@/lib/i18n';
 import { EASE } from './motion';
-import { HeroVisual } from './hero-visual';
 
 function Line({ children, delay }: { children: ReactNode; delay: number }) {
   const reduce = useReducedMotion();
@@ -59,7 +59,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
       <div className="pointer-events-none absolute -left-40 top-0 h-[480px] w-[480px] rounded-full bg-navy-deep/40 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-brand/10 blur-3xl" aria-hidden />
 
-      <div className="relative mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-8 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-6 lg:pb-20 lg:pt-14">
+      <div className="relative mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-6 px-5 pb-8 pt-7 sm:px-8 lg:grid-cols-[0.8fr_1fr] lg:gap-5 lg:pb-8 lg:pt-6">
         {/* left — pitch */}
         <div className="flex flex-col">
           <motion.div
@@ -71,7 +71,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
             {t(locale, 'pub.hero_badge_live')}
           </motion.div>
 
-          <h1 className="mt-6 font-heading text-[clamp(2.6rem,min(6.4vw,9.5vh),4.4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
+          <h1 className="mt-5 font-heading text-[clamp(2.1rem,min(5.6vw,8.4vh),4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
             <Line delay={0.2}>{t(locale, 'pub.hero_l1')}</Line>
             <Line delay={0.34}>{t(locale, 'pub.hero_l2')}</Line>
             <Line delay={0.48}>
@@ -80,7 +80,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
           </h1>
 
           <motion.p
-            className="mt-6 max-w-[500px] text-base leading-relaxed text-mute-dark sm:text-lg"
+            className="mt-4 max-w-[460px] text-base leading-relaxed text-mute-dark sm:text-[15px]"
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.6, ease: EASE }}
@@ -89,21 +89,21 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
           </motion.p>
 
           <motion.div
-            className="mt-8 flex flex-wrap items-center gap-4"
+            className="mt-6 flex flex-wrap items-center gap-3"
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.72, ease: EASE }}
           >
             <Link
               href="/courses"
-              className="group inline-flex h-[52px] items-center gap-2.5 rounded-full bg-brand-press px-7 text-[15px] font-bold text-white transition-all hover:bg-brand-press-hover hover:shadow-[0_14px_34px_-10px_rgba(242,13,37,0.55)]"
+              className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-brand-press px-6 text-[15px] font-bold text-white transition-all hover:bg-brand-press-hover hover:shadow-[0_14px_34px_-10px_rgba(242,13,37,0.55)]"
             >
               {t(locale, 'pub.cta_browse')}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" weight="bold" />
             </Link>
             <Link
               href="/register"
-              className="inline-flex h-[52px] items-center gap-2.5 rounded-full border border-white/20 bg-white/5 px-7 text-[15px] font-bold text-white backdrop-blur transition-colors hover:border-white/40 hover:bg-white/10"
+              className="inline-flex h-12 items-center gap-2.5 rounded-full border border-white/20 bg-white/5 px-6 text-[15px] font-bold text-white backdrop-blur transition-colors hover:border-white/40 hover:bg-white/10"
             >
               <Play className="h-4 w-4 text-brand-bright" weight="fill" />
               {t(locale, 'pub.cta_free')}
@@ -112,7 +112,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
 
           {/* real count metrics */}
           <motion.dl
-            className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3"
+            className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2"
             initial={reduce ? { opacity: 0 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.9 }}
@@ -129,20 +129,28 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
           </motion.dl>
         </div>
 
-        {/* right — laptop trading visual */}
+        {/* right — hero visual (single image slot) */}
         <motion.div
-          className="relative mx-auto w-full max-w-[620px]"
+          className="relative mx-auto w-full max-w-[720px] lg:max-w-none"
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.45, ease: EASE }}
         >
-          <HeroVisual />
+          <Image
+            src="/img/hero/futuristic-trading-market-surge.png"
+            alt={t(locale, 'pub.hero_visual_alt')}
+            width={1536}
+            height={1024}
+            priority
+            sizes="(min-width: 1320px) 720px, (min-width: 1024px) 55vw, 100vw"
+            className="h-auto w-full [mask-image:linear-gradient(to_top,transparent_0%,black_14%)] lg:[mask-image:linear-gradient(to_right,transparent_0%,black_20%,black_100%),linear-gradient(to_top,transparent_0%,black_8%)] lg:[mask-composite:intersect]"
+          />
         </motion.div>
       </div>
 
       {/* curved divider into the light section */}
       <svg
-        className="relative block h-[54px] w-full sm:h-[72px]"
+        className="relative block h-11 w-full sm:h-12 lg:h-10"
         viewBox="0 0 1440 72"
         preserveAspectRatio="none"
         aria-hidden
