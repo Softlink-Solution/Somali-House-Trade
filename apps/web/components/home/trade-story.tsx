@@ -31,7 +31,7 @@ const ZONE_LO = 0.44;     // demand zone bottom (origin of the strong move)
 const ZONE_HI = 0.56;     // demand zone top
 const ENTRY_L = 0.48;     // entry, lower inside the corrected zone
 const SL_L = 0.32;        // stop loss — below the sweep wick low (0.34)
-const TP_L = 0.88;        // target — 2.5R from entry
+const TP_L = 0.8;         // target — exactly 1:2 RR from entry (0.48 + 2×0.16)
 const SWEEP_L = 0.34;     // sweep wick low
 
 const L_MIN = 0.3;
@@ -91,7 +91,7 @@ function buildCandles(n: number): Candle[] {
 }
 
 const STAGE_MS = 2400;
-const HOLD_MS = 4000;
+const HOLD_MS = 5600; // stage 4 needs room for the step-by-step labels + price travel
 
 /* ------------------------------------------------------------------ */
 /* geometry                                                           */
@@ -112,7 +112,7 @@ function geo(compact: boolean): Geo {
 }
 
 /* price labels — y positions chosen to sit between the annotation tags */
-const PRICE_YS = { desk: [105, 180, 295, 420], mob: [90, 150, 260, 365] } as const;
+const PRICE_YS = { desk: [60, 170, 290, 420], mob: [55, 135, 260, 365] } as const;
 
 type Tone = 'gold' | 'red' | 'teal' | 'blue';
 const TONE: Record<Tone, { stroke: string; text: string }> = {
@@ -298,10 +298,10 @@ export function TradeStory({ locale }: { locale: Locale }) {
   })();
 
   // price-travel tracer path (closes from last BoS candle to target)
-  const tracerPts = candles
+  const tracerPath = candles
     .slice(Math.max(0, bEnd - 1))
-    .map((c, k) => ({ x: xOf(bEnd - 1 + k), y: yOf(c.c) }));
-  const tracerPath = tracerPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
+    .map((c, k) => `${k === 0 ? 'M' : 'L'}${xOf(bEnd - 1 + k)},${yOf(c.c)}`)
+    .join(' ');
 
   const glowIdx = Math.min(
     [rEnd - 1, sweepIdx, bEnd - 1, n - 1][stage - 1],
@@ -519,18 +519,23 @@ export function TradeStory({ locale }: { locale: Locale }) {
               </g>
             )}
 
-            {/* 4 — entry zone: levels slide in */}
+            {/* 4 — entry zone: zone → entry → stop → target, step by step */}
             {stage >= 4 && (
-              <motion.g initial={{ opacity: 0, x: 26 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.55, ease: EASE }}>
-                <line x1={g.padL} y1={entryY} x2={axisX} y2={entryY} stroke="#60A5FA" strokeWidth="1.5" strokeDasharray="7 5" />
-                <line x1={g.padL} y1={slY} x2={axisX} y2={slY} stroke={DOWN} strokeWidth="1.5" strokeDasharray="7 5" />
-                <line x1={g.padL} y1={tpY} x2={axisX} y2={tpY} stroke="#FBBF24" strokeWidth="1.5" strokeDasharray="7 5" />
-                <>
-                  <AxisTag g={g} y={entryY} tone="blue" text={t(locale, 'pub.lbl_entry')} />
-                  <AxisTag g={g} y={slY} tone="red" text={t(locale, 'pub.lbl_stop')} />
-                  <AxisTag g={g} y={tpY} tone="gold" text={t(locale, 'pub.lbl_target')} />
-                </>
-              </motion.g>
+              <g>
+                {([
+                  { y: entryY, line: '#60A5FA', tone: 'blue' as Tone, key: 'entry', d: 'pub.lbl_entry', delay: 0.9 },
+                  { y: slY, line: DOWN, tone: 'red' as Tone, key: 'stop', d: 'pub.lbl_stop', delay: 1.55 },
+                  { y: tpY, line: '#FBBF24', tone: 'gold' as Tone, key: 'target', d: 'pub.lbl_target', delay: 2.2 },
+                ]).map((lv) => (
+                  <motion.g key={lv.key}
+                    initial={{ opacity: 0, x: 26 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.6, delay: lv.delay, ease: EASE }}>
+                    <line x1={g.padL} y1={lv.y} x2={axisX} y2={lv.y} stroke={lv.line} strokeWidth="1.5" strokeDasharray="7 5" />
+                    <AxisTag g={g} y={lv.y} tone={lv.tone} text={t(locale, lv.d)} />
+                  </motion.g>
+                ))}
+              </g>
             )}
 
             {/* price tracer — travels to target */}
@@ -539,13 +544,13 @@ export function TradeStory({ locale }: { locale: Locale }) {
                 key={`tr-${stage}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: [0, 1, 1, 0] }}
-                transition={{ duration: 2.4, delay: 0.7, times: [0, 0.08, 0.88, 1] }}
+                transition={{ duration: 3.1, delay: 2.3, times: [0, 0.05, 0.9, 1] }}
               >
                 <motion.circle r="10" fill={`url(#${uid}-tr)`}>
-                  <animateMotion dur="1.9s" begin="0.7s" fill="freeze" path={tracerPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ')} />
+                  <animateMotion dur="2.1s" begin="2.3s" fill="freeze" path={tracerPath} />
                 </motion.circle>
                 <motion.circle r="3.4" fill="#FDE68A">
-                  <animateMotion dur="1.9s" begin="0.7s" fill="freeze" path={tracerPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ')} />
+                  <animateMotion dur="2.1s" begin="2.3s" fill="freeze" path={tracerPath} />
                 </motion.circle>
               </motion.g>
             )}
