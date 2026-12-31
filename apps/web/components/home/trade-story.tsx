@@ -106,13 +106,13 @@ interface Geo {
 
 function geo(compact: boolean): Geo {
   if (compact) {
-    return { W: 430, H: 430, padL: 14, padR: 152, padT: 16, padB: 26, plotW: 264, plotH: 388, fs: 19, fsTag: 19, fsAxis: 18 };
+    return { W: 430, H: 430, padL: 14, padR: 152, padT: 16, padB: 26, plotW: 264, plotH: 388, fs: 17, fsTag: 15, fsAxis: 16 };
   }
-  return { W: 1200, H: 500, padL: 20, padR: 280, padT: 20, padB: 30, plotW: 900, plotH: 450, fs: 23, fsTag: 23, fsAxis: 21 };
+  return { W: 1200, H: 500, padL: 20, padR: 280, padT: 20, padB: 30, plotW: 900, plotH: 450, fs: 20, fsTag: 20, fsAxis: 19 };
 }
 
 /* price labels — y positions chosen to sit between the annotation tags */
-const PRICE_YS = { desk: [120, 210, 340, 505], mob: [100, 150, 255, 360] } as const;
+const PRICE_YS = { desk: [105, 180, 295, 420], mob: [90, 150, 260, 365] } as const;
 
 type Tone = 'gold' | 'red' | 'teal' | 'blue';
 const TONE: Record<Tone, { stroke: string; text: string }> = {
@@ -124,7 +124,7 @@ const TONE: Record<Tone, { stroke: string; text: string }> = {
 const PILL_BG = 'rgba(8,17,33,0.92)';
 
 function pillSize(text: string, fs: number) {
-  return { w: fs * text.length * 0.58 + fs * 0.9, h: fs * 1.55 };
+  return { w: fs * text.length * 0.56 + fs * 0.9, h: fs * 1.55 };
 }
 
 /** Right-margin price-axis tag. */
@@ -256,7 +256,7 @@ export function TradeStory({ locale }: { locale: Locale }) {
     return () => clearTimeout(id);
   }, [active, stage]);
 
-  const jump = (s: number) => { setStage(s); setPlaying(false); };
+  const jump = (s: number) => setStage(s); // non-stop: the loop keeps auto-replaying
   const replay = () => { setStage(1); setPlaying(true); };
 
   const yOf = (level: number) => {
@@ -286,17 +286,15 @@ export function TradeStory({ locale }: { locale: Locale }) {
   const axisX = g.W - g.padR;
   const lowIdx = [rEnd - 3, rEnd - 1];
 
-  // camera focus per stage (viewBox units)
+  // camera: gentle vertical zoom toward each stage's action (x untouched,
+  // so right-margin labels can never be pushed out of the viewBox)
   const zoom = (() => {
-    if (reduce) return { x: 0, y: 0, s: 1 };
-    const foci: [number, number, number][] = [
-      [g.padL + g.plotW * 0.32, g.padT + g.plotH * 0.52, 1.12],
-      [sweepX, sweepY - 30, 1.24],
-      [xOf(bEnd - 1), yOf(0.72), 1.14],
-      [xOf(n - 2), (entryY + tpY) / 2, 1.12],
-    ];
-    const [fx, fy, s] = foci[stage - 1];
-    return { x: fx * (1 - s), y: fy * (1 - s), s };
+    if (reduce) return { y: 0, sy: 1 };
+    const foci: [number, number][] = compact
+      ? [[278, 1.1], [sweepY - 15, 1.12], [yOf(0.72), 1.1], [(entryY + tpY) / 2, 1.08]]
+      : [[324, 1.12], [sweepY - 20, 1.15], [yOf(0.72), 1.12], [(entryY + tpY) / 2, 1.1]];
+    const [fy, sy] = foci[stage - 1];
+    return { y: fy * (1 - sy), sy };
   })();
 
   // price-travel tracer path (closes from last BoS candle to target)
@@ -410,7 +408,7 @@ export function TradeStory({ locale }: { locale: Locale }) {
 
           {/* camera — gently zooms toward the action */}
           <motion.g
-            animate={{ x: zoom.x, y: zoom.y, scale: zoom.s }}
+            animate={{ y: zoom.y, scaleY: zoom.sy }}
             transition={{ duration: 0.9, ease: EASE }}
             style={{ transformBox: 'view-box', transformOrigin: '0px 0px' }}
           >
@@ -576,7 +574,7 @@ export function TradeStory({ locale }: { locale: Locale }) {
         </div>
 
         {/* connected timeline — progress fills during each stage */}
-        <div className="relative h-11 shrink-0">
+        <div className="relative h-[52px] shrink-0">
           <div className="absolute inset-x-3 top-[13px] h-px bg-white/12 sm:inset-x-4">
             <motion.div
               key={stage}
@@ -608,10 +606,17 @@ export function TradeStory({ locale }: { locale: Locale }) {
                       : 'border-slate-500 bg-[#0B1B33] group-hover:border-slate-300',
                   )} />
                   <span className={cn(
-                    'mt-1 block w-12 truncate text-center font-mono text-[9px] font-semibold uppercase tracking-wide sm:w-auto sm:whitespace-nowrap sm:text-[10px]',
+                    'mt-1 block text-center font-mono text-[9px] font-semibold uppercase tracking-wide sm:w-auto sm:whitespace-nowrap sm:text-[10px]',
                     act ? 'text-amber-200' : done ? 'text-slate-400' : 'text-slate-500 group-hover:text-slate-300',
                   )}>
-                    {t(locale, `pub.ts_${s}_t`)}
+                    {compact && s === 3 ? (
+                      <>
+                        <span className="block w-16">{t(locale, 'pub.lbl_bos_a')}</span>
+                        <span className="block w-16">{t(locale, 'pub.lbl_bos_b')}</span>
+                      </>
+                    ) : (
+                      <span className={cn('block', compact ? 'w-16 truncate' : 'whitespace-nowrap')}>{t(locale, `pub.ts_${s}_t`)}</span>
+                    )}
                   </span>
                 </button>
               );
