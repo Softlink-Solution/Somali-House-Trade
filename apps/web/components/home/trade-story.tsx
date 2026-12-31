@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
-import { Pause, Play } from '@phosphor-icons/react';
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
+import { ArrowCounterClockwise, Pause, Play } from '@phosphor-icons/react';
 import { t, type Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { EASE } from './motion';
@@ -90,113 +90,124 @@ function buildCandles(n: number): Candle[] {
   return out.slice(0, n);
 }
 
-function stageCounts(n: number): number[] {
-  const rEnd = Math.round(n * 0.35);
-  const bEnd = Math.round(n * 0.62);
-  const pEnd = Math.round(n * 0.82);
-  return [rEnd, rEnd + 1, bEnd, pEnd, n];
-}
-
-const TABS = [1, 2, 3, 4] as const;
-
-/** tween a numeric value toward target with rAF */
-function useTween(target: number, duration = 900) {
-  const [val, setVal] = useState(target);
-  const valRef = useRef(target);
-  const rafRef = useRef(0);
-  useEffect(() => {
-    const from = valRef.current;
-    if (from === target) return;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      const e = 1 - Math.pow(1 - p, 3);
-      const v = from + (target - from) * e;
-      valRef.current = v;
-      setVal(v);
-      if (p < 1) rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [target, duration]);
-  return val;
-}
+const STAGE_MS = 2400;
+const HOLD_MS = 4000;
 
 /* ------------------------------------------------------------------ */
-/* light-theme chart                                                   */
+/* geometry                                                           */
 /* ------------------------------------------------------------------ */
 
 interface Geo {
   W: number; H: number;
   padL: number; padR: number; padT: number; padB: number;
   plotW: number; plotH: number;
-  fs: number; fsTag: number;
+  fs: number; fsTag: number; fsAxis: number;
 }
 
 function geo(compact: boolean): Geo {
   if (compact) {
-    return { W: 400, H: 430, padL: 14, padR: 60, padT: 22, padB: 20, plotW: 326, plotH: 388, fs: 17, fsTag: 19 };
+    return { W: 430, H: 430, padL: 14, padR: 152, padT: 16, padB: 26, plotW: 264, plotH: 388, fs: 19, fsTag: 19, fsAxis: 18 };
   }
-  return { W: 800, H: 620, padL: 20, padR: 176, padT: 26, padB: 26, plotW: 604, plotH: 568, fs: 14, fsTag: 15 };
+  return { W: 1200, H: 500, padL: 20, padR: 280, padT: 20, padB: 30, plotW: 900, plotH: 450, fs: 23, fsTag: 23, fsAxis: 21 };
 }
 
-type PillTone = 'gold' | 'red' | 'green' | 'blue';
-const PILL: Record<PillTone, { bg: string; fg: string; stroke: string }> = {
-  gold: { bg: '#FFFBEB', fg: '#8A5A00', stroke: '#FCD34D' },
-  red: { bg: '#FEF2F2', fg: '#B91C1C', stroke: '#FECACA' },
-  green: { bg: '#ECFDF5', fg: '#047857', stroke: '#A7F3D0' },
-  blue: { bg: '#EFF6FF', fg: '#1D4ED8', stroke: '#BFDBFE' },
-};
+/* price labels — y positions chosen to sit between the annotation tags */
+const PRICE_YS = { desk: [120, 210, 340, 505], mob: [100, 150, 255, 360] } as const;
 
-/** Right-margin price-axis tag — tinted pill, dark text. */
-function AxisTag({ g, y, tone, text }: { g: Geo; y: number; tone: PillTone; text: string }) {
-  const s = PILL[tone];
-  const w = Math.min(g.fsTag * text.length * 0.62 + 20, g.padR - 14);
+type Tone = 'gold' | 'red' | 'teal' | 'blue';
+const TONE: Record<Tone, { stroke: string; text: string }> = {
+  gold: { stroke: '#FBBF24', text: '#FDE68A' },
+  red: { stroke: '#FF5C6C', text: '#FDA4AF' },
+  teal: { stroke: '#22D3A6', text: '#6EE7B7' },
+  blue: { stroke: '#60A5FA', text: '#BFDBFE' },
+};
+const PILL_BG = 'rgba(8,17,33,0.92)';
+
+function pillSize(text: string, fs: number) {
+  return { w: fs * text.length * 0.58 + fs * 0.9, h: fs * 1.55 };
+}
+
+/** Right-margin price-axis tag. */
+function AxisTag({ g, y, tone, text, lines }: { g: Geo; y: number; tone: Tone; text?: string; lines?: string[] }) {
+  const s = TONE[tone];
+  const arr = lines ?? [text ?? ''];
+  const longest = Math.max(...arr.map((l) => l.length));
+  const { w, h } = pillSize(longest > 0 ? 'X'.repeat(longest) : '', g.fsTag);
+  const hh = arr.length > 1 ? g.fsTag * 1.9 * arr.length : h;
   return (
     <g>
-      <rect x={g.W - w - 8} y={y - g.fsTag * 0.85} width={w} height={g.fsTag * 1.7} rx={g.fsTag * 0.4}
-        fill={s.bg} stroke={s.stroke} strokeWidth="1.2" />
-      <text x={g.W - w / 2 - 8} y={y + g.fsTag * 0.38} textAnchor="middle" fontSize={g.fsTag} fontWeight="800"
-        fontFamily="ui-monospace, monospace" fill={s.fg} letterSpacing="0.5">
-        {text.toUpperCase()}
-      </text>
-      <line x1={g.W - g.padR} y1={y} x2={g.W - w - 10} y2={y} stroke={s.stroke} strokeWidth="1" />
+      <rect x={g.W - w - 10} y={y - hh / 2} width={w} height={hh} rx={g.fsTag * 0.45}
+        fill={PILL_BG} stroke={s.stroke} strokeWidth="1.2" />
+      {arr.map((ln, i) => (
+        <text key={i} x={g.W - w / 2 - 10} y={y - hh / 2 + g.fsTag * 1.15 + i * g.fsTag * 1.9}
+          textAnchor="middle" fontSize={g.fsTag} fontWeight="700"
+          fontFamily="ui-monospace, monospace" fill={s.text} letterSpacing="0.5">
+          {ln.toUpperCase()}
+        </text>
+      ))}
+      <line x1={g.W - g.padR} y1={y} x2={g.W - w - 12} y2={y} stroke={s.stroke} strokeWidth="1" opacity="0.7" />
     </g>
   );
 }
 
 /** Inline tinted label pill. */
-function Tag({ x, y, anchor, tone, text, fs }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; tone: PillTone; text: string; fs: number }) {
-  const s = PILL[tone];
-  const w = fs * text.length * 0.62 + fs * 0.9;
-  const h = fs * 1.7;
+function Tag({ x, y, anchor, tone, text, fs }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; tone: Tone; text: string; fs: number }) {
+  const s = TONE[tone];
+  const { w, h } = pillSize(text, fs);
   const rx = x - (anchor === 'end' ? w : anchor === 'middle' ? w / 2 : 0);
   return (
     <g>
-      <rect x={rx} y={y - h / 2} width={w} height={h} rx={h / 2} fill={s.bg} stroke={s.stroke} strokeWidth="1.2" />
-      <text x={rx + w / 2} y={y + fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800"
-        fontFamily="ui-monospace, monospace" fill={s.fg} letterSpacing="0.5">
+      <rect x={rx} y={y - h / 2} width={w} height={h} rx={h / 2}
+        fill={PILL_BG} stroke={s.stroke} strokeWidth="1.2" />
+      <text x={rx + w / 2} y={y + fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="700"
+        fontFamily="ui-monospace, monospace" fill={s.text} letterSpacing="0.5">
         {text.toUpperCase()}
       </text>
     </g>
   );
 }
 
-const UP = '#0F9D6E';
-const DOWN = '#D64545';
+const UP = '#22D3A6';
+const DOWN = '#FF5C6C';
+
+/** Typewriter sentence inside the panel. */
+function TypeLine({ text }: { text: string }) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(reduce ? text.length : 0);
+  useEffect(() => {
+    if (reduce) { setN(text.length); return; }
+    setN(0);
+    const id = setInterval(() => {
+      setN((v) => {
+        if (v >= text.length) { clearInterval(id); return v; }
+        return v + 1;
+      });
+    }, 14);
+    return () => clearInterval(id);
+  }, [text, reduce]);
+  return (
+    <span>
+      {text.slice(0, n)}
+      {!reduce && n < text.length && <span className="ml-0.5 inline-block h-3 w-[2px] animate-pulse bg-amber-300 align-middle" />}
+    </span>
+  );
+}
 
 /**
- * "One trade setup" story chart — light theme. Plays once through five
- * stages; four tabs jump stages; Replay restarts. ~40 candles desktop,
- * 25 mobile. Reduced motion: finished annotated chart.
+ * "One trade setup" story chart — dark trading terminal. Four stages
+ * loop with a 4s hold on the finished chart. Pause on hover / off
+ * screen; stage tabs hold until Play; reduced motion = final chart.
  */
 export function TradeStory({ locale }: { locale: Locale }) {
   const reduce = useReducedMotion();
+  const uid = useId();
   const [compact, setCompact] = useState(false);
-  const [stage, setStage] = useState(reduce ? 5 : 1);
+  const [stage, setStage] = useState(reduce ? 4 : 1);
   const [playing, setPlaying] = useState(!reduce);
   const [hovered, setHovered] = useState(false);
+  const [cross, setCross] = useState<{ x: number; y: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const inView = useInView(rootRef, { margin: '-10% 0px' });
 
   useEffect(() => {
@@ -210,15 +221,38 @@ export function TradeStory({ locale }: { locale: Locale }) {
   const g = useMemo(() => geo(compact), [compact]);
   const n = compact ? 25 : 40;
   const candles = useMemo(() => buildCandles(n), [n]);
-  const counts = useMemo(() => stageCounts(n), [n]);
-  const shown = useTween(counts[stage - 1], 1000);
-  const visible = Math.floor(shown);
+  const rEnd = Math.round(n * 0.35);
+  const bEnd = Math.round(n * 0.62);
+  const counts = useMemo(() => [rEnd, rEnd + 1, bEnd, n], [rEnd, bEnd, n]);
 
-  // loop: stages 1-4 advance, stage 5 holds 4s, then restart
+  // candles print progressively; stage 1 always restarts from zero
+  const [shown, setShown] = useState(reduce ? n : 0);
+  const shownRef = useRef(shown);
+  useEffect(() => {
+    const target = counts[stage - 1];
+    if (reduce) { shownRef.current = target; setShown(target); return; }
+    const from = stage === 1 ? 0 : shownRef.current;
+    const dur = stage === 1 ? 1500 : stage === 4 ? 1700 : 900;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      const v = from + (target - from) * e;
+      shownRef.current = v;
+      setShown(v);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [stage, reduce, counts]);
+  const visible = Math.min(n, Math.floor(shown));
+
+  // auto loop: stages 1-3 advance, stage 4 holds 4s, then restart
   const active = playing && inView && !hovered && !reduce;
   useEffect(() => {
     if (!active) return;
-    const id = setTimeout(() => setStage((s) => (s >= 5 ? 1 : s + 1)), stage === 5 ? 4000 : 2400);
+    const id = setTimeout(() => setStage((s) => (s >= 4 ? 1 : s + 1)), stage === 4 ? HOLD_MS : STAGE_MS);
     return () => clearTimeout(id);
   }, [active, stage]);
 
@@ -229,203 +263,362 @@ export function TradeStory({ locale }: { locale: Locale }) {
     const t = Math.min(1, Math.max(0, (level - L_MIN) / (L_MAX - L_MIN)));
     return g.padT + (1 - t) * g.plotH;
   };
+  const levelOfY = (y: number) => {
+    const t = Math.min(1, Math.max(0, 1 - (y - g.padT) / g.plotH));
+    return L_MIN + t * (L_MAX - L_MIN);
+  };
+  const priceOf = (level: number) => (1.048 + (level - L_MIN) * 0.145).toFixed(4);
   const cw = g.plotW / n;
   const xOf = (i: number) => g.padL + i * cw + cw / 2;
-  const bodyW = Math.max(compact ? 5 : 7, cw * 0.55);
+  const bodyW = Math.max(compact ? 6 : 12, cw * 0.55);
 
   const zoneY1 = yOf(ZONE_HI);
   const zoneY2 = yOf(ZONE_LO);
-  const zoneX = Math.max(g.padL, xOf(Math.round(n * 0.35)) - cw);
+  const zoneX = Math.max(g.padL, xOf(rEnd) - cw);
   const entryY = yOf(ENTRY_L);
   const slY = yOf(SL_L);
   const tpY = yOf(TP_L);
   const liqY = yOf(RANGE_LOW);
   const bosY = yOf(RANGE_HIGH);
-  const sweepIdx = Math.round(n * 0.35);
+  const sweepIdx = rEnd;
   const sweepX = xOf(sweepIdx);
   const sweepY = yOf(SWEEP_L);
-
   const axisX = g.W - g.padR;
+  const lowIdx = [rEnd - 3, rEnd - 1];
+
+  // camera focus per stage (viewBox units)
+  const zoom = (() => {
+    if (reduce) return { x: 0, y: 0, s: 1 };
+    const foci: [number, number, number][] = [
+      [g.padL + g.plotW * 0.32, g.padT + g.plotH * 0.52, 1.12],
+      [sweepX, sweepY - 30, 1.24],
+      [xOf(bEnd - 1), yOf(0.72), 1.14],
+      [xOf(n - 2), (entryY + tpY) / 2, 1.12],
+    ];
+    const [fx, fy, s] = foci[stage - 1];
+    return { x: fx * (1 - s), y: fy * (1 - s), s };
+  })();
+
+  // price-travel tracer path (closes from last BoS candle to target)
+  const tracerPts = candles
+    .slice(Math.max(0, bEnd - 1))
+    .map((c, k) => ({ x: xOf(bEnd - 1 + k), y: yOf(c.c) }));
+  const tracerPath = tracerPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
+
+  const glowIdx = Math.min(
+    [rEnd - 1, sweepIdx, bEnd - 1, n - 1][stage - 1],
+    Math.max(0, visible - 1),
+  );
+
+  const onMove = (e: ReactMouseEvent<SVGSVGElement>) => {
+    const el = svgRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const s = Math.min(r.width / g.W, r.height / g.H);
+    const ox = (r.width - g.W * s) / 2;
+    const oy = (r.height - g.H * s) / 2;
+    const vx = (e.clientX - r.left - ox) / s;
+    const vy = (e.clientY - r.top - oy) / s;
+    if (vx < g.padL || vx > axisX || vy < g.padT || vy > g.H - g.padB) { setCross(null); return; }
+    setCross({ x: vx, y: vy });
+  };
+
+  const priceYs = compact ? PRICE_YS.mob : PRICE_YS.desk;
+  const stageName = t(locale, `pub.ts_${stage}_t`);
 
   return (
     <div ref={rootRef} className="flex h-full min-h-0 flex-col">
-      {/* chart panel — white, soft shadow, hairline border */}
+      {/* ===== dark terminal panel ===== */}
       <div
-        className={cn('relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_2px_4px_rgba(15,23,42,0.04),0_18px_40px_-12px_rgba(15,23,42,0.16),0_48px_90px_-32px_rgba(1,120,215,0.25)]', !compact && 'flex-1')}
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-sky-300/15 bg-[#07111F] shadow-[0_0_0_1px_rgba(56,189,248,0.06),0_24px_60px_-18px_rgba(2,132,199,0.4),0_0_90px_-30px_rgba(220,142,6,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]"
+        style={{ backgroundImage: 'linear-gradient(165deg,#07111F 0%,#0B1B33 55%,#081226 100%)' }}
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseLeave={() => { setHovered(false); setCross(null); }}
       >
-        <svg viewBox={`0 0 ${g.W} ${g.H}`} className={cn('block w-full', compact ? 'aspect-square' : 'min-h-0 flex-1')} role="img" aria-label={t(locale, 'pub.chart_example')} preserveAspectRatio="xMidYMid meet">
-          {/* gridlines + axis */}
-          {[0.2, 0.4, 0.6, 0.8].map((f) => {
-            const y = g.padT + f * g.plotH;
-            return <line key={f} x1={g.padL} y1={y} x2={axisX} y2={y} stroke="#EEF2F7" strokeWidth="1" />;
-          })}
-          <line x1={axisX} y1={g.padT} x2={axisX} y2={g.H - g.padB} stroke="#CBD5E1" strokeWidth="1" />
+        {/* top bar */}
+        <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3 sm:px-4">
+          <span className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+            EUR/USD · M15 · {t(locale, 'pub.chart_example')}
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 sm:inline">{stageName}</span>
+            <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-slate-300">
+              {String(stage).padStart(2, '0')} / 04
+            </span>
+            {!reduce && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setPlaying((v) => !v)}
+                  aria-label={playing ? t(locale, 'pub.pause') : t(locale, 'pub.play')}
+                  aria-pressed={playing}
+                  className="flex h-6 w-6 items-center justify-center rounded border border-white/15 text-slate-300 transition-colors hover:border-amber-300/50 hover:text-amber-200"
+                >
+                  {playing ? <Pause className="h-3 w-3" weight="bold" /> : <Play className="h-3 w-3" weight="bold" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={replay}
+                  aria-label={t(locale, 'pub.replay')}
+                  className="flex h-6 w-6 items-center justify-center rounded border border-white/15 text-slate-300 transition-colors hover:border-amber-300/50 hover:text-amber-200"
+                >
+                  <ArrowCounterClockwise className="h-3 w-3" weight="bold" />
+                </button>
+              </>
+            )}
+          </span>
+        </div>
 
-          {/* demand zone — behind the candles */}
-          {stage >= 4 && (
-            <rect x={zoneX} y={zoneY1} width={axisX - zoneX} height={zoneY2 - zoneY1}
-              fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="1" />
-          )}
+        {/* chart */}
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${g.W} ${g.H}`}
+          className={cn('block w-full', compact ? 'shrink-0' : 'min-h-0 flex-1')}
+          style={compact ? { aspectRatio: `${g.W} / ${g.H}` } : undefined}
+          role="img"
+          aria-label={t(locale, 'pub.chart_example')}
+          preserveAspectRatio="xMidYMid meet"
+          onMouseMove={onMove}
+          onMouseLeave={() => setCross(null)}
+        >
+          <defs>
+            <radialGradient id={`${uid}-glow`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="#FBBF24" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={`${uid}-tr`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#FDE68A" stopOpacity="0" />
+            </radialGradient>
+          </defs>
 
-          {/* candles */}
-          <g>
-            {candles.map((cd, i) => {
-              if (i >= visible) return null;
-              const x = xOf(i);
-              const up = cd.c >= cd.o;
-              const col = up ? UP : DOWN;
-              const yO = yOf(cd.o);
-              const yC = yOf(cd.c);
-              const yH = yOf(cd.h);
-              const yL = yOf(cd.l);
-              const top = Math.min(yO, yC);
-              const bh = Math.max(3, Math.abs(yC - yO));
-              return (
-                <motion.g key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, delay: Math.min(0.5, (i % 12) * 0.02) }}>
-                  <line x1={x} y1={yH} x2={x} y2={yL} stroke={col} strokeWidth={compact ? 1.4 : 1.8} opacity="0.95" />
-                  <rect x={x - bodyW / 2} y={top} width={bodyW} height={bh} fill={col} opacity="0.95" rx="1" />
-                </motion.g>
-              );
-            })}
-          </g>
-
-          {/* ---- annotations ---- */}
-          {/* Liquidity — shown from stage 1 */}
-          {stage >= 1 && (
-            <g>
-              <line x1={g.padL} y1={liqY} x2={axisX} y2={liqY} stroke="#D97706" strokeWidth="1" strokeDasharray="4 5" opacity="0.7" />
-              {compact ? (
-                <Tag x={axisX - 8} y={liqY - 10} anchor="end" tone="gold" text={t(locale, 'pub.lbl_liquidity')} fs={g.fs} />
-              ) : (
-                <AxisTag g={g} y={liqY} tone="gold" text={t(locale, 'pub.lbl_liquidity')} />
-              )}
+          {/* faint grid + price axis */}
+          {priceYs.map((y) => (
+            <g key={y}>
+              <line x1={g.padL} y1={y} x2={axisX} y2={y} stroke="rgba(148,163,184,0.08)" strokeWidth="1" />
+              <text x={g.W - 8} y={y + g.fsAxis * 0.36} textAnchor="end" fontSize={g.fsAxis}
+                fontFamily="ui-monospace, monospace" fill="#475569" letterSpacing="0.5">
+                {priceOf(levelOfY(y))}
+              </text>
             </g>
-          )}
+          ))}
+          {[0.25, 0.5, 0.75].map((f) => (
+            <line key={f} x1={g.padL + f * g.plotW} y1={g.padT} x2={g.padL + f * g.plotW} y2={g.H - g.padB}
+              stroke="rgba(148,163,184,0.05)" strokeWidth="1" />
+          ))}
+          <line x1={axisX} y1={g.padT} x2={axisX} y2={g.H - g.padB} stroke="rgba(148,163,184,0.3)" strokeWidth="1" />
 
-          {/* Sweep — stage 2; label sits beside the wick */}
-          {stage >= 2 && (
+          {/* camera — gently zooms toward the action */}
+          <motion.g
+            animate={{ x: zoom.x, y: zoom.y, scale: zoom.s }}
+            transition={{ duration: 0.9, ease: EASE }}
+            style={{ transformBox: 'view-box', transformOrigin: '0px 0px' }}
+          >
+            {/* risk / reward shading — stage 4 */}
+            {stage >= 4 && (
+              <g>
+                <motion.rect x={g.padL} y={entryY} width={g.plotW} height={slY - entryY}
+                  fill="#FF5C6C" initial={{ opacity: 0 }} animate={{ opacity: 0.07 }} transition={{ duration: 0.8 }} />
+                <motion.rect x={g.padL} y={tpY} width={g.plotW} height={entryY - tpY}
+                  fill="#FBBF24" initial={{ opacity: 0 }} animate={{ opacity: 0.05 }} transition={{ duration: 0.8, delay: 0.15 }} />
+                {/* demand zone — behind the candles, at the move's origin */}
+                <motion.rect x={zoneX} y={zoneY1} width={axisX - zoneX} height={zoneY2 - zoneY1}
+                  fill="rgba(96,165,250,0.12)" stroke="rgba(96,165,250,0.4)" strokeWidth="1"
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9 }} />
+              </g>
+            )}
+
+            {/* candles */}
             <g>
-              <circle cx={sweepX} cy={sweepY} r={compact ? 6 : 8} fill="none" stroke={DOWN} strokeWidth="2" opacity="0.9" />
-              {compact ? (
-                <Tag x={axisX - 8} y={sweepY - 10} anchor="end" tone="red" text={t(locale, 'pub.lbl_sweep')} fs={g.fs} />
-              ) : (
-                <Tag x={Math.min(sweepX + 16, axisX - 140)} y={sweepY} tone="red" text={t(locale, 'pub.lbl_sweep')} fs={g.fs} />
-              )}
+              {candles.map((cd, i) => {
+                if (i >= visible) return null;
+                const x = xOf(i);
+                const up = cd.c >= cd.o;
+                const col = up ? UP : DOWN;
+                const yO = yOf(cd.o);
+                const yC = yOf(cd.c);
+                const yH = yOf(cd.h);
+                const yL = i === sweepIdx && stage >= 2 && !reduce ? yOf(0.47) : yOf(cd.l);
+                const top = Math.min(yO, yC);
+                const bh = Math.max(3, Math.abs(yC - yO));
+                const isSweep = i === sweepIdx;
+                const isGlow = i === glowIdx && visible > 0;
+                return (
+                  <motion.g key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                    transition={{ duration: 0.25, delay: Math.min(0.5, (i % 12) * 0.02) }}>
+                    {isGlow && (
+                      <circle cx={x} cy={(yH + yL) / 2} r={bodyW * 2.1} fill={`url(#${uid}-glow)`} opacity={active ? 0.55 : 0.3} />
+                    )}
+                    {isSweep && stage >= 2 && !reduce ? (
+                      <>
+                        <line x1={x} y1={yH} x2={x} y2={yL} stroke={col} strokeWidth={compact ? 1.6 : 2.2} opacity="0.95" />
+                        <motion.line x1={x} y1={yL} x2={x} y2={yOf(cd.l)} stroke={col} strokeWidth={compact ? 1.6 : 2.2}
+                          pathLength={1} strokeDasharray="1" initial={{ strokeDashoffset: 1 }}
+                          animate={{ strokeDashoffset: 0 }} transition={{ duration: 0.45, delay: 0.35, ease: 'easeIn' }} />
+                      </>
+                    ) : (
+                      <line x1={x} y1={yH} x2={x} y2={yL} stroke={col} strokeWidth={compact ? 1.6 : 2.2} opacity="0.95" />
+                    )}
+                    <rect x={x - bodyW / 2} y={top} width={bodyW} height={bh} fill={col} opacity="0.95" rx="1" />
+                  </motion.g>
+                );
+              })}
             </g>
-          )}
 
-          {/* Break of structure — stage 3 */}
-          {stage >= 3 && (
-            <g>
-              <line x1={g.padL} y1={bosY} x2={axisX} y2={bosY} stroke="#059669" strokeWidth="1" strokeDasharray="4 5" opacity="0.7" />
-              {compact ? (
-                <Tag x={axisX - 8} y={bosY - 10} anchor="end" tone="green" text={t(locale, 'pub.lbl_bos')} fs={g.fs} />
-              ) : (
-                <AxisTag g={g} y={bosY} tone="green" text={t(locale, 'pub.lbl_bos')} />
-              )}
-            </g>
-          )}
+            {/* ---- stage annotations ---- */}
+            {/* 1 — liquidity: equal lows pulse + resting-order dots */}
+            {stage >= 1 && (
+              <g>
+                <line x1={g.padL} y1={liqY} x2={axisX} y2={liqY} stroke="#FBBF24" strokeWidth="1" strokeDasharray="5 6" opacity="0.55" />
+                {stage === 1 && !reduce && lowIdx.map((li) => (
+                  <g key={li}>
+                    <motion.circle cx={xOf(li)} cy={liqY} r={compact ? 4 : 5} fill="none" stroke="#FBBF24" strokeWidth="1.5"
+                      animate={{ r: [4, 9, 4], opacity: [0.9, 0.15, 0.9] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} />
+                    <motion.g
+                      initial={{ opacity: 0, scale: 0 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.5 + li * 0.08, type: 'spring', stiffness: 300, damping: 15 }}
+                      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                    >
+                      <circle cx={xOf(li)} cy={liqY + (compact ? 20 : 26)} r={compact ? 7 : 9} fill="#FBBF24" opacity="0.18" />
+                      <motion.circle cx={xOf(li)} cy={liqY + (compact ? 20 : 26)} r={compact ? 3 : 3.6} fill="#FBBF24"
+                        animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} />
+                    </motion.g>
+                  </g>
+                ))}
+                {/* stage 2 — the dots burst and vanish */}
+                {stage === 2 && !reduce && lowIdx.map((li) => (
+                  <motion.circle key={li} cx={xOf(li)} cy={liqY + (compact ? 20 : 26)} fill="none" stroke="#FBBF24" strokeWidth="2"
+                    initial={{ r: 4, opacity: 0.9 }} animate={{ r: 34, opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} />
+                ))}
+                {compact ? (
+                  <Tag x={axisX - 8} y={liqY - 12} anchor="end" tone="gold" text={t(locale, 'pub.lbl_liquidity')} fs={g.fs} />
+                ) : (
+                  <AxisTag g={g} y={liqY} tone="gold" text={t(locale, 'pub.lbl_liquidity')} />
+                )}
+              </g>
+            )}
 
-          {/* demand zone + trade levels — stage 4+ */}
-          {stage >= 4 && (
-            <g>
-              <line x1={g.padL} y1={entryY} x2={axisX} y2={entryY} stroke="#0178D7" strokeWidth="1.5" strokeDasharray="6 4" />
-              <line x1={g.padL} y1={slY} x2={axisX} y2={slY} stroke={DOWN} strokeWidth="1.5" strokeDasharray="6 4" />
-              <line x1={g.padL} y1={tpY} x2={axisX} y2={tpY} stroke="#B7750A" strokeWidth="1.5" strokeDasharray="6 4" />
-              {compact ? (
-                <Tag x={axisX - 8} y={entryY - 10} anchor="end" tone="blue" text={t(locale, 'pub.lbl_entry')} fs={g.fs} />
-              ) : (
+            {/* 2 — sweep: wick shot + label in the empty space right of it */}
+            {stage === 2 && (
+              <g>
+                <circle cx={sweepX} cy={sweepY} r={compact ? 6 : 8} fill="none" stroke={DOWN} strokeWidth="2" opacity="0.9" />
+                <Tag x={sweepX + 16} y={sweepY - (compact ? 26 : 34)} anchor="start" tone="red" text={t(locale, 'pub.lbl_sweep')} fs={compact ? g.fs : g.fs} />
+              </g>
+            )}
+
+            {/* 3 — break of structure: level flashes */}
+            {stage >= 3 && (
+              <g>
+                <motion.line x1={g.padL} y1={bosY} x2={axisX} y2={bosY} stroke="#34D399" strokeWidth="1" strokeDasharray="5 6"
+                  animate={stage === 3 && !reduce ? { opacity: [0.9, 0.15, 0.9, 0.15, 0.9] } : { opacity: 0.65 }}
+                  transition={stage === 3 && !reduce ? { duration: 1.6, repeat: 1, ease: 'easeInOut' } : { duration: 0.3 }} />
+                {compact ? (
+                  <AxisTag g={g} y={bosY} tone="teal" lines={[t(locale, 'pub.lbl_bos_a'), t(locale, 'pub.lbl_bos_b')]} />
+                ) : (
+                  <AxisTag g={g} y={bosY} tone="teal" text={t(locale, 'pub.lbl_bos')} />
+                )}
+              </g>
+            )}
+
+            {/* 4 — entry zone: levels slide in */}
+            {stage >= 4 && (
+              <motion.g initial={{ opacity: 0, x: 26 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.55, ease: EASE }}>
+                <line x1={g.padL} y1={entryY} x2={axisX} y2={entryY} stroke="#60A5FA" strokeWidth="1.5" strokeDasharray="7 5" />
+                <line x1={g.padL} y1={slY} x2={axisX} y2={slY} stroke={DOWN} strokeWidth="1.5" strokeDasharray="7 5" />
+                <line x1={g.padL} y1={tpY} x2={axisX} y2={tpY} stroke="#FBBF24" strokeWidth="1.5" strokeDasharray="7 5" />
                 <>
                   <AxisTag g={g} y={entryY} tone="blue" text={t(locale, 'pub.lbl_entry')} />
                   <AxisTag g={g} y={slY} tone="red" text={t(locale, 'pub.lbl_stop')} />
                   <AxisTag g={g} y={tpY} tone="gold" text={t(locale, 'pub.lbl_target')} />
                 </>
-              )}
-            </g>
-          )}
-          {compact && stage === 5 && (
-            <Tag x={axisX - 8} y={tpY - 10} anchor="end" tone="gold" text={t(locale, 'pub.lbl_target')} fs={g.fs} />
-          )}
+              </motion.g>
+            )}
+
+            {/* price tracer — travels to target */}
+            {stage >= 4 && !reduce && (
+              <motion.g
+                key={`tr-${stage}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 1, 1, 0] }}
+                transition={{ duration: 2.4, delay: 0.7, times: [0, 0.08, 0.88, 1] }}
+              >
+                <motion.circle r="10" fill={`url(#${uid}-tr)`}>
+                  <animateMotion dur="1.9s" begin="0.7s" fill="freeze" path={tracerPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ')} />
+                </motion.circle>
+                <motion.circle r="3.4" fill="#FDE68A">
+                  <animateMotion dur="1.9s" begin="0.7s" fill="freeze" path={tracerPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ')} />
+                </motion.circle>
+              </motion.g>
+            )}
+
+            {/* crosshair */}
+            {cross && (
+              <g pointerEvents="none">
+                <line x1={cross.x} y1={g.padT} x2={cross.x} y2={g.H - g.padB} stroke="rgba(203,213,225,0.4)" strokeWidth="1" strokeDasharray="4 4" />
+                <line x1={g.padL} y1={cross.y} x2={axisX} y2={cross.y} stroke="rgba(203,213,225,0.4)" strokeWidth="1" strokeDasharray="4 4" />
+                <g transform={`translate(${Math.min(cross.x + 10, axisX - 70)},${Math.max(g.padT + 4, Math.min(cross.y - 30, g.H - g.padB - 24))})`}>
+                  <rect width="64" height="20" rx="4" fill={PILL_BG} stroke="rgba(148,163,184,0.4)" />
+                  <text x="32" y="14" textAnchor="middle" fontSize={g.fsAxis} fontFamily="ui-monospace, monospace" fill="#E2E8F0">
+                    {priceOf(levelOfY(cross.y))}
+                  </text>
+                </g>
+              </g>
+            )}
+          </motion.g>
         </svg>
 
-        {/* chrome */}
-        <div className="absolute left-3 top-3 rounded-sm border border-[#E2E8F0] bg-white/85 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500 backdrop-blur-sm">
-          {t(locale, 'pub.chart_example')}
+        {/* sentence — types inside the panel */}
+        <div className="flex h-10 shrink-0 items-center border-t border-white/10 px-3 sm:px-4">
+          <p className="line-clamp-2 font-mono text-[11px] leading-snug text-slate-300 sm:text-xs">
+            <TypeLine text={t(locale, `pub.ts_${stage}_d`)} />
+          </p>
         </div>
-        {/* pause / play */}
-        {!reduce && (
-          <button
-            type="button"
-            onClick={() => setPlaying((v) => !v)}
-            aria-label={playing ? t(locale, 'pub.pause') : t(locale, 'pub.play')}
-            aria-pressed={playing}
-            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] bg-white/90 text-slate-600 shadow-sm backdrop-blur-sm transition-colors hover:border-[#8A5A00]/50 hover:text-[#8A5A00]"
-          >
-            {playing ? <Pause className="h-3.5 w-3.5" weight="bold" /> : <Play className="h-3.5 w-3.5" weight="bold" />}
-          </button>
-        )}
-        {stage === 5 && !reduce && (
-          <motion.button
-            type="button"
-            onClick={replay}
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="absolute right-3 top-12 rounded-md border border-[#E2E8F0] bg-white/90 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8A5A00] shadow-sm backdrop-blur-sm transition-colors hover:border-[#8A5A00]/50"
-          >
-            {t(locale, 'pub.replay')}
-          </motion.button>
-        )}
-      </div>
 
-      {/* step tabs — white, active = navy fill + progress bar */}
-      <div className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2" role="tablist" aria-label={t(locale, 'pub.chart_example')}>
-        {TABS.map((s) => {
-          const active = stage === s || (s === 4 && stage === 5);
-          const showProgress = active && playing && !reduce && stage < 5;
-          return (
-            <button
-              key={s}
-              type="button"
-              role="tab"
-              aria-selected={stage === s}
-              onClick={() => jump(s)}
-              className={cn('relative overflow-hidden rounded-md border px-2 py-2 text-left transition-colors sm:px-3',
-                active ? 'border-navy bg-navy' : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]')}
-            >
-              {showProgress && (
-                <motion.span
-                  key={`tab-${stage}`}
-                  className="absolute inset-x-0 bottom-0 h-[3px] bg-gold"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 2.3, ease: 'linear' }}
-                  style={{ transformOrigin: 'left' }}
-                />
-              )}
-              <span className={cn('block font-mono text-[10px] font-bold', active ? 'text-gold' : 'text-slate-500')}>
-                {String(s).padStart(2, '0')}
-              </span>
-              <span className={cn('mt-0.5 block truncate text-[11px] font-bold sm:text-xs', active ? 'text-white' : 'text-slate-600')}>
-                {t(locale, `pub.ts_${s}_t`)}
-              </span>
-            </button>
-          );
-        })}
+        {/* connected timeline — progress fills during each stage */}
+        <div className="relative h-11 shrink-0">
+          <div className="absolute inset-x-3 top-[13px] h-px bg-white/12 sm:inset-x-4">
+            <motion.div
+              key={stage}
+              className="absolute inset-y-0 left-0 h-px bg-gradient-to-r from-[#B7750A] to-[#FBBF24]"
+              initial={{ width: `${((stage - 1) / 4) * 100}%` }}
+              animate={{ width: `${(stage / 4) * 100}%` }}
+              transition={{ duration: playing && !reduce ? 2.4 : 0.3, ease: 'linear' }}
+            />
+          </div>
+          <div className="absolute inset-x-3 top-0 bottom-0 sm:inset-x-4">
+            {[1, 2, 3, 4].map((s) => {
+              const pos = ((s - 0.5) / 4) * 100;
+              const done = stage > s;
+              const act = stage === s;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  role="tab"
+                  aria-selected={act}
+                  onClick={() => jump(s)}
+                  className="group absolute top-0 flex -translate-x-1/2 flex-col items-center"
+                  style={{ left: `${pos}%` }}
+                >
+                  <span className={cn(
+                    'mt-[9px] block h-2 w-2 rounded-full border transition-all',
+                    act ? 'scale-125 border-amber-300 bg-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.9)]'
+                      : done ? 'border-teal-300 bg-teal-300/70'
+                      : 'border-slate-500 bg-[#0B1B33] group-hover:border-slate-300',
+                  )} />
+                  <span className={cn(
+                    'mt-1 block w-12 truncate text-center font-mono text-[9px] font-semibold uppercase tracking-wide sm:w-auto sm:whitespace-nowrap sm:text-[10px]',
+                    act ? 'text-amber-200' : done ? 'text-slate-400' : 'text-slate-500 group-hover:text-slate-300',
+                  )}>
+                    {t(locale, `pub.ts_${s}_t`)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      <AnimatePresence mode="wait">
-        <motion.p
-          key={stage}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.3, ease: EASE }}
-          className="mt-3 min-h-[2.6em] text-[13px] leading-relaxed text-slate-600"
-        >
-          {t(locale, stage === 5 ? 'pub.ts_4_d' : `pub.ts_${Math.min(stage, 4)}_d`)}
-        </motion.p>
-      </AnimatePresence>
     </div>
   );
 }
