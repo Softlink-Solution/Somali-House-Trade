@@ -250,6 +250,7 @@ export function CourseBrowser({
               placeholder={t(locale, 'pub.search_placeholder')}
               aria-label={t(locale, 'pub.search_placeholder')}
               className="h-11 rounded-xl pl-10"
+              autoFocus={filters.q !== undefined}
             />
           </div>
           <Button variant="outline" className="h-11 shrink-0 min-[1024px]:hidden" onClick={() => setSheetOpen(true)}>

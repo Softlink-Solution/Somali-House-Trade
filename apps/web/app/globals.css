@@ -32,6 +32,21 @@
   --color-background: var(--color-canvas);
   --color-foreground: var(--color-ink);
 
+  /* ── Redesign tokens (docs/design/REDESIGN-PLAN.md) ── */
+  --color-brand: #f20d25;          /* primary red accent */
+  --color-brand-bright: #ff5c66;   /* red text/icons on near-black (AA) */
+  --color-brand-press: #e00b22;    /* red button fill — AA with white text */
+  --color-brand-press-hover: #c50a1e;
+  --color-coal: #05070d;           /* near-black: hero, footer, dark sections */
+  --color-navy-deep: #071a4a;      /* spec navy: dark surfaces, active states */
+  --color-mist: #f6f7fa;           /* soft white: light section surfaces */
+  --color-ink-dark: #182033;       /* body text on light */
+  --color-mute-dark: #b8c0d0;      /* muted text on dark */
+  --color-line: #e6e9f0;           /* borders on light */
+  --color-line-dark: #ffffff24;    /* ~14% white border on dark */
+  --shadow-lift: 0 10px 30px rgba(16, 24, 40, 0.08);
+  --shadow-panel: 0 18px 48px rgba(3, 10, 30, 0.18);
+
   /* shadcn semantic tokens mapped onto the brand palette */
   --color-primary: var(--color-blue);
   --color-primary-foreground: #ffffff;
@@ -85,9 +100,9 @@ h6 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Spec §9: visible 2px blue focus ring */
+/* Spec §9: visible 2px focus ring (brand red) */
 :focus-visible {
-  outline: 2px solid var(--color-blue);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 

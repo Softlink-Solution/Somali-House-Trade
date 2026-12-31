@@ -7,6 +7,7 @@ import {
   getCourse,
 } from '@/lib/catalog-api';
 import { Hero } from '@/components/home/hero';
+import { Benefits } from '@/components/home/benefits';
 import { LearningPath } from '@/components/home/learning-path';
 import { CategoryIndex } from '@/components/home/category-index';
 import { FeaturedCourses } from '@/components/home/featured-courses';
@@ -83,6 +84,7 @@ export default async function HomePage() {
         locale={locale}
         stats={{ courses: totalCourses, teachers: teacherList.length, categories: cats.length }}
       />
+      <Benefits locale={locale} />
       <LearningPath locale={locale} coursesByCategory={coursesByCategory} />
       <CategoryIndex locale={locale} categories={cats} coursesByCategory={coursesByCategory} />
       <FeaturedCourses locale={locale} courses={featuredCourses} />
