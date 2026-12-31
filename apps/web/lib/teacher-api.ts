@@ -78,3 +78,74 @@ export const updateLesson = (lessonId: string, data: Partial<LessonInput>) =>
   });
 export const deleteLesson = (lessonId: string) =>
   api<{ deleted: boolean }>(`/teacher/lessons/${lessonId}`, { method: 'DELETE' });
+
+// ── Exams (Phase 3) ────────────────────────────────────────────────────
+
+export interface TeacherExam {
+  id: string;
+  courseId: string;
+  title: string;
+  passScore: number;
+  maxAttempts: number;
+  cooldownHours: number;
+  timeLimitMin: number | null;
+  isBank: boolean;
+  _count?: { questions: number; attempts: number };
+  questions?: ExamQuestion[];
+}
+
+export interface ExamQuestion {
+  id: string;
+  text: string;
+  options: string[];
+  correctIndex: number;
+  sortOrder: number;
+}
+
+export interface ExamInput {
+  title: string;
+  passScore?: number;
+  maxAttempts?: number;
+  cooldownHours?: number;
+  timeLimitMin?: number | null;
+  isBank?: boolean;
+}
+
+export const getExams = (courseId: string) =>
+  api<TeacherExam[]>(`/teacher/courses/${courseId}/exams`);
+export const getExam = (examId: string) => api<TeacherExam>(`/teacher/exams/${examId}`);
+export const createExam = (courseId: string, data: ExamInput) =>
+  api<TeacherExam>(`/teacher/courses/${courseId}/exams`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+export const updateExam = (examId: string, data: Partial<ExamInput>) =>
+  api<TeacherExam>(`/teacher/exams/${examId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+export const deleteExam = (examId: string) =>
+  api<{ deleted: boolean }>(`/teacher/exams/${examId}`, { method: 'DELETE' });
+export const addQuestion = (
+  examId: string,
+  data: { text: string; options: string[]; correctIndex: number },
+) =>
+  api<ExamQuestion>(`/teacher/exams/${examId}/questions`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+export const importQuestions = (examId: string, sourceExamId: string) =>
+  api<{ imported: number }>(`/teacher/exams/${examId}/questions/import`, {
+    method: 'POST',
+    body: JSON.stringify({ sourceExamId }),
+  });
+export const updateQuestion = (
+  questionId: string,
+  data: { text?: string; options?: string[]; correctIndex?: number; sortOrder?: number },
+) =>
+  api<ExamQuestion>(`/teacher/questions/${questionId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+export const deleteQuestion = (questionId: string) =>
+  api<{ deleted: boolean }>(`/teacher/questions/${questionId}`, { method: 'DELETE' });

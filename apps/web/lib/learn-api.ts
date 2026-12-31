@@ -82,3 +82,59 @@ export const markLesson = (lessonId: string, body: { positionSec?: number; compl
     { method: 'POST', body: JSON.stringify(body) },
   );
 export const getCertificates = () => api<Certificate[]>('/learn/certificates');
+
+// ── Exams (Phase 3) ────────────────────────────────────────────────────
+
+export interface CourseExam {
+  id: string;
+  title: string;
+  passScore: number;
+  maxAttempts: number;
+  cooldownHours: number;
+  timeLimitMin: number | null;
+  questionCount: number;
+  attemptsUsed: number;
+  bestScore: number | null;
+  passed: boolean;
+  inProgressAttemptId: string | null;
+  cooldownUntil: string | null;
+  attemptsLeft: number;
+}
+
+export interface AttemptView {
+  attemptId: string;
+  examId: string;
+  title: string;
+  passScore: number;
+  timeLimitMin: number | null;
+  deadline: string | null;
+  serverNow: string;
+  submitted: boolean;
+}
+
+export interface AttemptQuestions {
+  attemptId: string;
+  examId: string;
+  title: string;
+  passScore: number;
+  timeLimitMin: number | null;
+  deadline: string | null;
+  serverNow: string;
+  submitted: boolean;
+  expired: boolean;
+  score: number | null;
+  passed: boolean | null;
+  questions: { id: string; text: string; options: string[]; sortOrder: number }[];
+}
+
+export const getCourseExams = (courseId: string) =>
+  api<CourseExam[]>(`/learn/courses/${courseId}/exams`);
+export const startExam = (examId: string) =>
+  api<AttemptView>(`/learn/exams/${examId}/start`, { method: 'POST' });
+export const getAttempt = (examId: string, attemptId: string) =>
+  api<AttemptQuestions>(`/learn/exams/${examId}/attempts/${attemptId}`);
+export const submitExam = (examId: string, attemptId: string, answers: Record<string, number>) =>
+  api<{ attemptId: string; score: number; passed: boolean; correct: number; total: number; passScore: number }>(
+    `/learn/exams/${examId}/attempts/${attemptId}/submit`,
+    { method: 'POST', body: JSON.stringify({ answers }) },
+  );

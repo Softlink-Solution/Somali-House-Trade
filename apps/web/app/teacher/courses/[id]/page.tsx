@@ -5,15 +5,17 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
   ArrowLeft, ArrowDown, ArrowUp, FileText, GraduationCap,
-  Plus, Trash, VideoCamera, PencilSimple,
+  Plus, Trash, VideoCamera, PencilSimple, ClipboardText,
 } from '@phosphor-icons/react';
 import { t, type Locale } from '@sth/shared';
 import { AppShell } from '@/components/app-shell';
 import { ApiError } from '@/lib/api';
 import {
-  addLesson, addModule, deleteLesson, deleteModule, getBuilder,
+  addLesson, addModule, createExam, deleteExam, deleteLesson, deleteModule,
+  getBuilder, getExams,
   updateLesson, updateModule,
   type BuilderData, type BuilderLesson, type BuilderModule, type LessonInput,
+  type TeacherExam,
 } from '@/lib/teacher-api';
 import { readLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -205,9 +207,14 @@ export default function CourseBuilderPage() {
   const [editingModule, setEditingModule] = useState<string | null>(null);
   const [moduleDraft, setModuleDraft] = useState('');
   const [lessonDialog, setLessonDialog] = useState<{ moduleId: string; lesson: BuilderLesson | null } | null>(null);
+  const [exams, setExams] = useState<TeacherExam[]>([]);
+  const [examDialog, setExamDialog] = useState(false);
+  const [examForm, setExamForm] = useState({ title: '', isBank: false });
+  const [examBusy, setExamBusy] = useState(false);
 
   const reload = useCallback(() => {
     getBuilder(courseId).then(setData).catch((e) => setError(e instanceof ApiError ? e.message : 'err'));
+    getExams(courseId).then(setExams).catch(() => setExams([]));
   }, [courseId]);
 
   useEffect(() => { setLocale(readLocale()); reload(); }, [reload]);
@@ -268,6 +275,31 @@ export default function CourseBuilderPage() {
       return;
     }
     reload();
+  }
+
+  async function createExamSubmit() {
+    const title = examForm.title.trim();
+    if (!title) return;
+    setExamBusy(true);
+    try {
+      const created = await createExam(courseId, { title, isBank: examForm.isBank });
+      setExamDialog(false);
+      setExamForm({ title: '', isBank: false });
+      window.location.href = `/teacher/exams/${created.id}`;
+    } catch (e) {
+      alert(e instanceof ApiError ? e.message : t(locale, 'widget.load_error'));
+    } finally {
+      setExamBusy(false);
+    }
+  }
+
+  async function removeExam(exam: TeacherExam) {
+    try {
+      await deleteExam(exam.id);
+      reload();
+    } catch (e) {
+      alert(e instanceof ApiError ? e.message : t(locale, 'widget.load_error'));
+    }
   }
 
   if (error) {
@@ -399,6 +431,48 @@ export default function CourseBuilderPage() {
           })}
         </div>
 
+        {/* exams */}
+        <section className="rounded-2xl border border-border bg-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
+            <div>
+              <h2 className="font-heading text-sm font-bold text-ink">{t(locale, 'ex.title')}</h2>
+              <p className="text-[11px] text-muted">{t(locale, 'ex.required_for_completion')}</p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => setExamDialog(true)}>
+              <Plus className="mr-1.5 h-4 w-4" /> {t(locale, 'ex.add')}
+            </Button>
+          </div>
+          {exams.length === 0 ? (
+            <p className="px-5 py-5 text-sm text-muted">{t(locale, 'ex.no_exams')}</p>
+          ) : (
+            <ul className="divide-y divide-border/60">
+              {exams.map((ex) => (
+                <li key={ex.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                  <ClipboardText className="h-5 w-5 shrink-0 text-blue" />
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/teacher/exams/${ex.id}`} className="truncate text-sm font-semibold text-ink hover:text-blue">
+                      {ex.title}
+                    </Link>
+                    <p className="text-[11px] text-muted">
+                      {t(locale, 'ex.questions')}: {ex._count?.questions ?? 0} · {t(locale, 'ex.attempts')}: {ex._count?.attempts ?? 0}
+                      {ex.isBank ? ` · ${t(locale, 'ex.bank')}` : ''}
+                      {` · ${t(locale, 'ex.pass_score')}: ${ex.passScore}% · ${t(locale, 'ex.max_attempts')}: ${ex.maxAttempts}`}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Link href={`/teacher/exams/${ex.id}`}>
+                      <Button size="sm" variant="outline">{t(locale, 'ex.manage')}</Button>
+                    </Link>
+                    {!ex.isBank && (
+                      <DeleteButton locale={locale} onConfirm={() => removeExam(ex)} />
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
         {/* add module */}
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-border bg-card/60 p-4">
           <Input
@@ -424,6 +498,39 @@ export default function CourseBuilderPage() {
           locale={locale}
         />
       )}
+
+      <Dialog open={examDialog} onOpenChange={setExamDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading">{t(locale, 'ex.add')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-bold text-muted">{t(locale, 'ex.title')}</label>
+              <Input
+                value={examForm.title}
+                onChange={(e) => setExamForm({ ...examForm, title: e.target.value })}
+                className="h-11"
+                autoFocus
+              />
+            </div>
+            <label className="flex items-center gap-2.5 text-sm font-semibold text-ink">
+              <Checkbox
+                checked={examForm.isBank}
+                onCheckedChange={(v) => setExamForm({ ...examForm, isBank: v === true })}
+              />
+              {t(locale, 'ex.bank')}
+            </label>
+            <p className="text-xs text-muted">{t(locale, 'ex.bank_hint')}</p>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="outline" onClick={() => setExamDialog(false)}>{t(locale, 'common.cancel')}</Button>
+              <Button onClick={createExamSubmit} disabled={examBusy || !examForm.title.trim()}>
+                {t(locale, 'common.save')}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }

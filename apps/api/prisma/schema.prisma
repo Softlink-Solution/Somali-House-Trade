@@ -257,13 +257,17 @@ model LessonProgress {
 }
 
 model Exam {
-  id         String   @id @default(cuid())
-  courseId   String
-  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  title      String
-  passScore  Int      @default(70) // percent
-  questions  Question[]
-  attempts   Attempt[]
+  id            String   @id @default(cuid())
+  courseId      String
+  course        Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title         String
+  passScore     Int      @default(70) // percent
+  maxAttempts   Int      @default(3) // server-enforced
+  cooldownHours Int      @default(24) // hours between attempts
+  timeLimitMin  Int? // server-enforced timer; null = untimed
+  isBank        Boolean  @default(false) // question bank — not assigned to students
+  questions     Question[]
+  attempts      Attempt[]
 
   @@index([courseId])
 }
@@ -285,7 +289,9 @@ model Attempt {
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   examId      String
-  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  // Restrict: an exam with attempts can never be deleted, so past
+  // results (score/passed/answers snapshot) are always preserved.
+  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Restrict)
   score       Int? // percent, null while in progress
   passed      Boolean?
   answers     Json? // { questionId: chosenIndex }
