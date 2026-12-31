@@ -240,7 +240,7 @@ export function CourseBrowser({
   return (
     <div>
       {/* Sticky search + toolbar */}
-      <div className="sticky top-[72px] z-30 -mx-4 border-b border-border/60 bg-surface/90 px-4 py-3 backdrop-blur-xl min-[768px]:-mx-6 min-[768px]:px-6">
+      <div className="sticky top-[var(--header-h)] z-30 -mx-4 border-b border-border/60 bg-surface/90 px-4 py-3 backdrop-blur-xl min-[768px]:-mx-6 min-[768px]:px-6">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <MagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -285,7 +285,7 @@ export function CourseBrowser({
       <div className="mt-6 grid grid-cols-1 gap-8 min-[1024px]:grid-cols-[250px_1fr]">
         {/* Desktop sidebar */}
         <aside className="hidden min-[1024px]:block">
-          <div className="sticky top-[140px] rounded-(--radius-card) border border-border bg-card p-5 shadow-card">
+          <div className="sticky top-[calc(var(--header-h)+68px)] rounded-(--radius-card) border border-border bg-card p-5 shadow-card">
             <h2 className="mb-4 flex items-center gap-2 font-heading text-sm font-semibold text-ink">
               <FunnelSimple className="h-4 w-4 text-blue" /> {t(locale, 'pub.filters')}
             </h2>

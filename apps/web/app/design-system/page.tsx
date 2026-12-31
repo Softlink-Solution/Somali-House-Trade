@@ -73,7 +73,7 @@ const ICONS = [Bank, ChartLineUp, CheckCircle, CreditCard, DeviceMobile, Graduat
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-24 border-t border-border py-12 first:border-t-0">
+    <section id={id} className="scroll-mt-[calc(var(--header-h)+16px)] border-t border-border py-12 first:border-t-0">
       <h2 className="font-heading text-2xl font-bold tracking-tight text-ink">{title}</h2>
       <div className="mt-6">{children}</div>
     </section>

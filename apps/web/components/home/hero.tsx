@@ -47,7 +47,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
 
   return (
     <section
-      className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-b border-[#001B52]/10 bg-[#F7F9FC] text-[#001B52] lg:h-[calc(100svh-4rem)]"
+      className="relative flex min-h-[calc(100svh-4.5rem)] flex-col overflow-hidden border-b border-[#001B52]/10 bg-[#F7F9FC] text-[#001B52] lg:h-[calc(100svh-4.5rem)]"
       style={{
         backgroundImage:
           'linear-gradient(rgba(0,27,82,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,27,82,0.035) 1px, transparent 1px)',

@@ -175,7 +175,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
       <div className="relative z-10 mx-auto max-w-[1184px] px-4 pb-24 pt-0 min-[768px]:px-6">
         <div className="grid grid-cols-1 gap-10 min-[1024px]:grid-cols-[minmax(0,1fr)_340px] min-[1024px]:gap-10">
           {/* right card — first on mobile (preview first), right column on desktop, overlaps hero */}
-          <aside className="order-first min-[1024px]:order-last min-[1024px]:sticky min-[1024px]:top-24 min-[1024px]:-mt-56 min-[1024px]:self-start">
+          <aside className="order-first min-[1024px]:order-last min-[1024px]:sticky min-[1024px]:top-[calc(var(--header-h)+24px)] min-[1024px]:-mt-56 min-[1024px]:self-start">
             <PurchaseCard
               slug={course.slug}
               priceCents={course.priceCents}
@@ -246,7 +246,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             </section>
 
             {/* course content */}
-            <section id="course-content" className="mb-10 scroll-mt-24">
+            <section id="course-content" className="mb-10 scroll-mt-[calc(var(--header-h)+16px)]">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-heading text-[22px] font-bold tracking-tight text-ink">{t(locale, 'pub.course_content')}</h2>
                 <p className="text-[13px] text-muted">

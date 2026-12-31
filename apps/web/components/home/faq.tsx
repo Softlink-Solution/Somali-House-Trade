@@ -86,7 +86,7 @@ export function Faq({ locale }: { locale: Locale }) {
 
           {/* large answer panel — desktop only */}
           <div className="hidden lg:block">
-            <div className="sticky top-20 rounded-lg border border-navy/15 bg-white p-6 shadow-[0_24px_60px_rgba(0,28,83,0.12)]">
+            <div className="sticky top-[calc(var(--header-h)+16px)] rounded-lg border border-navy/15 bg-white p-6 shadow-[0_24px_60px_rgba(0,28,83,0.12)]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={open}
