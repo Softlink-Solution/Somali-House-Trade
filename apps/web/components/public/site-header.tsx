@@ -213,17 +213,17 @@ export function PublicHeader({ locale, nav }: { locale: Locale; nav?: HeaderNavD
           )}
           style={{ height: H_TOP }}
         >
-          <div className="grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 sm:px-8 lg:px-10">
+          <div className="relative flex h-full items-center gap-4 px-5 sm:px-8 lg:px-10">
             <Link href="/" className="flex w-fit shrink-0 items-center gap-3" aria-label={BRAND.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/emblem.png" alt="" className="h-9 w-9 shrink-0 rounded-md object-contain" />
-              <span className="hidden leading-none md:block">
+              <span className="hidden whitespace-nowrap leading-none md:block">
                 <span className="block font-heading text-[15px] font-bold tracking-tight text-white">{BRAND.name}</span>
-                <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-bright">Learn · Trade · Earn</span>
+                <span className="mt-1 block whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-bright">Learn · Trade · Earn</span>
               </span>
             </Link>
 
-            <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main">
+            <nav className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 lg:flex" aria-label="Main">
               <Link href="/" className={pill(isActive('/'))}>
                 {tr('nav.home', locale)}
               </Link>
@@ -245,7 +245,7 @@ export function PublicHeader({ locale, nav }: { locale: Locale; nav?: HeaderNavD
               </Link>
             </nav>
 
-            <div className="flex items-center justify-end gap-2">
+            <div className="ml-auto flex items-center justify-end gap-2">
               <LangSwitch locale={locale} switchLocale={switchLocale} />
               <Link
                 href="/courses?q="
@@ -281,7 +281,7 @@ export function PublicHeader({ locale, nav }: { locale: Locale; nav?: HeaderNavD
           </div>
 
           {/* 2px red scroll-progress line on the bottom edge */}
-          <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10" aria-hidden>
+          <div className="absolute inset-x-0 bottom-0 h-[2px]" aria-hidden>
             <div ref={progRef} className="h-full w-full origin-left bg-brand" style={{ transform: 'scaleX(0)' }} />
           </div>
         </div>
