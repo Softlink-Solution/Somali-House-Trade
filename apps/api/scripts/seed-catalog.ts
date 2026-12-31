@@ -62,6 +62,14 @@ const CATEGORIES = [
   { slug: 'brokers-platforms', name: 'Brokers and Platforms', icon: 'monitor', sortOrder: 8, description: 'Choosing brokers and platforms — MT4/MT5, cTrader and what to look for.', imageUrl: '/img/cat/brokers-platforms.webp' },
 ];
 
+// Custom cover filenames where the default `/img/course/<slug>.webp` isn't used.
+const COURSE_IMAGE: Record<string, string> = {
+  'live-webinars': '/img/course/live-webinars-cover.webp',
+  'advanced-forex-course': '/img/course/advanced-forex-course-cover.webp',
+  'fundamental-analysis': '/img/course/fundamental-analysis-cover.webp',
+  'live-mentorship-webinars': '/img/course/live-mentorship-webinars-cover.webp',
+};
+
 // Maps each Moalimuu course slug to a platform category + display metadata.
 // Summaries/outcomes describe only what the lesson list actually contains.
 const COURSE_META: Record<
@@ -258,7 +266,7 @@ async function main() {
       isSample: false, // real Moalimuu course content
       categoryId: catMap.get(meta.category)!,
       teacherId: teacherUser.id,
-      imageUrl: `/img/course/${course.slug}.webp`,
+      imageUrl: COURSE_IMAGE[course.slug] ?? `/img/course/${course.slug}.webp`,
       approvalNote: 'Owner approval — real Moalimuu catalogue (docs/content/moalimuu-inventory.md)',
     };
     await prisma.course.upsert({
