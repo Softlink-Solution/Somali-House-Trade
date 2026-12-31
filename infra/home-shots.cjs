@@ -1,7 +1,7 @@
 const puppeteer = require('puppeteer');
 const path = require('path');
 const fs = require('fs');
-const OUT = path.join(__dirname, '..', 'ui-shots', 'home-v2');
+const OUT = path.join(__dirname, '..', 'ui-shots', 'home-v3');
 const SIZES = [
   { n: '360', w: 360, h: 800 },
   { n: '768', w: 768, h: 1024 },

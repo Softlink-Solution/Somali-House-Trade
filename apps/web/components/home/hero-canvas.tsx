@@ -38,6 +38,8 @@ export function HeroCanvas() {
     let t = 0;
     let mx = 0; // parallax -1..1
     let my = 0;
+    let hx = -1; // hover position in canvas coords
+    let hy = -1;
 
     function seed() {
       candles.forEach((arr, li) => {
@@ -144,6 +146,36 @@ export function HeroCanvas() {
       ctx!.beginPath();
       ctx!.arc(w * 0.82, py, 14, 0, Math.PI * 2);
       ctx!.fill();
+
+      // hover crosshair + quote tag
+      if (hx >= 0 && hx < w && hy >= 0 && hy < h) {
+        ctx!.strokeStyle = 'rgba(220,142,6,0.45)';
+        ctx!.lineWidth = 1;
+        ctx!.setLineDash([3, 5]);
+        ctx!.beginPath();
+        ctx!.moveTo(hx, 0);
+        ctx!.moveTo(hx, h);
+        ctx!.moveTo(0, hy);
+        ctx!.lineTo(w, hy);
+        ctx!.stroke();
+        ctx!.setLineDash([]);
+
+        const chg = (0.12 + Math.sin(t * 0.008) * 0.3 + (price - 0.5) * 0.4).toFixed(2);
+        const label = `1.0842  +${chg}%`;
+        ctx!.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx!.measureText(label).width;
+        const bx = Math.min(Math.max(hx + 14, 8), w - tw - 30);
+        const by = Math.min(Math.max(hy - 34, 8), h - 30);
+        ctx!.fillStyle = 'rgba(0,24,66,0.88)';
+        ctx!.strokeStyle = 'rgba(220,142,6,0.5)';
+        ctx!.lineWidth = 1;
+        ctx!.beginPath();
+        ctx!.roundRect(bx - 6, by - 15, tw + 12, 22, 5);
+        ctx!.fill();
+        ctx!.stroke();
+        ctx!.fillStyle = '#DC8E06';
+        ctx!.fillText(label, bx, by);
+      }
     }
 
     function frame() {
@@ -184,12 +216,24 @@ export function HeroCanvas() {
     };
     if (!coarse) window.addEventListener('pointermove', onMove, { passive: true });
 
+    const onHover = (e: PointerEvent) => {
+      if (coarse) return;
+      const r = canvas!.getBoundingClientRect();
+      hx = e.clientX - r.left;
+      hy = e.clientY - r.top;
+    };
+    const onLeave = () => { hx = -1; hy = -1; };
+    canvas.addEventListener('pointermove', onHover, { passive: true });
+    canvas.addEventListener('pointerleave', onLeave);
+
     return () => {
       stop();
       ro.disconnect();
       io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointermove', onHover);
+      canvas.removeEventListener('pointerleave', onLeave);
     };
   }, []);
 

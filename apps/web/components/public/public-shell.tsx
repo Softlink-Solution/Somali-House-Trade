@@ -10,7 +10,7 @@ export async function PublicShell({ locale, children }: { locale: Locale; childr
   const categories = (await getCategories()) ?? [];
   return (
     <div className="flex min-h-screen flex-col bg-surface">
-      <PublicHeader locale={locale} categories={categories} />
+      <PublicHeader locale={locale} />
       <main className="flex-1 pt-16">{children}</main>
       <SiteFooter locale={locale} />
       <CommandMenu locale={locale} categories={categories} />
