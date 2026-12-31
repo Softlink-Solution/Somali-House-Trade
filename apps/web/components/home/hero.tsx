@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
@@ -32,9 +31,9 @@ export interface HeroStats {
 }
 
 /**
- * Hero — "one trade setup, live". Left: kicker, headline, description,
- * buttons and a quiet stats line. Right: the animated trade-story chart.
- * One screen on desktop; stacked on mobile.
+ * Hero — light theme, "one trade setup, live". Left: kicker, headline,
+ * description, buttons and a quiet stats line. Right: the animated
+ * trade-story chart with a soft blue glow behind it.
  */
 export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
   const units: [number, string][] = [
@@ -47,31 +46,41 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
     .join(' · ');
 
   return (
-    <section className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-navy text-white lg:h-[calc(100svh-4rem)]">
-      <div className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 gap-8 px-4 pb-8 pt-10 sm:px-6 lg:grid-cols-[0.4fr_0.6fr] lg:gap-12 lg:pt-14">
+    <section
+      className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-b border-[#001B52]/10 bg-[#F7F9FC] text-[#001B52] lg:h-[calc(100svh-4rem)]"
+      style={{
+        backgroundImage:
+          'linear-gradient(rgba(0,27,82,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,27,82,0.035) 1px, transparent 1px)',
+        backgroundSize: '44px 44px',
+      }}
+    >
+      {/* gold hairline — the price line motif hand-off into the navy section */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#B7750A]/50 to-transparent"
+        aria-hidden
+      />
+      <div className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 gap-8 px-4 pb-6 pt-8 sm:px-6 lg:grid-cols-[0.4fr_0.6fr] lg:gap-12 lg:pt-10">
         {/* left — pitch */}
         <div className="flex flex-col justify-center">
           <motion.div
-            className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold/90"
+            className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[#8A5A00]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.1 }}
           >
-            <span className="h-px w-8 bg-gold/70" aria-hidden />
+            <span className="h-px w-8 bg-[#B7750A]/70" aria-hidden />
             {t(locale, 'pub.hero_badge_live')}
           </motion.div>
 
-          <h1 className="mt-5 font-heading text-[clamp(2.1rem,4.8vw,5rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
+          <h1 className="mt-5 font-heading text-[clamp(2.1rem,4.8vw,5rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-[#001B52]">
             <Line delay={0.2}>{t(locale, 'pub.hero_line1')}</Line>
             <Line delay={0.38}>
-              <span className="bg-gradient-to-r from-gold via-[#f0b429] to-gold bg-clip-text text-transparent">
-                {t(locale, 'pub.hero_line2')}
-              </span>
+              <span className="text-[#B7750A]">{t(locale, 'pub.hero_line2')}</span>
             </Line>
           </h1>
 
           <motion.p
-            className="mt-5 max-w-md text-[15px] leading-relaxed text-white/70"
+            className="mt-5 max-w-md text-[15px] leading-relaxed text-slate-600"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.55, ease: EASE }}
@@ -87,21 +96,21 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
           >
             <Link
               href="/courses"
-              className="group inline-flex h-12 items-center gap-2 rounded-md bg-gold px-6 text-sm font-bold text-navy transition-colors hover:bg-gold/90"
+              className="group inline-flex h-12 items-center gap-2 rounded-md bg-[#001B52] px-6 text-sm font-bold text-white transition-colors hover:bg-[#0a2a6b]"
             >
               {t(locale, 'pub.hero_cta_courses')}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" weight="bold" />
             </Link>
             <Link
               href="/register"
-              className="inline-flex h-12 items-center rounded-md border border-white/25 px-6 text-sm font-bold text-white transition-colors hover:bg-white/10"
+              className="inline-flex h-12 items-center rounded-md border border-[#001B52]/25 bg-white px-6 text-sm font-bold text-[#001B52] transition-colors hover:border-[#001B52]/60 hover:bg-[#F1F5F9]"
             >
               {t(locale, 'pub.hero_cta_start')}
             </Link>
           </motion.div>
 
           <motion.p
-            className="mt-8 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45"
+            className="mt-8 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.9 }}
@@ -110,14 +119,18 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
           </motion.p>
         </div>
 
-        {/* right — the live setup chart */}
+        {/* right — the live setup chart, with soft blue glow behind */}
         <motion.div
-          className="flex min-h-0 flex-col justify-center"
+          className="relative flex min-h-0 flex-col justify-center"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.4, ease: EASE }}
         >
-          <div className="lg:h-[78%] lg:min-h-[420px]">
+          <div
+            className="pointer-events-none absolute -inset-8 rounded-full bg-[radial-gradient(closest-side,rgba(1,120,215,0.14),transparent)]"
+            aria-hidden
+          />
+          <div className="relative lg:h-[88%] lg:min-h-[460px]">
             <TradeStory locale={locale} />
           </div>
         </motion.div>
