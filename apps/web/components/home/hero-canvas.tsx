@@ -9,12 +9,17 @@ export interface ZoneLabels {
 }
 
 const AXIS_W = 64;
+const CW = 12; // candle slot width
+const BODY_W = 7;
+// price (y fraction) is clamped between the resistance and support zones
+const Y_MIN = 0.37;
+const Y_MAX = 0.71;
 
 /**
- * "Live market" chart canvas — one bright candle series, a gold price
- * line that draws itself on load, a right-hand price axis and three
- * labelled zones (support / resistance / liquidity). Pauses offscreen,
- * single static frame under prefers-reduced-motion.
+ * "Live market" chart canvas — one bright candle series scrolling left,
+ * a gold line drawn through the candle closes, a right-hand price axis
+ * and three labelled zones. Price bounces between support and
+ * resistance. Pauses offscreen; static frame under reduced-motion.
  */
 export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -38,47 +43,51 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
     // ---- scene state -------------------------------------------------
     type Candle = { o: number; c: number; h: number; l: number };
     let candles: Candle[] = [];
-    const cw = 12; // candle slot width
-    const bodyW = 7;
+    let candleCount = 40;
+    let frame = 0;
+    let reveal = reduce ? 1 : 0; // draw-on-load progress
+    let price = 0.53;
+    let drift = 0;
+    let t = 0;
+    let mx = 0;
+    let my = 0;
+    let hx = -1;
+    let hy = -1;
+    let parX = 0; // shared pointer-parallax offset
 
-    // gold price line: scrolling window of prices (0..1 space), oldest→newest
-    const LINE_N = 90;
-    let line: number[] = [];
-    let reveal = reduce ? 1 : 0; // 0→1 draw-on-load progress
-
-    // zones: y (0..1), height, label key, color
     const zones = [
       { y: 0.30, h: 0.055, key: 'resistance' as const, col: 'rgba(248,113,113,' },
       { y: 0.52, h: 0.075, key: 'liquidity' as const, col: 'rgba(220,142,6,' },
       { y: 0.76, h: 0.055, key: 'support' as const, col: 'rgba(52,211,153,' },
     ];
 
-    let price = 0.5;
-    let t = 0;
-    let mx = 0;
-    let my = 0;
-    let hx = -1;
-    let hy = -1;
+    function randCandle(prevClose: number): Candle {
+      const o = prevClose;
+      // bounce inside the zones: mean-revert + clamp
+      price += drift * 0.4 + (Math.random() - 0.5) * 0.05;
+      drift = (Math.random() - 0.5) * 0.08;
+      if (price < Y_MIN) { price = Y_MIN + Math.random() * 0.02; drift = Math.abs(drift); }
+      if (price > Y_MAX) { price = Y_MAX - Math.random() * 0.02; drift = -Math.abs(drift); }
+      price += (0.54 - price) * 0.02;
+      const c = Math.min(Y_MAX, Math.max(Y_MIN, price));
+      const hh = Math.min(Y_MAX, Math.max(o, c) + Math.random() * 0.035);
+      const ll = Math.max(Y_MIN, Math.min(o, c) - Math.random() * 0.035);
+      return { o, c, h: hh, l: ll };
+    }
 
     function seed() {
-      const n = Math.max(24, Math.floor((w - AXIS_W) / cw));
+      candleCount = Math.max(20, Math.floor((w - AXIS_W) / CW));
       candles = [];
-      let p = 0.42 + Math.random() * 0.16;
-      for (let i = 0; i < n; i++) {
-        const drift = (Math.random() - 0.5) * 0.07;
-        const o = p;
-        const c = Math.min(0.94, Math.max(0.06, p + drift));
-        const hh = Math.max(o, c) + Math.random() * 0.045;
-        const ll = Math.min(o, c) - Math.random() * 0.045;
-        candles.push({ o, c, h: hh, l: ll });
-        p = c;
+      price = 0.53;
+      drift = 0;
+      let p = 0.45 + Math.random() * 0.1;
+      for (let i = 0; i < candleCount + 10; i++) {
+        const cd = randCandle(p);
+        candles.push(cd);
+        p = cd.c;
       }
-      // seed the gold line from the last candle closes
-      line = [];
-      for (let i = 0; i < LINE_N; i++) {
-        const idx = Math.max(0, candles.length - LINE_N + i);
-        line.push(candles[idx]?.c ?? p);
-      }
+      // keep the deque full-width
+      candles = candles.slice(-candleCount);
     }
 
     function resize() {
@@ -101,14 +110,12 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
       for (const z of zones) {
         const zy = z.y * h;
         const zh = z.h * h;
-        // band
         const g = ctx!.createLinearGradient(0, zy - zh / 2, 0, zy + zh / 2);
         g.addColorStop(0, z.col + '0)');
         g.addColorStop(0.5, z.col + '0.10)');
         g.addColorStop(1, z.col + '0)');
         ctx!.fillStyle = g;
         ctx!.fillRect(0, zy - zh / 2, plotW(), zh);
-        // dashed edges
         ctx!.strokeStyle = z.col + '0.4)';
         ctx!.lineWidth = 1;
         ctx!.setLineDash([3, 6]);
@@ -119,7 +126,6 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
         ctx!.lineTo(plotW(), zy + zh / 2);
         ctx!.stroke();
         ctx!.setLineDash([]);
-        // label
         ctx!.font = '700 9px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx!.fillStyle = z.col + '0.9)';
         ctx!.fillText(L[z.key].toUpperCase(), 10, zy - zh / 2 - 5);
@@ -139,12 +145,10 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
         ctx!.moveTo(0, y);
         ctx!.lineTo(ax, y);
         ctx!.stroke();
-        // price label: map y to a plausible quote around 1.0842
         const val = 1.0685 + (1 - i / 4) * 0.0314;
         ctx!.fillText(val.toFixed(4), w - 8, y - 4);
       }
       ctx!.textAlign = 'left';
-      // axis line
       ctx!.strokeStyle = 'rgba(255,255,255,0.14)';
       ctx!.beginPath();
       ctx!.moveTo(ax, 0);
@@ -153,53 +157,53 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
     }
 
     function drawCandles() {
-      const par = mx * 6 + my * 2;
       candles.forEach((cd, i) => {
-        const x = i * cw + cw / 2 + par;
-        if (x < -cw || x > plotW() + cw) return;
+        const x = i * CW + CW / 2 + parX;
+        if (x < -CW || x > plotW() + CW) return;
         const up = cd.c >= cd.o;
         const col = up ? 'rgba(52,211,153,' : 'rgba(248,113,113,';
         const yO = cd.o * h;
         const yC = cd.c * h;
         const yH = cd.h * h;
         const yL = cd.l * h;
-        // wick
-        ctx!.strokeStyle = col + '0.75)';
+        ctx!.strokeStyle = col + '0.95)';
         ctx!.lineWidth = 1;
         ctx!.beginPath();
         ctx!.moveTo(x, yH);
         ctx!.lineTo(x, yL);
         ctx!.stroke();
-        // body
-        ctx!.fillStyle = col + (up ? '0.5)' : '0.45)');
+        ctx!.fillStyle = col + '0.85)';
         const top = Math.min(yO, yC);
         const bh = Math.max(2, Math.abs(yC - yO));
-        ctx!.fillRect(x - bodyW / 2, top, bodyW, bh);
+        ctx!.fillRect(x - BODY_W / 2, top, BODY_W, bh);
       });
     }
 
+    /** Gold line through the candle closes — the visual signature. */
     function drawGoldLine() {
-      const n = line.length;
-      const visible = Math.floor(n * reveal);
-      if (visible < 2) return;
-      const step = plotW() / (LINE_N - 1);
-      const startX = plotW() - (n - 1) * step;
+      const n = candles.length;
+      const visible = Math.max(2, Math.floor(n * reveal));
+      const start = n - visible;
+      const step = CW;
+      const ox = parX;
 
       // area fill under the line
       const grad = ctx!.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, 'rgba(220,142,6,0.16)');
+      grad.addColorStop(0, 'rgba(220,142,6,0.14)');
       grad.addColorStop(1, 'rgba(220,142,6,0)');
       ctx!.beginPath();
-      ctx!.moveTo(startX, line[0] * h);
-      for (let i = 1; i < visible; i++) {
-        const x = startX + i * step;
-        const y = line[i] * h;
-        const px = startX + (i - 1) * step;
-        const py = line[i - 1] * h;
+      const firstX = start * step + CW / 2 + ox;
+      ctx!.moveTo(firstX, candles[start].c * h);
+      for (let i = start + 1; i < n; i++) {
+        const x = i * step + CW / 2 + ox;
+        const y = candles[i].c * h;
+        const px = (i - 1) * step + CW / 2 + ox;
+        const py = candles[i - 1].c * h;
         ctx!.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
       }
-      ctx!.lineTo(startX + (visible - 1) * step, h);
-      ctx!.lineTo(startX, h);
+      const lastX = (n - 1) * step + CW / 2 + ox;
+      ctx!.lineTo(lastX, h);
+      ctx!.lineTo(firstX, h);
       ctx!.closePath();
       ctx!.fillStyle = grad;
       ctx!.fill();
@@ -210,20 +214,20 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
       ctx!.shadowColor = 'rgba(220,142,6,0.7)';
       ctx!.shadowBlur = 10;
       ctx!.beginPath();
-      ctx!.moveTo(startX, line[0] * h);
-      for (let i = 1; i < visible; i++) {
-        const x = startX + i * step;
-        const y = line[i] * h;
-        const px = startX + (i - 1) * step;
-        const py = line[i - 1] * h;
+      ctx!.moveTo(firstX, candles[start].c * h);
+      for (let i = start + 1; i < n; i++) {
+        const x = i * step + CW / 2 + ox;
+        const y = candles[i].c * h;
+        const px = (i - 1) * step + CW / 2 + ox;
+        const py = candles[i - 1].c * h;
         ctx!.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
       }
       ctx!.stroke();
       ctx!.shadowBlur = 0;
 
-      // live head dot
-      const hx2 = startX + (visible - 1) * step;
-      const hy2 = line[visible - 1] * h;
+      // live head dot on the last close
+      const hx2 = lastX;
+      const hy2 = candles[n - 1].c * h;
       ctx!.fillStyle = '#F5C04E';
       ctx!.beginPath();
       ctx!.arc(hx2, hy2, 4, 0, Math.PI * 2);
@@ -246,8 +250,11 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
       ctx!.stroke();
       ctx!.setLineDash([]);
 
-      const chg = (0.1 + Math.sin(t * 0.008) * 0.3 + (price - 0.5) * 0.4).toFixed(2);
-      const label = `1.0842  +${chg}%`;
+      const yFrac = hy / h;
+      const quote = (1.0685 + (1 - yFrac) * 0.0314).toFixed(4);
+      const chg = ((price - 0.53) * 1.6).toFixed(2);
+      const sign = chg.startsWith('-') ? '' : '+';
+      const label = `${quote}  ${sign}${chg}%`;
       ctx!.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
       const tw = ctx!.measureText(label).width;
       const bx = Math.min(Math.max(hx + 14, 8), plotW() - tw - 24);
@@ -266,14 +273,17 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
     function draw() {
       ctx!.clearRect(0, 0, w, h);
       t += 1;
-      if (reveal < 1) reveal = Math.min(1, reveal + 0.012);
+      frame += 1;
+      if (reveal < 1) reveal = Math.min(1, reveal + 0.014);
 
-      // price random walk; append to the scrolling line window
-      price += (0.52 - price) * 0.004 + (Math.random() - 0.5) * 0.012;
-      price = Math.min(0.9, Math.max(0.1, price));
-      line.push(price);
-      if (line.length > LINE_N) line.shift();
+      // scroll the candle series: every 6th frame drop the oldest and
+      // append a new candle closing at the live price
+      if (frame % 6 === 0 && candles.length >= candleCount) {
+        candles.shift();
+        candles.push(randCandle(candles[candles.length - 1].c));
+      }
 
+      parX = mx * 5 + my * 2;
       drawGrid();
       drawZones();
       drawCandles();
@@ -281,16 +291,16 @@ export function HeroCanvas({ zoneLabels }: { zoneLabels: ZoneLabels }) {
       drawCrosshair();
     }
 
-    function frame() {
+    function frame_() {
       if (!running) return;
       draw();
-      raf = requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame_);
     }
 
     function start() {
       if (running || reduce) return;
       running = true;
-      raf = requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame_);
     }
     function stop() {
       running = false;

@@ -43,8 +43,8 @@ export function LearningPath({ locale }: { locale: Locale }) {
   return (
     <>
       {/* ---------- desktop: pinned scroll ---------- */}
-      <section ref={ref} className="relative hidden md:block" style={{ height: '340vh' }} aria-label={t(locale, 'pub.lp_title')}>
-        <div className="sticky top-0 flex h-svh items-center overflow-hidden bg-navy text-white">
+      <section ref={ref} className="relative hidden bg-navy md:block" style={{ height: '220vh' }} aria-label={t(locale, 'pub.lp_title')}>
+        <div className="sticky top-0 flex h-svh items-center overflow-hidden text-white">
           <PathStage locale={locale} progress={scrollYProgress} reduce={reduce} />
         </div>
       </section>

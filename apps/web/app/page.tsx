@@ -4,6 +4,7 @@ import {
   getCourses,
   getTeachers,
   getTeacher,
+  getCourse,
 } from '@/lib/catalog-api';
 import { Hero } from '@/components/home/hero';
 import { LearningPath } from '@/components/home/learning-path';
@@ -42,6 +43,21 @@ export default async function HomePage() {
   // Featured teacher detail → real course list for the spread.
   const featuredTeacher = teacherList[0] ? await getTeacher(teacherList[0].id) : null;
 
+  // Real lesson/course data for the product-story visuals.
+  const sampleCourse = featuredCourses[0] ? await getCourse(featuredCourses[0].slug) : null;
+  const firstLesson =
+    sampleCourse && Array.isArray(sampleCourse.curriculum)
+      ? sampleCourse.curriculum.flatMap((m) => m.lessons)[0] ?? null
+      : null;
+  const storySample = sampleCourse
+    ? {
+        courseTitle: sampleCourse.title,
+        lessonTitle: firstLesson?.title ?? sampleCourse.title,
+        durationMin: firstLesson?.durationMin ?? 10,
+        imageUrl: sampleCourse.imageUrl,
+      }
+    : null;
+
   return (
     <PublicShell locale={locale} footer={<ClosingScene locale={locale} />}>
       <Hero
@@ -51,7 +67,7 @@ export default async function HomePage() {
       <LearningPath locale={locale} />
       <CategoryIndex locale={locale} categories={cats} coursesByCategory={coursesByCategory} />
       <FeaturedCourses locale={locale} courses={featuredCourses} />
-      <ProductStory locale={locale} />
+      <ProductStory locale={locale} sample={storySample} />
       <TeacherSpread locale={locale} teachers={teacherList} featured={featuredTeacher ?? null} />
       <Faq locale={locale} />
     </PublicShell>

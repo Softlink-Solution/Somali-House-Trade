@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { BookOpen, Certificate, ChartLineUp, Play } from '@phosphor-icons/react/dist/ssr';
 import { t, ti, type Locale } from '@/lib/i18n';
 import { Reveal } from './motion';
@@ -10,15 +11,32 @@ const STEPS = [
 
 const WHY = [1, 2, 3, 4] as const;
 
+export interface StorySample {
+  courseTitle: string;
+  lessonTitle: string;
+  durationMin: number;
+  imageUrl: string | null;
+}
+
+/** Small "Sample" tag for illustrative details. */
+function SampleTag({ locale }: { locale: Locale }) {
+  return (
+    <span className="rounded-sm border border-gold/50 bg-gold/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-gold">
+      {t(locale, 'pub.sample_data')}
+    </span>
+  );
+}
+
 /**
  * Merged "How it works" + "Why learn here" — off-white section.
- * Sticky step list on the left, large product visuals on the right,
- * built to look like the real lesson player / progress / certificate UI.
+ * Sticky step list on the left, large product visuals on the right.
+ * The player uses a real lesson title/thumbnail; invented figures are
+ * tagged "Sample".
  */
-export function ProductStory({ locale }: { locale: Locale }) {
+export function ProductStory({ locale, sample }: { locale: Locale; sample: StorySample | null }) {
   return (
     <section className="relative border-t border-navy/10 bg-surface px-4 py-16 text-navy sm:px-6 sm:py-24">
-      <div className="mx-auto grid max-w-[1600px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         {/* sticky text column */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <Reveal>
@@ -71,7 +89,7 @@ export function ProductStory({ locale }: { locale: Locale }) {
 
         {/* product visuals column */}
         <div className="flex flex-col gap-8">
-          {/* 1 · lesson player */}
+          {/* 1 · lesson player — real lesson title + thumbnail */}
           <Reveal delay={0.05}>
             <figure>
               <div className="overflow-hidden rounded-lg border border-navy/15 bg-navy shadow-[0_24px_60px_rgba(0,28,83,0.25)]">
@@ -79,31 +97,48 @@ export function ProductStory({ locale }: { locale: Locale }) {
                   <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                   <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                   <span className="h-2.5 w-2.5 rounded-full bg-gold/70" />
-                  <span className="ml-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                  <span className="ml-3 truncate font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
                     somali-trade-house / lesson
                   </span>
+                  <span className="ml-auto"><SampleTag locale={locale} /></span>
                 </div>
-                <div className="relative flex aspect-video items-center justify-center">
-                  <div
-                    className="absolute inset-0 opacity-60"
-                    style={{
-                      background:
-                        'radial-gradient(60% 80% at 60% 30%, rgba(1,120,215,0.35), transparent 60%), linear-gradient(180deg, #0a2a5e, #001c53)',
-                    }}
-                    aria-hidden
-                  />
+                <div className="relative flex aspect-video items-center justify-center overflow-hidden">
+                  {sample?.imageUrl ? (
+                    <Image
+                      src={sample.imageUrl}
+                      alt=""
+                      fill
+                      sizes="(min-width:1024px) 55vw, 100vw"
+                      className="object-cover opacity-70"
+                    />
+                  ) : (
+                    <div
+                      className="absolute inset-0 opacity-60"
+                      style={{
+                        background:
+                          'radial-gradient(60% 80% at 60% 30%, rgba(1,120,215,0.35), transparent 60%), linear-gradient(180deg, #0a2a5e, #001c53)',
+                      }}
+                      aria-hidden
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-navy/40" aria-hidden />
                   <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-white/10 backdrop-blur-sm">
                     <Play className="ml-1 h-7 w-7 text-white" weight="fill" />
                   </span>
                   <span className="absolute bottom-4 left-4 font-mono text-[10px] tabular-nums text-white/70">
-                    12:40 / 28:05
+                    12:40 / {sample ? `${Math.floor(sample.durationMin)}:${String((sample.durationMin % 1) * 60 | 0).padStart(2, '0')}` : '28:05'}
                   </span>
                 </div>
                 <div className="px-4 pb-4 pt-3">
                   <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
                     <div className="h-full w-[42%] rounded-full bg-gold" />
                   </div>
-                  <p className="mt-2.5 truncate text-sm font-bold text-white">{t(locale, 'pub.how_1_t')} — Forex Basics</p>
+                  <p className="mt-2.5 truncate text-sm font-bold text-white">
+                    {sample?.lessonTitle ?? t(locale, 'pub.how_1_t')}
+                  </p>
+                  {sample?.courseTitle && (
+                    <p className="mt-0.5 truncate text-[11px] text-white/50">{sample.courseTitle}</p>
+                  )}
                 </div>
               </div>
               <figcaption className="mt-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-navy/50">
@@ -120,9 +155,14 @@ export function ProductStory({ locale }: { locale: Locale }) {
                   <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-navy/50">
                     {t(locale, 'learn.continue')}
                   </p>
-                  <span className="font-mono text-xs font-bold tabular-nums text-blue">68%</span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold tabular-nums text-blue">68%</span>
+                    <SampleTag locale={locale} />
+                  </span>
                 </div>
-                <p className="mt-3 font-heading text-lg font-extrabold tracking-tight">Smart Money and ICT</p>
+                <p className="mt-3 font-heading text-lg font-extrabold tracking-tight">
+                  {sample?.courseTitle ?? 'Smart Money and ICT'}
+                </p>
                 <div className="mt-4 h-2 overflow-hidden rounded-full bg-navy/10">
                   <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-blue to-gold" />
                 </div>
@@ -146,17 +186,20 @@ export function ProductStory({ locale }: { locale: Locale }) {
           <Reveal delay={0.18}>
             <figure>
               <div className="relative overflow-hidden rounded-lg border-2 border-gold/60 bg-gradient-to-br from-[#fff8e8] to-[#f3e7c8] p-8 shadow-[0_24px_60px_rgba(0,28,83,0.15)]">
-                <div className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/emblem.png" alt="" className="h-10 w-10 rounded-md object-contain" />
-                  <div>
-                    <p className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-navy/60">
-                      Somali Trade House
-                    </p>
-                    <p className="font-heading text-sm font-extrabold tracking-tight text-navy">
-                      {t(locale, 'pub.certificate_title')}
-                    </p>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/brand/emblem.png" alt="" className="h-10 w-10 rounded-md object-contain" />
+                    <div>
+                      <p className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-navy/60">
+                        Somali Trade House
+                      </p>
+                      <p className="font-heading text-sm font-extrabold tracking-tight text-navy">
+                        {t(locale, 'pub.certificate_title')}
+                      </p>
+                    </div>
                   </div>
+                  <SampleTag locale={locale} />
                 </div>
                 <p className="mt-6 font-heading text-2xl font-extrabold tracking-tight text-navy">
                   {t(locale, 'pub.certificate_name')}

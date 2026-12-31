@@ -14,7 +14,9 @@ const HeroCanvas = dynamic(() => import('./hero-canvas').then((m) => m.HeroCanva
 function Line({ children, delay }: { children: ReactNode; delay: number }) {
   const reduce = useReducedMotion();
   return (
-    <span className="block overflow-hidden pb-[0.06em]">
+    // generous bottom padding keeps descenders (g, y, commas) inside the
+    // mask; it reads as line spacing, not clipped glyphs.
+    <span className="block overflow-hidden pb-[0.22em]">
       <motion.span
         className="block"
         initial={reduce ? { opacity: 0 } : { y: '110%' }}
@@ -34,9 +36,8 @@ export interface HeroStats {
 }
 
 /**
- * Terminal hero: huge full-width headline, then an edge-to-edge chart.
- * Everything fits one viewport; the three catalogue counts sit on the
- * chart aligned to the same edges as the header and body copy.
+ * Terminal hero: huge full-width headline, an edge-to-edge chart,
+ * then a counts strip — all inside one viewport.
  */
 export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
   const labels: { n: number; key: string }[] = [
@@ -48,7 +49,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
   return (
     <section className="relative flex h-[calc(100svh-4rem)] flex-col overflow-hidden bg-navy text-white">
       {/* top field: headline block */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-end px-4 pb-6 pt-14 sm:px-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-end px-4 pb-5 pt-10 sm:px-6">
         <motion.div
           className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-white/45"
           initial={{ opacity: 0 }}
@@ -60,7 +61,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
           <span className="ml-auto hidden text-white/30 sm:inline">Forex · Somali · English</span>
         </motion.div>
 
-        <h1 className="mt-4 font-heading text-[clamp(2.4rem,min(11vw,15vh),9.5rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+        <h1 className="mt-3 font-heading text-[clamp(2.75rem,min(12vw,14vh),9.5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
           <Line delay={0.2}>{t(locale, 'pub.hero_line1')}</Line>
           <Line delay={0.38}>
             <span className="bg-gradient-to-r from-gold via-[#f0b429] to-gold bg-clip-text text-transparent">
@@ -69,7 +70,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
           </Line>
         </h1>
 
-        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mt-4 flex flex-col gap-5 lg:mt-5 lg:flex-row lg:items-end lg:justify-between">
           <motion.p
             className="max-w-xl text-[13px] leading-relaxed text-white/65 sm:text-sm"
             initial={{ opacity: 0, y: 16 }}
@@ -102,7 +103,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
       </div>
 
       {/* live chart — edge to edge */}
-      <div className="relative h-[38svh] min-h-[230px] border-t border-white/10">
+      <div className="relative h-[26svh] min-h-[170px] border-t border-white/10 sm:h-[30svh] sm:min-h-[200px] lg:h-[32svh]">
         <div className="absolute inset-0" aria-hidden>
           <HeroCanvas
             zoneLabels={{
@@ -131,27 +132,27 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
         >
           {t(locale, 'pub.chart_illustrative')}
         </motion.p>
+      </div>
 
-        {/* counts on the chart, aligned to the layout edges */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0">
-          <div className="mx-auto flex max-w-[1600px] items-end justify-between px-4 pb-4 sm:px-6">
-            {labels.map((l, i) => (
-              <motion.div
-                key={l.key}
-                className="border-l border-gold/50 pl-3 sm:pl-4"
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.9 + i * 0.12, ease: EASE }}
-              >
-                <p className="font-mono text-2xl font-bold leading-none text-white tabular-nums sm:text-4xl">
-                  {String(l.n).padStart(2, '0')}
-                </p>
-                <p className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
-                  {t(locale, l.key)}
-                </p>
-              </motion.div>
-            ))}
-          </div>
+      {/* counts strip — never overlaps the chart */}
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          {labels.map((l, i) => (
+            <motion.div
+              key={l.key}
+              className="flex items-baseline gap-2.5"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.9 + i * 0.1, ease: EASE }}
+            >
+              <span className="font-mono text-xl font-bold tabular-nums text-gold sm:text-2xl">
+                {String(l.n).padStart(2, '0')}
+              </span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55 sm:text-[11px]">
+                {t(locale, l.key)}
+              </span>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
