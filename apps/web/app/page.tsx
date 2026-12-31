@@ -15,7 +15,7 @@ import { TeacherSpread } from '@/components/home/teacher-spread';
 import { Faq } from '@/components/home/faq';
 import { ClosingScene } from '@/components/home/closing-scene';
 import { PublicShell } from '@/components/public/public-shell';
-import type { CourseCardData } from '@/lib/catalog-api';
+import type { CourseCardData, TeacherDetail } from '@/lib/catalog-api';
 
 export const metadata = { title: 'Home' };
 
@@ -40,8 +40,27 @@ export default async function HomePage() {
 
   const totalCourses = cats.reduce((s, c) => s + c.courseCount, 0);
 
-  // Featured teacher detail → real course list for the spread.
-  const featuredTeacher = teacherList[0] ? await getTeacher(teacherList[0].id) : null;
+  // Teacher details for every teacher (selector-ready) + per-course
+  // lesson/duration meta from the real curriculum.
+  const teacherDetails = (
+    await Promise.all(teacherList.map((t) => getTeacher(t.id)))
+  ).filter((d): d is TeacherDetail => !!d);
+  const metaSlugs = [
+    ...new Set(
+      teacherDetails.flatMap((d) => d.courseGroups.flatMap((g) => g.courses.map((c) => c.slug))),
+    ),
+  ];
+  const metaCourses = await Promise.all(metaSlugs.map((s) => getCourse(s)));
+  const courseMeta: Record<string, { lessons: number; minutes: number }> = {};
+  metaSlugs.forEach((s, i) => {
+    const d = metaCourses[i];
+    if (!d || !Array.isArray(d.curriculum)) return;
+    const lessons = d.curriculum.flatMap((m) => m.lessons);
+    courseMeta[s] = {
+      lessons: lessons.length,
+      minutes: lessons.reduce((a, l) => a + (l.durationMin ?? 0), 0),
+    };
+  });
 
   // Real lesson/course data for the product-story visuals.
   const sampleCourse = featuredCourses[0] ? await getCourse(featuredCourses[0].slug) : null;
@@ -68,7 +87,7 @@ export default async function HomePage() {
       <CategoryIndex locale={locale} categories={cats} coursesByCategory={coursesByCategory} />
       <FeaturedCourses locale={locale} courses={featuredCourses} />
       <ProductStory locale={locale} sample={storySample} />
-      <TeacherSpread locale={locale} teachers={teacherList} featured={featuredTeacher ?? null} />
+      <TeacherSpread locale={locale} teachers={teacherList} details={teacherDetails} courseMeta={courseMeta} />
       <Faq locale={locale} />
     </PublicShell>
   );
