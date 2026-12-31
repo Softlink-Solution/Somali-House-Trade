@@ -31,7 +31,7 @@ export default async function HomePage() {
   const cats = categories ?? [];
   const teacherList = teachers ?? [];
   const items = (allCourses?.items ?? []).filter((c) => !c.isSample);
-  const featuredCourses = (featured?.items ?? []).filter((c) => !c.isSample).slice(0, 8);
+  const featuredCourses = (featured?.items ?? []).filter((c) => !c.isSample).slice(0, 6);
 
   const coursesByCategory: Record<string, CourseCardData[]> = {};
   for (const c of items) {

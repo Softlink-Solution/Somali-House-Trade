@@ -59,7 +59,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#B7750A]/50 to-transparent"
         aria-hidden
       />
-      <div className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 gap-8 px-4 pb-6 pt-8 sm:px-6 lg:grid-cols-[0.4fr_0.6fr] lg:gap-12 lg:pt-10">
+      <div className="mx-auto grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-8 px-4 pb-5 pt-7 sm:px-6 lg:grid-cols-[0.4fr_0.6fr] lg:gap-10 lg:pt-9">
         {/* left — pitch */}
         <div className="flex flex-col justify-center">
           <motion.div
@@ -72,7 +72,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
             {t(locale, 'pub.hero_badge_live')}
           </motion.div>
 
-          <h1 className="mt-5 font-heading text-[clamp(2.1rem,4.8vw,5rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-[#001B52]">
+          <h1 className="mt-4 font-heading text-[clamp(2rem,min(4vw,7.5vh),4rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-[#001B52]">
             <Line delay={0.2}>{t(locale, 'pub.hero_line1')}</Line>
             <Line delay={0.38}>
               <span className="text-[#B7750A]">{t(locale, 'pub.hero_line2')}</span>
@@ -130,7 +130,7 @@ export function Hero({ locale, stats }: { locale: Locale; stats: HeroStats }) {
             className="pointer-events-none absolute -inset-8 rounded-full bg-[radial-gradient(closest-side,rgba(1,120,215,0.14),transparent)]"
             aria-hidden
           />
-          <div className="relative lg:h-[88%] lg:min-h-[460px]">
+          <div className="relative lg:h-[min(58vh,500px)]">
             <TradeStory locale={locale} />
           </div>
         </motion.div>

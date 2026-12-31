@@ -56,7 +56,7 @@ export function PublicHeader({ locale }: { locale: Locale }) {
             docked ? 'pointer-events-none -translate-y-full opacity-0' : 'translate-y-0 opacity-100',
           )}
         >
-          <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-6 px-4 sm:px-6">
+          <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-4 sm:px-6">
             <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={BRAND.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/emblem.png" alt="" className="h-9 w-9 rounded-md object-contain" />

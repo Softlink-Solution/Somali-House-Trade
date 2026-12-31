@@ -19,19 +19,19 @@ export function Faq({ locale }: { locale: Locale }) {
   const reduce = useReducedMotion();
 
   return (
-    <section id="faq" className="border-t border-navy/10 bg-surface px-4 py-16 text-navy sm:px-6 sm:py-24">
-      <div className="mx-auto max-w-[1600px]">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+    <section id="faq" className="border-t border-navy/10 bg-surface px-4 py-10 text-navy sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-[1280px]">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-12">
           {/* questions */}
           <div>
             <p className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">
               <span className="h-px w-8 bg-gold" aria-hidden />
               FAQ
             </p>
-            <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight sm:text-5xl">
+            <h2 className="mt-3 font-heading text-[clamp(1.7rem,min(3vw,5.5vh),2.5rem)] font-extrabold leading-[1.05] tracking-tight">
               {t(locale, 'pub.faq_title')}
             </h2>
-            <div className="mt-10 divide-y divide-navy/10 border-y border-navy/10">
+            <div className="mt-6 divide-y divide-navy/10 border-y border-navy/10">
               {FAQ_KEYS.map((n) => {
                 const active = open === n;
                 return (
@@ -42,7 +42,7 @@ export function Faq({ locale }: { locale: Locale }) {
                       aria-controls={`faq-panel-${n}`}
                       onClick={() => setOpen(active ? 0 : n)}
                       className={cn(
-                        'group flex w-full items-center justify-between gap-4 py-4 text-left transition-colors',
+                        'group flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors',
                         active ? 'text-navy' : 'text-navy/55 hover:text-navy',
                       )}
                     >
@@ -86,7 +86,7 @@ export function Faq({ locale }: { locale: Locale }) {
 
           {/* large answer panel — desktop only */}
           <div className="hidden lg:block">
-            <div className="sticky top-24 rounded-lg border border-navy/15 bg-white p-8 shadow-[0_24px_60px_rgba(0,28,83,0.12)]">
+            <div className="sticky top-20 rounded-lg border border-navy/15 bg-white p-6 shadow-[0_24px_60px_rgba(0,28,83,0.12)]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={open}

@@ -189,25 +189,25 @@ export function LearningPath({ locale, coursesByCategory }: { locale: Locale; co
   return (
     <section
       ref={ref}
-      className="relative border-t border-white/10 bg-navy px-4 py-12 text-white sm:px-6 sm:py-14"
+      className="relative border-t border-white/10 bg-navy px-4 py-10 text-white sm:px-6 sm:py-14"
       aria-label={t(locale, 'pub.lp_title')}
       onMouseEnter={stopAuto}
       onTouchStart={onSwipeStart}
       onTouchEnd={onSwipeEnd}
     >
-      <div className="mx-auto max-w-[1600px]">
+      <div className="mx-auto max-w-[1280px]">
         {/* headline */}
         <Reveal>
           <p className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold/80">
             <span className="h-px w-8 bg-gold/70" aria-hidden />
             {t(locale, 'pub.lp_title')}
           </p>
-          <h2 className="mt-4 max-w-3xl font-heading text-3xl font-extrabold tracking-tight sm:text-[2.75rem] sm:leading-[1.05]">
+          <h2 className="mt-3 max-w-3xl font-heading text-[clamp(1.7rem,min(3vw,5.5vh),2.4rem)] font-extrabold leading-[1.05] tracking-tight">
             {t(locale, 'pub.lp_headline')}
           </h2>
         </Reveal>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:mt-10 lg:grid-cols-[6fr_4fr] lg:gap-10">
+        <div className="mt-6 grid grid-cols-1 gap-5 lg:mt-8 lg:grid-cols-[6fr_4fr] lg:gap-8">
           {/* ---------- chart panel ---------- */}
           <div className="flex min-w-0 flex-col">
             {/* mobile segmented control */}
@@ -231,7 +231,7 @@ export function LearningPath({ locale, coursesByCategory }: { locale: Locale; co
 
             <div className={cn(
               'relative overflow-hidden rounded-xl border border-white/15 bg-gradient-to-b from-[#0a2f6e] via-navy to-[#001338] shadow-[0_24px_60px_rgba(0,18,60,0.5),inset_0_1px_0_rgba(255,255,255,0.08)]',
-              compact ? 'aspect-square' : 'h-[320px] sm:h-[400px] lg:h-[52svh] lg:min-h-[380px]',
+              compact ? 'aspect-square' : 'h-[280px] sm:h-[340px] lg:h-[min(48vh,430px)]',
             )}>
               <div className="pointer-events-none absolute -inset-px rounded-xl" style={{ boxShadow: '0 0 50px rgba(220,142,6,0.09), 0 0 100px rgba(1,120,215,0.10)' }} aria-hidden />
               <svg viewBox={`0 0 ${g.W} ${g.H}`} className="block h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(locale, 'pub.lp_title')}>
@@ -347,7 +347,7 @@ export function LearningPath({ locale, coursesByCategory }: { locale: Locale; co
                   onClick={() => go(st)}
                   aria-expanded={active}
                   className={cn(
-                    'relative overflow-hidden rounded-lg border px-5 py-4 text-left transition-colors',
+                    'relative overflow-hidden rounded-lg border px-4 py-3.5 text-left transition-colors sm:px-5',
                     active ? 'border-gold/60 bg-gold/[0.07]' : 'border-white/12 bg-white/[0.03] hover:border-white/30',
                   )}
                 >
@@ -466,7 +466,7 @@ function Checklist({ locale }: { locale: Locale }) {
   const inView = useInView(ref, { once: true, margin: '-10% 0px' });
   const items = ['pub.lp_check_1', 'pub.lp_check_2', 'pub.lp_check_3'] as const;
   return (
-    <div ref={ref} className="mt-4 rounded-md border border-gold/25 bg-gold/[0.05] px-4 py-3">
+    <div ref={ref} className="mt-3 rounded-md border border-gold/25 bg-gold/[0.05] px-3.5 py-2.5">
       <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold/80">{t(locale, 'pub.lp_check_title')}</p>
       <ul className="mt-2 space-y-1.5">
         {items.map((k, i) => (

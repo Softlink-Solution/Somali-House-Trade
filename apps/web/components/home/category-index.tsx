@@ -28,16 +28,16 @@ export function CategoryIndex({
   const [openSlug, setOpenSlug] = useState<string | null>(null);
 
   return (
-    <section className="relative border-t border-navy/10 bg-surface px-4 py-12 text-navy sm:px-6 sm:py-16">
-      <div className="mx-auto max-w-[1600px]">
+    <section className="relative border-t border-navy/10 bg-surface px-4 py-10 text-navy sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-[1280px]">
         {/* index header — watchlist style */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
           <div>
             <p className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">
               <span className="h-px w-8 bg-gold" aria-hidden />
               {t(locale, 'pub.index_kicker')}
             </p>
-            <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight sm:text-5xl">
+            <h2 className="mt-3 font-heading text-[clamp(1.7rem,min(3vw,5.5vh),2.5rem)] font-extrabold leading-[1.05] tracking-tight">
               {t(locale, 'pub.cats_title')}
             </h2>
           </div>
@@ -66,7 +66,7 @@ export function CategoryIndex({
                   onMouseEnter={() => {
                     if (window.matchMedia('(hover: hover)').matches) setOpenSlug(cat.slug);
                   }}
-                  className="group grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 py-4 text-left transition-colors md:grid-cols-[4rem_minmax(0,1fr)_9rem_3rem] md:gap-4 md:py-5"
+                  className="group grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 py-3 text-left transition-colors md:grid-cols-[4rem_minmax(0,1fr)_9rem_3rem] md:gap-4 md:py-3.5"
                   aria-expanded={open}
                 >
                   <span className="font-mono text-xs font-bold text-navy/50 transition-colors group-hover:text-gold md:text-sm">
@@ -75,14 +75,14 @@ export function CategoryIndex({
                   <span className="min-w-0">
                     <span
                       className={cn(
-                        'block truncate font-heading text-[clamp(1.6rem,4.2vw,3.4rem)] font-extrabold leading-[1.12] tracking-tight transition-colors duration-300',
+                        'block truncate font-heading text-[clamp(1.4rem,min(3vw,5.5vh),2.3rem)] font-extrabold leading-[1.12] tracking-tight transition-colors duration-300',
                         open ? 'text-blue' : 'text-navy group-hover:text-blue',
                       )}
                     >
                       {cat.name}
                     </span>
                     {cat.description && (
-                      <span className="mt-1 hidden max-w-xl truncate text-sm text-navy/70 lg:block">
+                      <span className="mt-1 hidden max-w-xl truncate text-sm text-navy/70 min-[1700px]:block">
                         {cat.description}
                       </span>
                     )}

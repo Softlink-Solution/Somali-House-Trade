@@ -28,7 +28,7 @@ export function TeacherSpread({
   const courses: CourseCardData[] = detail?.courseGroups.flatMap((g) => g.courses) ?? [];
 
   return (
-    <section className="relative overflow-hidden border-t border-white/10 bg-navy px-4 py-16 text-white sm:px-6 sm:py-24">
+    <section className="relative overflow-hidden border-t border-white/10 bg-navy px-4 py-10 text-white sm:px-6 sm:py-12">
       {/* ambient glows */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -39,7 +39,7 @@ export function TeacherSpread({
         aria-hidden
       />
 
-      <div className="relative mx-auto max-w-[1600px]">
+      <div className="relative mx-auto max-w-[1280px]">
         <Reveal>
           <p className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold/80">
             <span className="h-px w-8 bg-gold/70" aria-hidden />
@@ -49,20 +49,20 @@ export function TeacherSpread({
 
         {/* huge name */}
         <Reveal delay={0.05}>
-          <h2 className="mt-6 font-heading text-[clamp(3.4rem,11vw,9rem)] font-extrabold leading-[0.9] tracking-[-0.03em]">
+          <h2 className="mt-4 font-heading text-[clamp(2.2rem,min(7vw,9vh),5rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
             {first.name}
           </h2>
         </Reveal>
 
-        <div className="mt-10 grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="mt-5 grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
           {/* bio column */}
           <Reveal delay={0.1}>
             <div>
               {first.headline && (
-                <p className="font-heading text-xl font-bold text-gold sm:text-2xl">{first.headline}</p>
+                <p className="font-heading text-lg font-bold text-gold sm:text-xl">{first.headline}</p>
               )}
               {first.bio && <Bio locale={locale} bio={first.bio} />}
-              <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-white/10 pt-6">
+              <div className="mt-5 flex flex-wrap items-center gap-5 border-t border-white/10 pt-4">
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">
                   {tc(locale, 'pub.courses_count', first.courseCount)}
                 </span>
@@ -85,16 +85,16 @@ export function TeacherSpread({
                   <li key={c.id}>
                     <Link
                       href={`/courses/${c.slug}`}
-                      className="group flex items-baseline gap-4 py-4 transition-colors hover:bg-white/[0.03]"
+                      className="group flex items-baseline gap-3 py-2.5 transition-colors hover:bg-white/[0.03]"
                     >
                       <span className="w-8 shrink-0 font-mono text-xs font-bold text-white/35 transition-colors group-hover:text-gold">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-heading text-lg font-bold leading-snug text-white/90 transition-colors group-hover:text-gold sm:text-xl">
+                        <span className="block truncate font-heading text-sm font-bold leading-snug text-white/90 transition-colors group-hover:text-gold sm:text-base">
                           {c.title}
                         </span>
-                        <span className="mt-1 block truncate font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
+                        <span className="mt-0.5 block truncate font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
                           {c.category.name} · {t(locale, `pub.level_${c.level}`)}
                         </span>
                       </span>
@@ -147,7 +147,7 @@ function Bio({ locale, bio }: { locale: Locale; bio: string }) {
   const long = bio.length > 220;
 
   return (
-    <div className="mt-6">
+    <div className="mt-4">
       <p className={cn('text-[15px] leading-relaxed text-white/70', !open && long && 'line-clamp-3')}>
         {bio}
       </p>

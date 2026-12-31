@@ -33,7 +33,7 @@ const COLS: { titleKey: string; links: { href: string; key: string }[] }[] = [
 export function ClosingScene({ locale }: { locale: Locale }) {
   return (
     <footer className="relative overflow-hidden bg-navy text-white">
-      <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6">
+      <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6">
         {/* the gold line arrives here */}
         <div
           aria-hidden
@@ -42,12 +42,12 @@ export function ClosingScene({ locale }: { locale: Locale }) {
         />
 
         {/* final CTA */}
-        <div className="pb-16 pt-16 sm:pb-20 sm:pt-20">
+        <div className="pb-10 pt-12 sm:pb-12 sm:pt-14">
           <p className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold/80">
             <span className="h-px w-8 bg-gold" aria-hidden />
             {t(locale, 'pub.cta_button')}
           </p>
-          <h2 className="mt-6 max-w-4xl font-heading text-[clamp(2.4rem,7vw,5.5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
+          <h2 className="mt-5 max-w-4xl font-heading text-[clamp(2rem,min(5vw,8vh),3.6rem)] font-extrabold leading-[1] tracking-[-0.03em]">
             {t(locale, 'pub.cta_title')}
           </h2>
           <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -63,8 +63,8 @@ export function ClosingScene({ locale }: { locale: Locale }) {
         </div>
 
         {/* giant wordmark */}
-        <div aria-hidden className="select-none border-t border-white/10 pt-10">
-          <p className="bg-gradient-to-b from-white via-white/85 to-white/25 bg-clip-text text-center font-heading text-[clamp(3rem,11.5vw,10rem)] font-extrabold leading-[0.85] tracking-[-0.04em] text-transparent">
+        <div aria-hidden className="select-none border-t border-white/10 pt-8">
+          <p className="bg-gradient-to-b from-white via-white/85 to-white/25 bg-clip-text text-center font-heading text-[clamp(2.2rem,min(9vw,13vh),7rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-transparent">
             {BRAND.name}
           </p>
           <p className="mt-4 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.34em] text-gold">
@@ -73,7 +73,7 @@ export function ClosingScene({ locale }: { locale: Locale }) {
         </div>
 
         {/* link columns + controls */}
-        <div className="grid gap-10 border-t border-white/10 py-12 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
+        <div className="grid gap-8 border-t border-white/10 py-10 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
           <div>
             <Link href="/" className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}

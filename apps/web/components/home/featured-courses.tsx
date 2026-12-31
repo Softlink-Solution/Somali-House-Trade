@@ -26,8 +26,8 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
   const selected = filtered.find((c) => c.id === selectedId) ?? filtered[0] ?? null;
 
   return (
-    <section className="relative border-t border-white/10 bg-navy px-4 py-16 text-white sm:px-6 sm:py-24">
-      <div className="mx-auto max-w-[1600px]">
+    <section className="relative border-t border-white/10 bg-navy px-4 py-10 text-white sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-[1280px]">
         {/* header row: title + level tabs */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -35,7 +35,7 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
               <span className="h-px w-8 bg-gold/70" aria-hidden />
               {t(locale, 'pub.courses_title')}
             </p>
-            <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight sm:text-5xl">
+            <h2 className="mt-3 font-heading text-[clamp(1.7rem,min(3vw,5.5vh),2.5rem)] font-extrabold leading-[1.05] tracking-tight">
               {t(locale, 'pub.featured_title')}
             </h2>
           </div>
@@ -61,7 +61,7 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
         </div>
 
         {selected ? (
-          <div className={cn('mt-10 grid grid-cols-1 gap-8 lg:gap-12', filtered.length > 1 && 'lg:grid-cols-[1.25fr_1fr]')}>
+          <div className={cn('mt-6 grid grid-cols-1 gap-6 lg:gap-8', filtered.length > 1 && 'lg:grid-cols-[1.25fr_1fr]')}>
             {/* large stage */}
             <Link
               href={`/courses/${selected.slug}`}
@@ -72,7 +72,7 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
                 icon={selected.category.icon}
                 imageUrl={selected.imageUrl}
                 alt={ti(locale, 'img.alt_course', { name: selected.title })}
-                className="aspect-[16/9]"
+                className="aspect-[16/9] lg:aspect-[2/1]"
                 iconClassName="h-16 w-16"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent" />
@@ -111,7 +111,7 @@ export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: 
                     type="button"
                     onClick={() => setSelectedId(c.id)}
                     className={cn(
-                      'group flex items-center gap-4 py-4 text-left transition-colors',
+                      'group flex items-center gap-3 py-2.5 text-left transition-colors',
                       active ? 'bg-white/[0.04]' : 'hover:bg-white/[0.03]',
                     )}
                     aria-pressed={active}
