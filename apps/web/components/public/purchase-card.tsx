@@ -8,18 +8,21 @@ import { formatPrice } from '@/lib/format-price';
 import type { CurriculumLesson } from '@/lib/catalog-api';
 import { PreviewModal } from './preview-modal';
 import { youtubeId } from './lesson-play';
+import { EnrollButton } from './enroll-button';
 
 /**
  * Sticky purchase/preview card. The 16:9 preview shows the first playable
  * lesson's title; clicking opens the preview modal (YouTube loads on click).
  */
 export function PurchaseCard({
+  slug,
   priceCents,
   lessons,
   totalLessons,
   hoursLabel,
   locale,
 }: {
+  slug: string;
   priceCents: number;
   lessons: CurriculumLesson[];
   totalLessons: number;
@@ -73,12 +76,16 @@ export function PurchaseCard({
         </p>
 
         <div className="mt-4 space-y-2.5">
-          <Link
-            href="/register"
-            className="flex h-12 items-center justify-center gap-2 rounded-full bg-blue text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(1,120,215,0.4)] transition-colors hover:bg-blue/90"
-          >
-            <BellRinging className="h-5 w-5" weight="duotone" /> {t(locale, 'pub.get_notified')}
-          </Link>
+          {priceCents === 0 ? (
+            <EnrollButton slug={slug} locale={locale} />
+          ) : (
+            <Link
+              href="/register"
+              className="flex h-12 items-center justify-center gap-2 rounded-full bg-blue text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(1,120,215,0.4)] transition-colors hover:bg-blue/90"
+            >
+              <BellRinging className="h-5 w-5" weight="duotone" /> {t(locale, 'pub.get_notified')}
+            </Link>
+          )}
           <a
             href="#course-content"
             className="flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold text-ink transition-colors hover:bg-surface"
