@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Play } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Play } from '@phosphor-icons/react';
 import { t, tc, type Locale } from '@/lib/i18n';
 import type { CourseCardData, Teacher, TeacherDetail } from '@/lib/catalog-api';
 import { EASE } from './motion';
@@ -34,12 +34,12 @@ function ChartPattern() {
 
 function TeacherPhoto({ teacher }: { teacher: Teacher }) {
   return (
-    <div className="relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-[#DC8E06]/60 bg-[#0B1B33] transition-transform duration-500 group-hover:scale-105 sm:h-32 sm:w-32">
+    <div className="relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-brand/60 bg-navy-deep transition-transform duration-500 group-hover:scale-105 sm:h-32 sm:w-32">
       {teacher.avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={teacher.avatarUrl} alt="" className="h-full w-full object-cover" />
       ) : (
-        <span className="font-heading text-5xl font-extrabold text-[#DC8E06]">{teacher.name.charAt(0)}</span>
+        <span className="font-heading text-5xl font-extrabold text-brand-bright">{teacher.name.charAt(0)}</span>
       )}
     </div>
   );
@@ -81,10 +81,10 @@ function TeacherCard({
       initial={reduce ? false : { opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: reduce ? 0 : index * 0.07, ease: EASE }}
-      className="group flex w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_18px_45px_-20px_rgba(0,27,82,0.3)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_55px_-20px_rgba(0,27,82,0.4)] sm:w-[calc(50%-8px)] md:w-[min(320px,calc(50%-8px))] lg:w-[300px] xl:w-[292px]"
+      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-lift transition-all duration-300 hover:-translate-y-1 hover:shadow-panel sm:w-[calc(50%-8px)] md:w-[min(320px,calc(50%-8px))] lg:w-[300px] xl:w-[292px]"
     >
       {/* 4:3 navy photo panel with chart pattern */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#001B52]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-navy-deep">
         <ChartPattern />
         <div className="absolute inset-0 flex items-center justify-center">
           <TeacherPhoto teacher={teacher} />
@@ -92,7 +92,7 @@ function TeacherCard({
       </div>
 
       <div className="flex flex-1 flex-col p-3.5">
-        <h3 className="font-heading text-lg font-extrabold tracking-tight text-[#001B52]">{teacher.name}</h3>
+        <h3 className="font-heading text-lg font-extrabold tracking-tight text-ink-dark">{teacher.name}</h3>
         {cats.length > 0 && (
           <p className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug text-slate-600">
             {cats.slice(0, 3).map(([, name]) => name).join(' · ')}
@@ -110,7 +110,7 @@ function TeacherCard({
           {teacher.bio && (
             <Link
               href={`/teachers/${teacher.id}`}
-              className="shrink-0 font-mono text-[13px] font-bold uppercase tracking-[0.1em] text-[#8A5A00] transition-colors hover:text-[#001B52]"
+              className="shrink-0 font-mono text-[13px] font-bold uppercase tracking-[0.1em] text-brand transition-colors hover:text-brand-press"
             >
               {t(locale, 'pub.read_more')}
             </Link>
@@ -124,7 +124,7 @@ function TeacherCard({
               <Link
                 key={slug}
                 href={`/teachers/${teacher.id}?category=${slug}`}
-                className="rounded-full border border-slate-200 px-2.5 py-0.5 text-[13px] font-semibold text-slate-600 transition-colors hover:border-navy/50 hover:text-[#001B52]"
+                className="rounded-full border border-line px-2.5 py-0.5 text-[13px] font-semibold text-muted transition-colors hover:border-navy-deep/50 hover:text-navy-deep"
               >
                 {name}
               </Link>
@@ -132,7 +132,7 @@ function TeacherCard({
             {extra > 0 && (
               <Link
                 href={`/teachers/${teacher.id}`}
-                className="rounded-full border border-slate-200 px-2.5 py-0.5 font-mono text-[13px] font-bold text-slate-500 transition-colors hover:border-navy/50 hover:text-[#001B52]"
+                className="rounded-full border border-line px-2.5 py-0.5 font-mono text-[13px] font-bold text-muted transition-colors hover:border-navy-deep/50 hover:text-navy-deep"
               >
                 +{extra}
               </Link>
@@ -143,7 +143,7 @@ function TeacherCard({
         <div className="mt-auto flex flex-col gap-1.5 pt-3.5">
           <Link
             href={`/teachers/${teacher.id}`}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#001B52] px-4 py-1.5 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#01337a]"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-navy-deep px-4 py-2 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#0a2560]"
           >
             {t(locale, 'pub.view_profile')}
             <ArrowUpRight className="h-3.5 w-3.5" weight="bold" />
@@ -151,7 +151,7 @@ function TeacherCard({
           {beginner && (
             <Link
               href={`/learn/${beginner.slug}`}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#DC8E06] px-4 py-1.5 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-navy transition-colors hover:bg-[#b87705]"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-press px-4 py-2 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-brand-press-hover"
             >
               <Play className="h-3.5 w-3.5" weight="fill" />
               {t(locale, 'pub.start_beginner')}
@@ -187,11 +187,25 @@ export function TeacherSpread({
   const heading = teachers.length === 1 ? t(locale, 'pub.meet_teachers_one') : t(locale, 'pub.meet_teachers');
 
   return (
-    <section className="relative border-t border-navy/10 bg-surface px-4 py-6 text-[#001B52] sm:px-6 sm:py-8">
+    <section className="bg-mist px-4 py-14 text-ink-dark sm:px-6 sm:py-16">
       <div className="mx-auto max-w-[1560px]">
-        <h2 className="mb-5 text-center font-heading text-[clamp(1.6rem,min(3vw,5vh),2.4rem)] font-extrabold tracking-tight">
-          {heading}
-        </h2>
+        <div className="mb-8 text-center">
+          <p className="flex items-center justify-center gap-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-brand">
+            <span className="flex items-center gap-1.5">
+              <span className="h-px w-7 bg-brand" aria-hidden />
+              <ArrowLeft className="h-3 w-3" weight="bold" aria-hidden />
+            </span>
+            {t(locale, 'pub.teachers_eyebrow')}
+            <span className="flex items-center gap-1.5">
+              <ArrowRight className="h-3 w-3" weight="bold" aria-hidden />
+              <span className="h-px w-7 bg-brand" aria-hidden />
+            </span>
+          </p>
+          <h2 className="mt-4 font-heading text-[clamp(1.7rem,min(3.2vw,5.4vh),2.4rem)] font-extrabold tracking-tight">
+            {heading}
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-[14.5px] leading-relaxed text-muted">{t(locale, 'pub.home_teachers_sub')}</p>
+        </div>
 
         <div className="mx-auto flex max-w-[1240px] flex-wrap justify-center gap-4">
           {shown.map((teacher, i) => (
@@ -211,7 +225,7 @@ export function TeacherSpread({
           <div className="mt-6 text-center">
             <Link
               href="/teachers"
-              className="group inline-flex items-center gap-2 font-mono text-[13px] font-bold uppercase tracking-[0.14em] text-[#001B52]"
+              className="group inline-flex items-center gap-2 font-mono text-[13px] font-bold uppercase tracking-[0.14em] text-ink-dark"
             >
               {t(locale, 'pub.view_all_teachers')}
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" weight="bold" />
