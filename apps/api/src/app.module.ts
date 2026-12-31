@@ -16,6 +16,7 @@ import { AreasModule } from './areas/areas.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { ReportsModule } from './reports/reports.module';
 import { LearnModule } from './learn/learn.module';
+import { CertificatesModule } from './certificates/certificates.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 
 @Module({
@@ -36,6 +37,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     CatalogModule,
     ReportsModule,
     LearnModule,
+    CertificatesModule,
     WebhooksModule,
     HealthModule,
     RealtimeModule,

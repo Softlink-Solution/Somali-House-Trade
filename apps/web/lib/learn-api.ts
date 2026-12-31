@@ -64,9 +64,16 @@ export interface LearnCourseDetail {
 export interface Certificate {
   id: string;
   certNo: string;
+  studentName: string;
+  courseTitle: string;
+  teacherName: string;
+  courseSlug: string;
   issuedAt: string;
-  course: { slug: string; title: string };
+  revokedAt: string | null;
 }
+
+export const certificatePdfUrl = (id: string, lang: 'en' | 'so') =>
+  `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/api/learn/certificates/${id}/pdf?lang=${lang}`;
 
 export const getMyCourses = () => api<LearnCourseCard[]>('/learn/courses');
 export const getLearnCourse = (slug: string) =>

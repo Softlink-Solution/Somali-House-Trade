@@ -302,14 +302,21 @@ model Attempt {
 }
 
 model Certificate {
-  id         String    @id @default(cuid())
-  certNo     String    @unique // public verification ID
-  userId     String
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courseId   String
-  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  issuedAt   DateTime  @default(now())
-  revokedAt  DateTime?
+  id            String    @id @default(cuid())
+  certNo        String    @unique // public verification ID (random, unguessable)
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId      String
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  // Snapshot fields — stored as they were at issue time; never updated.
+  studentName   String    @default("")
+  courseTitle   String    @default("")
+  teacherName   String    @default("")
+  courseSlug    String    @default("")
+  issuedAt      DateTime  @default(now())
+  revokedAt     DateTime?
+  revokedReason String?
+  revokedById   String?
 
   @@unique([userId, courseId])
 }

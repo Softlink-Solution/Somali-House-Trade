@@ -47,6 +47,11 @@ class SetRoleDto {
   role!: Role;
 }
 
+class RevokeCertificateDto {
+  @IsString() @MaxLength(500)
+  reason!: string;
+}
+
 class ReviewCourseDto {
   @IsIn(['approve', 'reject'])
   action!: 'approve' | 'reject';
@@ -104,6 +109,21 @@ export class AdminController {
     @Req() req: Request,
   ) {
     return this.admin.revokeInvitation(id, actor, clientIp(req));
+  }
+
+  @Get('certificates')
+  certificates() {
+    return this.admin.listCertificates();
+  }
+
+  @Post('certificates/:id/revoke')
+  revokeCertificate(
+    @Param('id') id: string,
+    @Body() dto: RevokeCertificateDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.admin.revokeCertificate(id, dto.reason, actor, clientIp(req));
   }
 
   @Get('courses')

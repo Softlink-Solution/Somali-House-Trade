@@ -11,6 +11,7 @@ import {
   Param,
   Post,
   Query,
+  StreamableFile,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -18,6 +19,7 @@ import { IsBoolean, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-va
 import { EnrollmentStatus, Prisma } from '@prisma/client';
 import { CurrentUser, Roles, type AuthUser } from '../auth/decorators';
 import { PrismaService } from '../prisma/prisma.service';
+import { CertificatesService } from '../certificates/certificates.service';
 
 class ProgressDto {
   @IsOptional() @IsInt() @Min(0)
@@ -52,7 +54,10 @@ const COURSE_CARD_SELECT = {
 @Controller('learn')
 @Roles('STUDENT')
 export class LearnController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly certs: CertificatesService,
+  ) {}
 
   /** My enrolments with per-course progress. */
   @Get('courses')
@@ -571,15 +576,36 @@ export class LearnController {
       where: { id: enrollmentId },
       data: { status: 'COMPLETED', completedAt: new Date() },
     });
+    // Issue the certificate once per student per course. The service
+    // itself refuses courses without an assigned (non-bank) exam.
+    await this.certs.issueForEnrollment(enrollmentId);
   }
 
-  /** My certificates (issued in a later sub-step of Phase 3). */
+  /** My certificates — includes revoked ones (flagged) so students see status. */
   @Get('certificates')
   certificates(@CurrentUser() user: AuthUser) {
     return this.prisma.certificate.findMany({
-      where: { userId: user.id, revokedAt: null },
+      where: { userId: user.id },
       orderBy: { issuedAt: 'desc' },
-      include: { course: { select: { slug: true, title: true } } },
+      select: {
+        id: true, certNo: true, studentName: true, courseTitle: true,
+        teacherName: true, courseSlug: true, issuedAt: true, revokedAt: true,
+      },
+    });
+  }
+
+  /** Download the certificate PDF (?lang=en|so, default en). */
+  @Get('certificates/:id/pdf')
+  async certificatePdf(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Query('lang') lang?: string,
+  ) {
+    const cert = await this.certs.findForUser(user.id, id);
+    const pdf = await this.certs.pdf(cert, lang === 'so' ? 'so' : 'en');
+    return new StreamableFile(pdf, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="certificate-${cert.certNo}.pdf"`,
     });
   }
 }

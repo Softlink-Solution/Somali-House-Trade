@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Award,
   Bell,
   BookOpen,
   CheckCheck,
@@ -135,6 +136,9 @@ function mainNav(home: string, role: string): NavDef[] {
   ];
   if (['SUPER_ADMIN', 'ADMIN', 'FINANCE'].includes(role)) {
     items.push({ labelKey: 'nav.report_builder', icon: FileBarChart, href: '/reports' });
+  }
+  if (['SUPER_ADMIN', 'ADMIN'].includes(role)) {
+    items.push({ labelKey: 'cert.admin_title', icon: Award, href: '/admin/certificates' });
   }
   return items;
 }

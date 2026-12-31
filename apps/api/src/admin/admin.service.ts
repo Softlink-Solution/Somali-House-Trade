@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import type { Role, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -144,6 +145,42 @@ export class AdminService {
       entityId: id,
       ip,
     });
+  }
+
+  /** Certificate registry — list for admin review. */
+  async listCertificates() {
+    return this.prisma.certificate.findMany({
+      orderBy: { issuedAt: 'desc' },
+      take: 200,
+      select: {
+        id: true, certNo: true, studentName: true, courseTitle: true,
+        teacherName: true, courseSlug: true, issuedAt: true,
+        revokedAt: true, revokedReason: true,
+        user: { select: { email: true } },
+      },
+    });
+  }
+
+  /** Revoke a certificate with a mandatory reason (audited). */
+  async revokeCertificate(id: string, reason: string, actor: AuthUser, ip?: string) {
+    const cert = await this.prisma.certificate.findUnique({ where: { id } });
+    if (!cert) throw new NotFoundException('Certificate not found');
+    if (cert.revokedAt) throw new BadRequestException('Certificate already revoked');
+    const trimmed = reason.trim();
+    if (!trimmed) throw new BadRequestException('A revocation reason is required');
+    const updated = await this.prisma.certificate.update({
+      where: { id },
+      data: { revokedAt: new Date(), revokedReason: trimmed, revokedById: actor.id },
+    });
+    await this.audit.log({
+      actorId: actor.id,
+      action: 'admin.certificate.revoked',
+      entity: 'certificate',
+      entityId: id,
+      metadata: { certNo: cert.certNo, reason: trimmed },
+      ip,
+    });
+    return updated;
   }
 
   /** Catalogue review queue — pending content awaiting written approval. */
