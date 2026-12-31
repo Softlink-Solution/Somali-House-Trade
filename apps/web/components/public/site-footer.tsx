@@ -37,7 +37,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         aria-hidden
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-16 min-[768px]:px-6">
+      <div className="relative mx-auto max-w-[1600px] px-4 pb-10 pt-16 sm:px-6">
         <div className="grid gap-12 min-[768px]:grid-cols-[1.4fr_1fr_1fr_auto]">
           {/* brand block */}
           <div>

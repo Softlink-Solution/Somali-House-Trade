@@ -1,69 +1,140 @@
 'use client';
 
 import { useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Plus } from '@phosphor-icons/react';
 import { t, type Locale } from '@/lib/i18n';
-import { Reveal } from './motion';
+import { EASE } from './motion';
 import { cn } from '@/lib/utils';
 
 const FAQ_KEYS = [1, 2, 3, 4, 5];
+const PAY_METHODS = ['Zaad', 'eDahab', 'M-Pesa', 'Binance Pay'];
 
-/** Two-column FAQ with keyboard-accessible accordion (button + aria-expanded). */
+/**
+ * FAQ — questions column on the left, one large answer panel on the
+ * right (desktop). Collapses to an accordion on mobile.
+ */
 export function Faq({ locale }: { locale: Locale }) {
-  const [open, setOpen] = useState<number | null>(1);
+  const [open, setOpen] = useState(1);
+  const reduce = useReducedMotion();
 
   return (
-    <section id="faq" className="bg-surface py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 min-[768px]:px-6">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{t(locale, 'pub.faq_title')}</h2>
-        </Reveal>
-        <div className="mt-12 grid gap-4 min-[768px]:grid-cols-2 min-[1024px]:gap-x-10">
-          {FAQ_KEYS.map((n, i) => {
-            const isOpen = open === n;
-            return (
-              <Reveal key={n} delay={(i % 2) * 0.08}>
-                <div
-                  className={cn(
-                    'overflow-hidden rounded-(--radius-card) border bg-card shadow-card transition-shadow',
-                    isOpen ? 'border-blue/40 shadow-menu' : 'border-border',
-                  )}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-panel-${n}`}
-                    id={`faq-btn-${n}`}
-                    onClick={() => setOpen(isOpen ? null : n)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
-                  >
-                    <span className="font-heading text-[15px] font-bold leading-snug text-ink">{t(locale, `pub.faq_${n}_q`)}</span>
-                    <span
+    <section id="faq" className="border-t border-navy/10 bg-surface px-4 py-16 text-navy sm:px-6 sm:py-24">
+      <div className="mx-auto max-w-[1600px]">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+          {/* questions */}
+          <div>
+            <p className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">
+              <span className="h-px w-8 bg-gold" aria-hidden />
+              FAQ
+            </p>
+            <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight sm:text-5xl">
+              {t(locale, 'pub.faq_title')}
+            </h2>
+            <div className="mt-10 divide-y divide-navy/10 border-y border-navy/10">
+              {FAQ_KEYS.map((n) => {
+                const active = open === n;
+                return (
+                  <div key={n}>
+                    <button
+                      type="button"
+                      aria-expanded={active}
+                      aria-controls={`faq-panel-${n}`}
+                      onClick={() => setOpen(active ? 0 : n)}
                       className={cn(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300',
-                        isOpen ? 'rotate-45 bg-blue text-white' : 'bg-shell text-muted',
+                        'group flex w-full items-center justify-between gap-4 py-4 text-left transition-colors',
+                        active ? 'text-navy' : 'text-navy/55 hover:text-navy',
                       )}
                     >
-                      <Plus className="h-4 w-4" weight="bold" />
-                    </span>
-                  </button>
-                  <div
-                    id={`faq-panel-${n}`}
-                    role="region"
-                    aria-labelledby={`faq-btn-${n}`}
-                    className="grid transition-[grid-template-rows] duration-300 ease-out"
-                    style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
-                  >
-                    <div className="overflow-hidden">
-                      <p className="px-5 pb-5 text-sm leading-relaxed text-muted sm:px-6">{t(locale, `pub.faq_${n}_d`)}</p>
-                    </div>
+                      <span className="flex items-baseline gap-4">
+                        <span className={cn('font-mono text-xs font-bold', active ? 'text-gold' : 'text-navy/40')}>
+                          {String(n).padStart(2, '0')}
+                        </span>
+                        <span className="font-heading text-base font-bold leading-snug sm:text-lg">
+                          {t(locale, `pub.faq_${n}_q`)}
+                        </span>
+                      </span>
+                      <Plus
+                        className={cn(
+                          'h-4 w-4 shrink-0 transition-transform duration-300',
+                          active && 'rotate-45 text-blue',
+                        )}
+                        weight="bold"
+                      />
+                    </button>
+                    {/* mobile accordion panel */}
+                    <AnimatePresence initial={false}>
+                      {active && (
+                        <motion.div
+                          id={`faq-panel-${n}`}
+                          role="region"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
+                          className="overflow-hidden lg:hidden"
+                        >
+                          <FaqAnswer locale={locale} n={n} />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
-                </div>
-              </Reveal>
-            );
-          })}
+                );
+              })}
+            </div>
+          </div>
+
+          {/* large answer panel — desktop only */}
+          <div className="hidden lg:block">
+            <div className="sticky top-24 rounded-lg border border-navy/15 bg-white p-8 shadow-[0_24px_60px_rgba(0,28,83,0.12)]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={open}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                >
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-navy/50">
+                    {String(open).padStart(2, '0')} — {t(locale, `pub.faq_${open}_q`)}
+                  </p>
+                  <FaqAnswer locale={locale} n={open} large />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function FaqAnswer({ locale, n, large = false }: { locale: Locale; n: number; large?: boolean }) {
+  return (
+    <div className={large ? 'mt-6' : 'px-1 pb-5 pl-9 pt-1'}>
+      <p className={cn('leading-relaxed text-navy/75', large ? 'text-lg' : 'text-sm')}>
+        {t(locale, `pub.faq_${n}_d`)}
+      </p>
+      {n === 2 && (
+        <div className="mt-5">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-navy/50">
+            {t(locale, 'pub.payments_title')}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {PAY_METHODS.map((m) => (
+              <span
+                key={m}
+                className="inline-flex items-center gap-2 rounded-md border border-navy/15 bg-surface px-3 py-1.5 text-xs font-bold text-navy"
+              >
+                {m}
+                <span className="rounded-sm bg-gold/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-navy">
+                  {t(locale, 'pub.coming_soon')}
+                </span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

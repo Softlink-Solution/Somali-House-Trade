@@ -1,21 +1,36 @@
-import { pageLocale, getCategories, getCourses, getTeachers, type CourseCardData } from '@/lib/catalog-api';
+import {
+  pageLocale,
+  getCategories,
+  getCourses,
+  getTeachers,
+  getTeacher,
+} from '@/lib/catalog-api';
 import { Hero } from '@/components/home/hero';
+import { LearningPath } from '@/components/home/learning-path';
 import { CategoryIndex } from '@/components/home/category-index';
+import { FeaturedCourses } from '@/components/home/featured-courses';
+import { ProductStory } from '@/components/home/product-story';
+import { TeacherSpread } from '@/components/home/teacher-spread';
+import { Faq } from '@/components/home/faq';
+import { ClosingScene } from '@/components/home/closing-scene';
 import { PublicShell } from '@/components/public/public-shell';
+import type { CourseCardData } from '@/lib/catalog-api';
 
 export const metadata = { title: 'Home' };
 
 export default async function HomePage() {
   const locale = await pageLocale();
-  const [categories, allCourses, teachers] = await Promise.all([
+  const [categories, allCourses, featured, teachers] = await Promise.all([
     getCategories(),
     getCourses({ sort: 'newest', pageSize: 48 }),
+    getCourses({ sort: 'popular', pageSize: 8 }),
     getTeachers(),
   ]);
 
   const cats = categories ?? [];
   const teacherList = teachers ?? [];
   const items = (allCourses?.items ?? []).filter((c) => !c.isSample);
+  const featuredCourses = (featured?.items ?? []).filter((c) => !c.isSample).slice(0, 8);
 
   const coursesByCategory: Record<string, CourseCardData[]> = {};
   for (const c of items) {
@@ -24,20 +39,21 @@ export default async function HomePage() {
 
   const totalCourses = cats.reduce((s, c) => s + c.courseCount, 0);
 
+  // Featured teacher detail → real course list for the spread.
+  const featuredTeacher = teacherList[0] ? await getTeacher(teacherList[0].id) : null;
+
   return (
-    <PublicShell locale={locale}>
-      {/* gold spine — the price line that runs down the page */}
-      <div className="relative">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-30 w-px bg-gradient-to-b from-gold/80 via-gold/50 to-gold/20"
-        />
-        <Hero
-          locale={locale}
-          stats={{ courses: totalCourses, teachers: teacherList.length, categories: cats.length }}
-        />
-        <CategoryIndex locale={locale} categories={cats} coursesByCategory={coursesByCategory} />
-      </div>
+    <PublicShell locale={locale} footer={<ClosingScene locale={locale} />}>
+      <Hero
+        locale={locale}
+        stats={{ courses: totalCourses, teachers: teacherList.length, categories: cats.length }}
+      />
+      <LearningPath locale={locale} />
+      <CategoryIndex locale={locale} categories={cats} coursesByCategory={coursesByCategory} />
+      <FeaturedCourses locale={locale} courses={featuredCourses} />
+      <ProductStory locale={locale} />
+      <TeacherSpread locale={locale} teachers={teacherList} featured={featuredTeacher ?? null} />
+      <Faq locale={locale} />
     </PublicShell>
   );
 }

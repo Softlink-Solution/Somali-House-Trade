@@ -1,166 +1,159 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
-import { CaretLeft, CaretRight } from '@phosphor-icons/react';
-import { t, type Locale } from '@/lib/i18n';
+import { useMemo, useState } from 'react';
+import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
+import { t, ti, type Locale } from '@/lib/i18n';
 import type { CourseCardData } from '@/lib/catalog-api';
-import { CourseCard } from '@/components/public/course-card';
-import { Reveal } from './motion';
+import { formatPrice } from '@/lib/format-price';
+import { CourseCover } from '@/components/public/course-cover';
 import { cn } from '@/lib/utils';
 
-const LEVELS = ['all', 'BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const;
+const FILTERS = ['all', 'BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const;
 
-/** Featured courses: level filter tabs + draggable/swipeable carousel. */
+/**
+ * Featured courses — one large stage on the left, a compact selectable
+ * index on the right. Level tabs filter both. No carousel.
+ */
 export function FeaturedCourses({ locale, courses }: { locale: Locale; courses: CourseCardData[] }) {
-  const [level, setLevel] = useState<(typeof LEVELS)[number]>('all');
-  const items = useMemo(
-    () => (level === 'all' ? courses : courses.filter((c) => c.level === level)),
-    [courses, level],
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const filtered = useMemo(
+    () => (filter === 'all' ? courses : courses.filter((c) => c.level === filter)),
+    [courses, filter],
   );
-
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
-  const drag = useRef({ down: false, startX: 0, startScroll: 0, moved: false });
-
-  const update = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    setCanPrev(el.scrollLeft > 8);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
-  }, []);
-
-  useEffect(() => {
-    update();
-    const el = trackRef.current;
-    if (!el) return;
-    el.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      el.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [update, items.length]);
-
-  function scroll(dir: 1 | -1) {
-    const el = trackRef.current;
-    if (!el) return;
-    const card = el.querySelector<HTMLElement>('[data-carousel-card]');
-    const step = card ? card.offsetWidth + 20 : el.clientWidth * 0.8;
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
-  }
-
-  // pointer drag (mouse + touch); scroll-snap suspended while dragging
-  function onPointerDown(e: React.PointerEvent) {
-    const el = trackRef.current;
-    if (!el || e.pointerType === 'mouse' && e.button !== 0) return;
-    drag.current = { down: true, startX: e.clientX, startScroll: el.scrollLeft, moved: false };
-    el.setPointerCapture(e.pointerId);
-    el.style.scrollSnapType = 'none';
-    el.style.cursor = 'grabbing';
-  }
-  function onPointerMove(e: React.PointerEvent) {
-    const el = trackRef.current;
-    if (!el || !drag.current.down) return;
-    const dx = e.clientX - drag.current.startX;
-    if (Math.abs(dx) > 6) drag.current.moved = true;
-    el.scrollLeft = drag.current.startScroll - dx;
-  }
-  const suppressClick = useRef(false);
-  function onPointerUp(e: React.PointerEvent) {
-    const el = trackRef.current;
-    if (!el) return;
-    if (drag.current.moved) suppressClick.current = true;
-    setTimeout(() => { suppressClick.current = false; }, 0);
-    drag.current.down = false;
-    el.style.scrollSnapType = '';
-    el.style.cursor = '';
-    try { el.releasePointerCapture(e.pointerId); } catch { /* noop */ }
-  }
-  function onClickCapture(e: React.MouseEvent) {
-    if (suppressClick.current) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }
-
-  const btn =
-    'absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card/90 text-ink shadow-menu backdrop-blur transition-all hover:bg-card hover:shadow-card disabled:pointer-events-none disabled:opacity-40 min-[768px]:flex';
+  const selected = filtered.find((c) => c.id === selectedId) ?? filtered[0] ?? null;
 
   return (
-    <section id="featured" className="bg-card py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 min-[768px]:px-6">
-        <Reveal className="flex flex-wrap items-end justify-between gap-6">
+    <section className="relative border-t border-white/10 bg-navy px-4 py-16 text-white sm:px-6 sm:py-24">
+      <div className="mx-auto max-w-[1600px]">
+        {/* header row: title + level tabs */}
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            <p className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold/80">
+              <span className="h-px w-8 bg-gold/70" aria-hidden />
+              {t(locale, 'pub.courses_title')}
+            </p>
+            <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight sm:text-5xl">
               {t(locale, 'pub.featured_title')}
             </h2>
-            <p className="mt-2 text-base text-muted">{t(locale, 'pub.featured_sub')}</p>
           </div>
-          {/* level filter tabs */}
-          <div className="flex flex-wrap gap-1.5 rounded-(--radius-pill) border border-border bg-surface p-1" role="tablist" aria-label={t(locale, 'pub.all_levels')}>
-            {LEVELS.map((l) => (
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={t(locale, 'pub.filters')}>
+            {FILTERS.map((f) => (
               <button
-                key={l}
+                key={f}
+                type="button"
                 role="tab"
-                aria-selected={level === l}
-                onClick={() => setLevel(l)}
+                aria-selected={filter === f}
+                onClick={() => setFilter(f)}
                 className={cn(
-                  'rounded-(--radius-pill) px-4 py-1.5 text-[13px] font-bold transition-all',
-                  level === l ? 'bg-navy text-white shadow-card' : 'text-muted hover:bg-card hover:text-ink',
+                  'rounded-full border px-4 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors',
+                  filter === f
+                    ? 'border-gold bg-gold text-navy'
+                    : 'border-white/20 text-white/60 hover:border-white/50 hover:text-white',
                 )}
               >
-                {l === 'all' ? t(locale, 'pub.level_all') : t(locale, `pub.level_${l}`)}
+                {f === 'all' ? t(locale, 'pub.level_all') : t(locale, `pub.level_${f}`)}
               </button>
             ))}
           </div>
-        </Reveal>
-      </div>
+        </div>
 
-      <Reveal delay={0.1} className="relative mt-10">
-        <div
-          ref={trackRef}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onClickCapture={onClickCapture}
-          className="overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          role="region"
-          aria-label={t(locale, 'pub.featured_title')}
-          style={{ touchAction: 'pan-y' }}
-        >
-          <div className="mx-auto flex max-w-7xl snap-x snap-mandatory gap-5 px-4 min-[768px]:px-6">
-            {items.map((c) => (
-              <div key={c.id} data-carousel-card className="flex w-[300px] shrink-0 snap-start min-[640px]:w-[340px] min-[1024px]:w-[calc(33.333%-14px)]">
-                <div className="w-full [&>a]:h-full">
-                  <CourseCard course={c} locale={locale} />
+        {selected ? (
+          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+            {/* large stage */}
+            <Link
+              href={`/courses/${selected.slug}`}
+              className="group relative block overflow-hidden rounded-lg border border-white/12 bg-white/5"
+            >
+              <CourseCover
+                slug={selected.slug}
+                icon={selected.category.icon}
+                imageUrl={selected.imageUrl}
+                alt={ti(locale, 'img.alt_course', { name: selected.title })}
+                className="aspect-[16/9]"
+                iconClassName="h-16 w-16"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
+                  <span className="rounded-sm bg-gold px-2 py-1 text-navy">{selected.category.name}</span>
+                  <span className="rounded-sm border border-white/25 px-2 py-1 text-white/70">
+                    {t(locale, `pub.level_${selected.level}`)}
+                  </span>
+                  <span className="rounded-sm border border-white/25 px-2 py-1 text-white/70">{selected.language.toUpperCase()}</span>
+                </div>
+                <h3 className="mt-4 max-w-2xl font-heading text-2xl font-extrabold leading-tight tracking-tight transition-colors group-hover:text-gold sm:text-4xl">
+                  {selected.title}
+                </h3>
+                <p className="mt-3 max-w-xl line-clamp-2 text-sm leading-relaxed text-white/65">{selected.summary}</p>
+                <div className="mt-5 flex items-center justify-between gap-4">
+                  <span className="font-mono text-lg font-bold tabular-nums text-gold">
+                    {formatPrice(selected.priceCents, locale)}
+                  </span>
+                  <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 transition-colors group-hover:text-gold">
+                    {t(locale, 'pub.open_course')}
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" weight="bold" />
+                  </span>
                 </div>
               </div>
-            ))}
-            {items.length === 0 && (
-              <p className="w-full py-10 text-center text-sm text-muted">{t(locale, 'pub.no_results')}</p>
-            )}
-          </div>
-        </div>
-        <button type="button" className={cn(btn, 'left-2 min-[768px]:left-6')} onClick={() => scroll(-1)} disabled={!canPrev} aria-label={t(locale, 'pub.page_prev')}>
-          <CaretLeft className="h-5 w-5" weight="bold" />
-        </button>
-        <button type="button" className={cn(btn, 'right-2 min-[768px]:right-6')} onClick={() => scroll(1)} disabled={!canNext} aria-label={t(locale, 'pub.page_next')}>
-          <CaretRight className="h-5 w-5" weight="bold" />
-        </button>
-        <div className="mx-auto mt-2 flex max-w-7xl justify-center gap-1.5 min-[768px]:hidden" aria-hidden>
-          {items.slice(0, 6).map((_, i) => (
-            <span key={i} className="h-1.5 w-1.5 rounded-full bg-border" />
-          ))}
-        </div>
-      </Reveal>
+            </Link>
 
-      <div className="mx-auto mt-8 max-w-7xl px-4 min-[768px]:px-6">
-        <Link href="/courses" className="inline-flex items-center gap-1 text-sm font-bold text-blue hover:underline">
-          {t(locale, 'pub.view_all')} <CaretRight className="h-4 w-4" weight="bold" />
-        </Link>
+            {/* compact selectable index */}
+            <div className="flex flex-col divide-y divide-white/10 border-y border-white/10">
+              {filtered.map((c, i) => {
+                const active = c.id === selected.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setSelectedId(c.id)}
+                    className={cn(
+                      'group flex items-center gap-4 py-4 text-left transition-colors',
+                      active ? 'bg-white/[0.04]' : 'hover:bg-white/[0.03]',
+                    )}
+                    aria-pressed={active}
+                  >
+                    <span
+                      className={cn(
+                        'w-8 shrink-0 font-mono text-xs font-bold tabular-nums',
+                        active ? 'text-gold' : 'text-white/35',
+                      )}
+                    >
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={cn(
+                          'block truncate font-heading text-[15px] font-bold leading-snug transition-colors',
+                          active ? 'text-gold' : 'text-white/85 group-hover:text-white',
+                        )}
+                      >
+                        {c.title}
+                      </span>
+                      <span className="mt-1 block truncate font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
+                        {c.category.name} · {t(locale, `pub.level_${c.level}`)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-white/60">
+                      {formatPrice(c.priceCents, locale)}
+                    </span>
+                    <ArrowRight
+                      className={cn('h-4 w-4 shrink-0 transition-all', active ? 'text-gold' : 'text-white/25 group-hover:translate-x-0.5 group-hover:text-white/60')}
+                      weight="bold"
+                    />
+                  </button>
+                );
+              })}
+              {filtered.length === 0 && (
+                <p className="py-10 text-center text-sm text-white/50">{t(locale, 'pub.no_results')}</p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="mt-10 text-sm text-white/50">{t(locale, 'pub.no_results')}</p>
+        )}
       </div>
     </section>
   );

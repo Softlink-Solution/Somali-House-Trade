@@ -1,0 +1,181 @@
+import { BookOpen, Certificate, ChartLineUp, Play } from '@phosphor-icons/react/dist/ssr';
+import { t, ti, type Locale } from '@/lib/i18n';
+import { Reveal } from './motion';
+
+const STEPS = [
+  { icon: Play, t: 'pub.how_1_t', d: 'pub.how_1_d' },
+  { icon: ChartLineUp, t: 'pub.how_2_t', d: 'pub.how_2_d' },
+  { icon: Certificate, t: 'pub.how_3_t', d: 'pub.how_3_d' },
+] as const;
+
+const WHY = [1, 2, 3, 4] as const;
+
+/**
+ * Merged "How it works" + "Why learn here" — off-white section.
+ * Sticky step list on the left, large product visuals on the right,
+ * built to look like the real lesson player / progress / certificate UI.
+ */
+export function ProductStory({ locale }: { locale: Locale }) {
+  return (
+    <section className="relative border-t border-navy/10 bg-surface px-4 py-16 text-navy sm:px-6 sm:py-24">
+      <div className="mx-auto grid max-w-[1600px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        {/* sticky text column */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <Reveal>
+            <p className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">
+              <span className="h-px w-8 bg-gold" aria-hidden />
+              {t(locale, 'pub.how_title')}
+            </p>
+            <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight sm:text-5xl">
+              {t(locale, 'pub.how_sub')}
+            </h2>
+          </Reveal>
+
+          <ol className="mt-10 space-y-8">
+            {STEPS.map((s, i) => (
+              <Reveal key={s.t} delay={i * 0.08}>
+                <li className="flex gap-5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-navy text-gold">
+                    <s.icon className="h-5 w-5" weight="bold" />
+                  </span>
+                  <div>
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-navy/50">
+                      {String(i + 1).padStart(2, '0')}
+                    </p>
+                    <h3 className="mt-1 font-heading text-xl font-extrabold tracking-tight">{t(locale, s.t)}</h3>
+                    <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-navy/70">{t(locale, s.d)}</p>
+                  </div>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+
+          {/* why-here strip */}
+          <Reveal delay={0.2} className="mt-12">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-navy/50">
+              {t(locale, 'pub.why_title')}
+            </p>
+            <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+              {WHY.map((n) => (
+                <li key={n} className="flex items-baseline gap-2.5 text-sm">
+                  <BookOpen className="h-3.5 w-3.5 shrink-0 translate-y-0.5 text-gold" weight="bold" />
+                  <span>
+                    <span className="font-bold text-navy">{t(locale, `pub.why_${n}_t`)}</span>
+                    <span className="text-navy/60"> — {t(locale, `pub.why_${n}_d`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+
+        {/* product visuals column */}
+        <div className="flex flex-col gap-8">
+          {/* 1 · lesson player */}
+          <Reveal delay={0.05}>
+            <figure>
+              <div className="overflow-hidden rounded-lg border border-navy/15 bg-navy shadow-[0_24px_60px_rgba(0,28,83,0.25)]">
+                <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-gold/70" />
+                  <span className="ml-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                    somali-trade-house / lesson
+                  </span>
+                </div>
+                <div className="relative flex aspect-video items-center justify-center">
+                  <div
+                    className="absolute inset-0 opacity-60"
+                    style={{
+                      background:
+                        'radial-gradient(60% 80% at 60% 30%, rgba(1,120,215,0.35), transparent 60%), linear-gradient(180deg, #0a2a5e, #001c53)',
+                    }}
+                    aria-hidden
+                  />
+                  <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-white/10 backdrop-blur-sm">
+                    <Play className="ml-1 h-7 w-7 text-white" weight="fill" />
+                  </span>
+                  <span className="absolute bottom-4 left-4 font-mono text-[10px] tabular-nums text-white/70">
+                    12:40 / 28:05
+                  </span>
+                </div>
+                <div className="px-4 pb-4 pt-3">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
+                    <div className="h-full w-[42%] rounded-full bg-gold" />
+                  </div>
+                  <p className="mt-2.5 truncate text-sm font-bold text-white">{t(locale, 'pub.how_1_t')} — Forex Basics</p>
+                </div>
+              </div>
+              <figcaption className="mt-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-navy/50">
+                {t(locale, 'pub.how_1_t')}
+              </figcaption>
+            </figure>
+          </Reveal>
+
+          {/* 2 · progress dashboard */}
+          <Reveal delay={0.12}>
+            <figure>
+              <div className="rounded-lg border border-navy/15 bg-white p-6 shadow-[0_24px_60px_rgba(0,28,83,0.12)]">
+                <div className="flex items-center justify-between">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-navy/50">
+                    {t(locale, 'learn.continue')}
+                  </p>
+                  <span className="font-mono text-xs font-bold tabular-nums text-blue">68%</span>
+                </div>
+                <p className="mt-3 font-heading text-lg font-extrabold tracking-tight">Smart Money and ICT</p>
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-navy/10">
+                  <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-blue to-gold" />
+                </div>
+                <div className="mt-5 font-mono text-[10px] uppercase tracking-[0.16em] text-navy/55">
+                  {ti(locale, 'learn.progress', { done: '7', total: '11' })}
+                </div>
+                <div className="mt-5 flex items-center justify-between border-t border-navy/10 pt-4">
+                  <span className="text-xs font-bold text-navy/60">{t(locale, 'pub.how_2_t')}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-navy px-3 py-1.5 text-[11px] font-bold text-white">
+                    <Play className="h-3 w-3" weight="fill" /> {t(locale, 'learn.continue_learning')}
+                  </span>
+                </div>
+              </div>
+              <figcaption className="mt-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-navy/50">
+                {t(locale, 'pub.how_2_t')}
+              </figcaption>
+            </figure>
+          </Reveal>
+
+          {/* 3 · certificate */}
+          <Reveal delay={0.18}>
+            <figure>
+              <div className="relative overflow-hidden rounded-lg border-2 border-gold/60 bg-gradient-to-br from-[#fff8e8] to-[#f3e7c8] p-8 shadow-[0_24px_60px_rgba(0,28,83,0.15)]">
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/emblem.png" alt="" className="h-10 w-10 rounded-md object-contain" />
+                  <div>
+                    <p className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-navy/60">
+                      Somali Trade House
+                    </p>
+                    <p className="font-heading text-sm font-extrabold tracking-tight text-navy">
+                      {t(locale, 'pub.certificate_title')}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-6 font-heading text-2xl font-extrabold tracking-tight text-navy">
+                  {t(locale, 'pub.certificate_name')}
+                </p>
+                <div className="mt-4 flex items-end justify-between border-t border-navy/15 pt-4">
+                  <div>
+                    <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-navy/50">ID</p>
+                    <p className="font-mono text-sm font-bold tabular-nums text-navy">STH-2026-0842</p>
+                  </div>
+                  <Certificate className="h-10 w-10 text-gold" weight="duotone" />
+                </div>
+              </div>
+              <figcaption className="mt-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-navy/50">
+                {t(locale, 'pub.how_3_t')}
+              </figcaption>
+            </figure>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
