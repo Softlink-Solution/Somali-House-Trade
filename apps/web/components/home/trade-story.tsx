@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
+import { Pause, Play } from '@phosphor-icons/react';
 import { t, type Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { EASE } from './motion';
@@ -193,7 +194,10 @@ export function TradeStory({ locale }: { locale: Locale }) {
   const reduce = useReducedMotion();
   const [compact, setCompact] = useState(false);
   const [stage, setStage] = useState(reduce ? 5 : 1);
-  const [auto, setAuto] = useState(!reduce);
+  const [playing, setPlaying] = useState(!reduce);
+  const [hovered, setHovered] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef, { margin: '-10% 0px' });
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -210,14 +214,16 @@ export function TradeStory({ locale }: { locale: Locale }) {
   const shown = useTween(counts[stage - 1], 1000);
   const visible = Math.floor(shown);
 
+  // loop: stages 1-4 advance, stage 5 holds 4s, then restart
+  const active = playing && inView && !hovered && !reduce;
   useEffect(() => {
-    if (!auto || reduce || stage >= 5) return;
-    const id = setTimeout(() => setStage((s) => Math.min(5, s + 1)), 2300);
+    if (!active) return;
+    const id = setTimeout(() => setStage((s) => (s >= 5 ? 1 : s + 1)), stage === 5 ? 4000 : 2400);
     return () => clearTimeout(id);
-  }, [auto, reduce, stage]);
+  }, [active, stage]);
 
-  const jump = (s: number) => { setStage(s); setAuto(false); };
-  const replay = () => { setStage(1); setAuto(true); };
+  const jump = (s: number) => { setStage(s); setPlaying(false); };
+  const replay = () => { setStage(1); setPlaying(true); };
 
   const yOf = (level: number) => {
     const t = Math.min(1, Math.max(0, (level - L_MIN) / (L_MAX - L_MIN)));
@@ -242,9 +248,13 @@ export function TradeStory({ locale }: { locale: Locale }) {
   const axisX = g.W - g.padR;
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div ref={rootRef} className="flex h-full min-h-0 flex-col">
       {/* chart panel — white, soft shadow, hairline border */}
-      <div className={cn('relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_2px_4px_rgba(15,23,42,0.04),0_18px_40px_-12px_rgba(15,23,42,0.16),0_48px_90px_-32px_rgba(1,120,215,0.25)]', !compact && 'flex-1')}>
+      <div
+        className={cn('relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_2px_4px_rgba(15,23,42,0.04),0_18px_40px_-12px_rgba(15,23,42,0.16),0_48px_90px_-32px_rgba(1,120,215,0.25)]', !compact && 'flex-1')}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
         <svg viewBox={`0 0 ${g.W} ${g.H}`} className={cn('block w-full', compact ? 'aspect-square' : 'min-h-0 flex-1')} role="img" aria-label={t(locale, 'pub.chart_example')} preserveAspectRatio="xMidYMid meet">
           {/* gridlines + axis */}
           {[0.2, 0.4, 0.6, 0.8].map((f) => {
@@ -253,7 +263,13 @@ export function TradeStory({ locale }: { locale: Locale }) {
           })}
           <line x1={axisX} y1={g.padT} x2={axisX} y2={g.H - g.padB} stroke="#CBD5E1" strokeWidth="1" />
 
-          {/* candles first — labels always on top */}
+          {/* demand zone — behind the candles */}
+          {stage >= 4 && (
+            <rect x={zoneX} y={zoneY1} width={axisX - zoneX} height={zoneY2 - zoneY1}
+              fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="1" />
+          )}
+
+          {/* candles */}
           <g>
             {candles.map((cd, i) => {
               if (i >= visible) return null;
@@ -315,9 +331,6 @@ export function TradeStory({ locale }: { locale: Locale }) {
           {/* demand zone + trade levels — stage 4+ */}
           {stage >= 4 && (
             <g>
-              {/* pale-blue zone where the strong move started (from the sweep onward) */}
-              <rect x={zoneX} y={zoneY1} width={axisX - zoneX} height={zoneY2 - zoneY1}
-                fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="1" />
               <line x1={g.padL} y1={entryY} x2={axisX} y2={entryY} stroke="#0178D7" strokeWidth="1.5" strokeDasharray="6 4" />
               <line x1={g.padL} y1={slY} x2={axisX} y2={slY} stroke={DOWN} strokeWidth="1.5" strokeDasharray="6 4" />
               <line x1={g.padL} y1={tpY} x2={axisX} y2={tpY} stroke="#B7750A" strokeWidth="1.5" strokeDasharray="6 4" />
@@ -341,13 +354,25 @@ export function TradeStory({ locale }: { locale: Locale }) {
         <div className="absolute left-3 top-3 rounded-sm border border-[#E2E8F0] bg-white/85 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500 backdrop-blur-sm">
           {t(locale, 'pub.chart_example')}
         </div>
+        {/* pause / play */}
+        {!reduce && (
+          <button
+            type="button"
+            onClick={() => setPlaying((v) => !v)}
+            aria-label={playing ? t(locale, 'pub.pause') : t(locale, 'pub.play')}
+            aria-pressed={playing}
+            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] bg-white/90 text-slate-600 shadow-sm backdrop-blur-sm transition-colors hover:border-[#8A5A00]/50 hover:text-[#8A5A00]"
+          >
+            {playing ? <Pause className="h-3.5 w-3.5" weight="bold" /> : <Play className="h-3.5 w-3.5" weight="bold" />}
+          </button>
+        )}
         {stage === 5 && !reduce && (
           <motion.button
             type="button"
             onClick={replay}
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="absolute right-3 top-3 rounded-md border border-[#E2E8F0] bg-white/90 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8A5A00] shadow-sm backdrop-blur-sm transition-colors hover:border-[#8A5A00]/50"
+            className="absolute right-3 top-12 rounded-md border border-[#E2E8F0] bg-white/90 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8A5A00] shadow-sm backdrop-blur-sm transition-colors hover:border-[#8A5A00]/50"
           >
             {t(locale, 'pub.replay')}
           </motion.button>
@@ -358,7 +383,7 @@ export function TradeStory({ locale }: { locale: Locale }) {
       <div className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2" role="tablist" aria-label={t(locale, 'pub.chart_example')}>
         {TABS.map((s) => {
           const active = stage === s || (s === 4 && stage === 5);
-          const showProgress = active && auto && !reduce && stage < 5;
+          const showProgress = active && playing && !reduce && stage < 5;
           return (
             <button
               key={s}
